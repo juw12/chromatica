@@ -1,0 +1,67 @@
+# Chromatica /hone log
+
+Request (19 Dec 2026): "my chromatica, can u make that into aa grade game". Chromatica is the earlier working
+name of the colour-archetype idea (twelve archetypes: Ray, Citrine, Ember, Rose, Bloom, Violet, Indigo, Cerulean,
+Teal, Jade, Stone, Dusk; colour archetypes and self-reflection).
+
+## Run queue
+
+- [x] Build the game: 12 realms, 12 Hollows, live-synthesised score, interface, saves, EN and ID
+- [x] Gate suite `tests/run_tests.py`, every gate passing
+- [x] Quality loop under the frozen rubric below (2 rounds)
+- [x] One-file offline build `Chromatica.html`
+- [x] README, design.md, versions.json and CHANGELOG, LICENSE
+- [x] Git repository and push to GitHub (private, see Assumptions)
+- [ ] Public web version, then the four versions (Windows, Mac, Android, iPhone), the findable gate, profile and
+      portfolio: they all need the repository or a page to be public first (see the final message)
+
+## Assumptions
+
+- Assumed: genre is a rhythm rail shooter in the line of Rez and Child of Eden, because "AA grade" in a browser is
+  reachable through abstract, synthesised art and sound, and the twelve archetypes map onto twelve keys.
+- Assumed: the archetypes' personalities, questions and Aura texts are new writing; the notes name the twelve but
+  do not describe them.
+- Assumed: the archetype colours follow their names around the colour wheel; keys follow the circle of fifths.
+- Assumed: the game never names the product the archetypes came from (its guide is marked confidential).
+- Assumed: the repository is created private (ship.md: public only when the request says so).
+
+## Rubric (frozen before the loop)
+
+Hard gates, checked by `tests/run_tests.py`: G1 no errors on desktop or phone; G2 every realm starts and its Hollow
+appears and falls; G3 full flow (reflection, results, unlock, save across reload, fade and retry, Aura card);
+G4 pixel ratio at least 1 on a computer and 1.5 on a phone, MSAA on; G5 one frame of play at most 16.7 ms on this
+Mac at Balanced; G6 offline shell and install files; G7 phone tap targets 44 px, text at least 12 px, no overflow,
+one h1, title and description; G8 every string in both languages; G9 versions; G10 no emoji, no BOM.
+
+Soft criteria, anchored at 4 / 7 / 10:
+- C1 Visual craft (0.30): 4 flat programmer art; 7 cohesive glowing style, readable targets, a palette per realm;
+  10 every realm memorable at a glance, bosses are set pieces, nothing blocks play.
+- C2 Feel and sound (0.25): 4 actions feel disconnected; 7 locks and hits on the beat, in key, punchy feedback,
+  music grows; 10 synaesthetic flow, climactic bosses.
+- C3 Content and structure (0.20): 4 one level loop; 7 twelve realms, bosses, progression, saves; 10 signature
+  mechanics per realm, a difficulty curve, replay value.
+- C4 Interface and polish (0.15): 4 raw menus; 7 full menus, settings, pause, tutorial; 10 premium, accessible,
+  bilingual, no rough edges on a phone.
+- C5 True to Chromatica (0.10): 4 names pasted on; 7 the archetypes drive colour and music; 10 reflection ends in
+  a personal Aura that feels earned.
+
+Judge: self-judged (no second model was available within free tools). Checker: `tests/run_tests.py`.
+
+| Round | Change | Gates | Score | Pairwise vs best | Kept? |
+|---|---|---|---|---|---|
+| v0 | First playable build | not run | 6.25 (C1 5.5, C2 6, C3 7, C4 6, C5 8) | - | baseline |
+| v1 | Interface hidden-attribute bug; Wheel card moved below the ring; darker skies, smaller sun; canyon floor under the rail; larger enemies; Hollows 1.6x larger with a halo, more HP and a core that closes every third bar (bot kill time 12 s to 26-53 s); colour starts at 45 %; 2x MSAA at Balanced (GPU 45 ms to 14 ms per frame on this Mac); hexagon floor; realm-specific sun; aurora reworked; set pieces kept off the rail | 37/37 quick | 7.48 (C1 7.5, C2 7, C3 7.5, C4 7.5, C5 8.5) | self-judged: v1 preferred | yes |
+| v2 | Enemies pulse with the beat; a full octave adds a flash and colour fringe; gentler boss-death rings; phone title framing; Wheel swipe; louder menu music | 37/37 full (all 12 realms) | 7.55 (C2 7.2) | self-judged: v2 preferred, small margin | yes |
+
+stop: plateau (v2 gained less than 0.3 over v1); final = v2, self-judged 7.55 of 10 (target 8.5 not reached).
+
+Judge notes not acted on: a thirteenth finale stage (the Hush) for the ending; a hand-made signature mechanic per
+realm beyond formations; voice for the archetypes; a longer playtest by people for difficulty tuning.
+
+## Measurements
+
+- Audio (headless Chrome, analyser on the master output): title RMS 0.03, realm play RMS 0.10-0.12, peaks 0.58-0.64,
+  no clipped samples, in Ray, Ember, Stone and the Violet Hollow.
+- GPU cost per frame on this Mac (Intel Iris Plus Graphics 645), 1280 x 800 window: Balanced 14.4 ms (Citrine
+  play), 13.9 ms (Indigo Hollow); High 45.7 ms; Battery 10.5 ms.
+- Hollow length for the test bot (a perfect player): Ray 25.6 s, Dusk 53.4 s.

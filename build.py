@@ -1,0 +1,46 @@
+"""Bundle Chromatica into one offline HTML file: Chromatica.html (double-click to play, no server)."""
+import base64
+import json
+import re
+from pathlib import Path
+
+ROOT = Path(__file__).parent
+
+
+def data_uri(path, mime):
+    return f"data:{mime};base64," + base64.b64encode(path.read_bytes()).decode("ascii")
+
+
+def main():
+    page = (ROOT / "index.html").read_text(encoding="utf-8")
+
+    css = (ROOT / "css" / "style.css").read_text(encoding="utf-8")
+    for font in ("Unbounded", "Figtree"):
+        css = css.replace(f'url("../fonts/{font}.woff2")', f'url("{data_uri(ROOT / "fonts" / (font + ".woff2"), "font/woff2")}")')
+    page = page.replace('<link rel="stylesheet" href="css/style.css">', "<style>\n" + css + "\n</style>")
+
+    page = page.replace('<link rel="manifest" href="manifest.webmanifest">\n', "")
+    icon = data_uri(ROOT / "icons" / "icon-192.png", "image/png")
+    page = page.replace('href="icons/icon-192.png"', f'href="{icon}"')
+    page = page.replace('<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">\n', "")
+
+    versions = json.loads((ROOT / "versions.json").read_text(encoding="utf-8"))
+    scripts = re.findall(r'<script src="([^"]+)"></script>', page)
+    inlined = 0
+    for src in scripts:
+        code = (ROOT / src).read_text(encoding="utf-8")
+        if "</script" in code.lower():
+            raise SystemExit(f"{src} contains a closing script tag and cannot be inlined")
+        block = "<script>\n" + code + "\n</script>"
+        if src.startswith("src/00-"):
+            block = "<script>window.CH_VERSIONS = " + json.dumps(versions) + ";</script>\n" + block
+        page = page.replace(f'<script src="{src}"></script>', block)
+        inlined += 1
+
+    out = ROOT / "Chromatica.html"
+    out.write_text(page, encoding="utf-8", newline="\n")
+    print(f"{out}  {out.stat().st_size / 1024:.0f} KB, {inlined} scripts inlined")
+
+
+if __name__ == "__main__":
+    main()
