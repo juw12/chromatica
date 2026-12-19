@@ -325,7 +325,7 @@
         uUseRestore: { value: o.restore ? 1 : 0 },
         uPulseAmt: { value: o.pulse || 0 },
         uPulse: CH.G.uPulse,
-        uRestore: CH.G.uRestore,
+        uRestore: o.restoreU || CH.G.uRestore,
         uFogColor: CH.G.uFogColor,
         uFogDensity: o.noFog ? { value: 0 } : CH.G.uFogDensity,
       },

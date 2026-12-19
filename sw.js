@@ -1,5 +1,5 @@
 /* Chromatica offline worker: network first for pages, cache first for everything else. */
-const CACHE = 'chromatica-1';
+const CACHE = 'chromatica-2';
 const SHELL = [
   './',
   'index.html',
@@ -12,12 +12,11 @@ const SHELL = [
   'src/04-render.js',
   'src/05-world.js',
   'src/06-fx.js',
-  'src/07-enemies.js',
-  'src/08-boss.js',
-  'src/09-player.js',
-  'src/10-ui.js',
-  'src/11-game.js',
-  'src/12-main.js',
+  'src/07-spirits.js',
+  'src/08-player.js',
+  'src/09-ui.js',
+  'src/10-game.js',
+  'src/11-main.js',
   'fonts/Unbounded.woff2',
   'fonts/Figtree.woff2',
   'icons/icon-192.png',

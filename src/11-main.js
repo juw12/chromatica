@@ -11,7 +11,7 @@
   function autoQuality(dt) {
     perf.frames.push(dt);
     if (perf.frames.length > 600) perf.frames.shift();
-    if (CH.Save.settings.quality !== 'auto' || CH.Game.state !== 'play') return;
+    if (CH.Save.settings.quality !== 'auto' || CH.Game.state !== 'explore') return;
     perf.acc += dt;
     perf.n++;
     if (perf.acc < 2.5) return;
@@ -56,7 +56,7 @@
     if (pad.any && CH.Game.state === 'boot') CH.Game.begin();
     else {
       if (pad.start) {
-        if (CH.Game.state === 'play') CH.Game.pause();
+        if (CH.Game.state === 'explore') CH.Game.pause();
         else if (CH.Game.state === 'paused') CH.Game.resume();
       }
       CH.UI.padMenu(pad);
@@ -71,7 +71,6 @@
     const t1 = performance.now();
     CH.R.render();
     const t2 = performance.now();
-    CH.Player.drawHud(CH.Game.state === 'play');
     const t3 = performance.now();
     const sp = perf.split || (perf.split = { update: 0, render: 0, hud: 0, n: 0 });
     sp.update += t1 - t0;
@@ -89,14 +88,13 @@
       return;
     }
     CH.FX.init();
-    CH.Enemies.init();
+    CH.World.build();
+    CH.Spirits.build(CH.World.group);
     CH.Player.init();
     CH.Player.initInput();
     CH.R.resize();
     CH.UI.applyText();
-    CH.UI.buildDots();
     CH.Game.bind();
-    CH.World.buildHub();
     requestAnimationFrame(frame);
     window.addEventListener('keydown', (e) => {
       if (CH.Game.state === 'boot' && (e.code === 'Enter' || e.code === 'Space')) {
@@ -111,30 +109,17 @@
     if (CH.flags.test) {
       CH.debug = {
         state: () => ({
-          state: CH.Game.state, realm: CH.Game.realm && CH.Game.realm.id, bar: CH.Audio.bar(), score: CH.Game.stats && CH.Game.stats.score,
-          kills: CH.Enemies.killed, spawned: CH.Enemies.spawned, layers: CH.Player.layers, boss: CH.Boss.active, bossT: CH.Boss.t,
-          dpr: CH.R.renderer.getPixelRatio(), samples: CH.R.post.samples, level: CH.R.level, half: CH.R.post.half, enemies: CH.Enemies.list.length,
-          particles: CH.FX.count, ui: CH.UI.current,
+          state: CH.Game.state, region: CH.Game.region, pos: CH.Player.pos.toArray().map((v) => Math.round(v * 10) / 10), grounded: CH.Player.grounded,
+          motes: CH.Spirits.motes.filter((x) => x.found).length, awake: CH.Save.restoredCount(), prompt: CH.Game.prompt && CH.Game.prompt.text,
+          dpr: CH.R.renderer.getPixelRatio(), samples: CH.R.post.samples, level: CH.R.level, half: CH.R.post.half, particles: CH.FX.count, ui: CH.UI.current,
         }),
-        jump: (bar) => CH.Game.startRealm(CH.Game.realm ? CH.Game.realm.index : 0, bar),
-        start: (i, bar) => CH.Game.startRealm(i, bar || 0),
-        unlockAll: () => {
-          CH.Save.data.unlocked = 12;
-          CH.Save.save();
+        teleport: (x, z, yaw) => CH.Player.place(x, z, yaw),
+        toShrine: (i) => {
+          const s = CH.World.SHRINES[i];
+          CH.Player.place(s.x - Math.sin(CH.REALMS[i].angle) * 8, s.z - Math.cos(CH.REALMS[i].angle) * 8, CH.REALMS[i].angle);
         },
+        collect: (i) => CH.Spirits.motes.filter((x) => x.i === i && !x.found).forEach((x) => CH.Spirits.collect(x)),
         frames: () => perf.frames.slice(),
-        winBoss: () => {
-          const B = CH.Boss;
-          if (!B.active || B.dead) return false;
-          B.segs.forEach((s) => (s.alive = false));
-          B.phase = 3;
-          B.core.invuln = false;
-          B.closed = false;
-          B.damage(B.core, B.core.hp);
-          return true;
-        },
-        hurt: () => CH.Game.hurt(),
-        /* frame cost with a one-pixel read-back after each frame, which waits for the GPU; browser frame pacing does not count */
         bench: (n) => {
           const gl = CH.R.renderer.getContext();
           const px = new Uint8Array(4);
@@ -143,7 +128,6 @@
             const t0 = performance.now();
             CH.Game.update(1 / 60);
             CH.R.render();
-            CH.Player.drawHud(true);
             gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
             ts.push(performance.now() - t0);
           }

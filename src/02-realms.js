@@ -1,8 +1,8 @@
-/* Chromatica realms: the twelve archetypes as places, keys and fights, plus the wave script for each. */
+/* Chromatica regions: the twelve archetypes as places on the Wheel, each with its colour, land, sky, key and spirit.
+   The archetype colours are the ones from Juwen's Chromatica palette (Ray #F59E0B ... Dusk #3730A3). */
 (() => {
   'use strict';
   const CH = window.CH;
-  const U = CH.U;
 
   const GLYPHS = {
     ray: '<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/>',
@@ -33,118 +33,61 @@
   const KEYS = ['C', 'C#', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B'];
   const MODE_NAMES = { ionian: 'major', aeolian: 'minor', harmonic: 'harmonic minor' };
 
-  /* Twelve realms, ordered around the colour wheel; keys follow the circle of fifths. */
+  /* hex helpers */
+  const mixHex = (a, b, t) => {
+    const pa = parseInt(a.slice(1), 16);
+    const pb = parseInt(b.slice(1), 16);
+    const ch = (p, s) => (p >> s) & 255;
+    const m = (s) => Math.round(ch(pa, s) + (ch(pb, s) - ch(pa, s)) * t);
+    return '#' + [16, 8, 0].map((s) => m(s).toString(16).padStart(2, '0')).join('');
+  };
+  CH.mixHex = mixHex;
+
   const R = (o) => o;
   const REALMS = [
-    R({ id: 'ray', name: 'Ray', main: '#ffd36e', acc: '#ff8a3d', top: '#100c1c', hor: '#6a4228', fog: '#2a1c18',
-      key: 0, mode: 'lydian', bpm: 116, prog: [0, 1, 5, 4], motif: 'pillars', ground: 'dunes', sig: 'vee',
-      sound: { pad: 'sawtooth', padCut: 1500, arp: [0, 1, 2, 3, 2, 1, 2, 3], arpWave: 'triangle', kit: 'soft', bass: 'pulse', swing: 0, bell: 'glass' },
-      boss: { shape: 'sun', layout: 'ring', segs: 8, core: 8, attacks: ['volley', 'spiral'] } }),
-    R({ id: 'citrine', name: 'Citrine', main: '#f7e03c', acc: '#a8e05a', top: '#0c120c', hor: '#56561a', fog: '#1e2010',
-      key: 7, mode: 'ionian', bpm: 124, prog: [0, 4, 5, 3], motif: 'hex', ground: 'hex', sig: 'hex',
-      sound: { pad: 'square', padCut: 1300, arp: [0, 2, 1, 3, 0, 2, 1, 3], arpWave: 'square', kit: 'punch', bass: 'offbeat', swing: 0.08, bell: 'pluck' },
-      boss: { shape: 'hive', layout: 'double', segs: 12, core: 9, attacks: ['volley', 'minions', 'spiral'] } }),
-    R({ id: 'ember', name: 'Ember', main: '#ff5a1f', acc: '#ffb020', top: '#140706', hor: '#6a200e', fog: '#2a0e08',
-      key: 2, mode: 'harmonic', bpm: 132, prog: [0, 5, 6, 4], motif: 'embers', ground: 'lava', sig: 'streak',
-      sound: { pad: 'sawtooth', padCut: 1800, arp: [0, 1, 2, 1, 3, 2, 1, 0], arpWave: 'sawtooth', kit: 'punch', bass: 'roll', swing: 0, bell: 'pluck' },
-      boss: { shape: 'flame', layout: 'crown', segs: 9, core: 10, attacks: ['volley', 'beam', 'spiral'] } }),
-    R({ id: 'rose', name: 'Rose', main: '#ff5c8a', acc: '#ffb3c7', top: '#16070d', hor: '#62203a', fog: '#2a0e18',
-      key: 9, mode: 'ionian', bpm: 104, prog: [0, 2, 5, 3], motif: 'petals', ground: 'waves', sig: 'petals',
-      sound: { pad: 'triangle', padCut: 1600, arp: [0, 1, 2, 3, 4, 3, 2, 1], arpWave: 'triangle', kit: 'soft', bass: 'half', swing: 0.12, bell: 'glass' },
-      boss: { shape: 'rose', layout: 'petals', segs: 10, core: 10, attacks: ['spiral', 'volley', 'minions'] } }),
-    R({ id: 'bloom', name: 'Bloom', main: '#f04bd0', acc: '#ff9df0', top: '#140716', hor: '#561c5a', fog: '#26102a',
-      key: 4, mode: 'lydian', bpm: 120, prog: [0, 3, 4, 5], motif: 'flowers', ground: 'dunes', sig: 'bloomers',
-      sound: { pad: 'square', padCut: 1400, arp: [0, 2, 4, 2, 1, 3, 4, 3], arpWave: 'square', kit: 'punch', bass: 'offbeat', swing: 0.1, bell: 'bell' },
-      boss: { shape: 'flower', layout: 'bloom', segs: 10, core: 11, attacks: ['minions', 'spiral', 'volley'] } }),
-    R({ id: 'violet', name: 'Violet', main: '#a066ff', acc: '#e0c8ff', top: '#0d0717', hor: '#3e2470', fog: '#1c1230',
-      key: 11, mode: 'dorian', bpm: 128, prog: [0, 3, 6, 4], motif: 'storm', ground: 'grid', sig: 'storm',
-      sound: { pad: 'sawtooth', padCut: 1200, arp: [0, 3, 1, 2, 0, 3, 2, 1], arpWave: 'sawtooth', kit: 'punch', bass: 'roll', swing: 0, bell: 'bell' },
-      boss: { shape: 'storm', layout: 'crown', segs: 10, core: 12, attacks: ['beam', 'volley', 'spiral'] } }),
-    R({ id: 'indigo', name: 'Indigo', main: '#5b5bff', acc: '#9fa8ff', top: '#05051a', hor: '#1e2066', fog: '#0e0e2a',
-      key: 6, mode: 'aeolian', bpm: 110, prog: [0, 5, 2, 6], motif: 'rings', ground: 'grid', sig: 'orbit',
-      sound: { pad: 'sawtooth', padCut: 900, arp: [0, 1, 2, 3, 2, 3, 1, 2], arpWave: 'triangle', kit: 'soft', bass: 'half', swing: 0, bell: 'glass' },
-      boss: { shape: 'eye', layout: 'atom', segs: 12, core: 12, attacks: ['spiral', 'beam', 'minions'] } }),
-    R({ id: 'cerulean', name: 'Cerulean', main: '#38b6ff', acc: '#bdebff', top: '#04111f', hor: '#145276', fog: '#0a2236',
-      key: 1, mode: 'ionian', bpm: 112, prog: [0, 3, 5, 4], motif: 'sky', ground: 'ocean', sig: 'sine',
-      sound: { pad: 'triangle', padCut: 1700, arp: [0, 2, 1, 3, 2, 4, 3, 2], arpWave: 'triangle', kit: 'soft', bass: 'pulse', swing: 0.06, bell: 'glass' },
-      boss: { shape: 'wave', layout: 'serpent', segs: 12, core: 12, attacks: ['volley', 'spiral', 'beam'] } }),
-    R({ id: 'teal', name: 'Teal', main: '#1ed8c0', acc: '#9cfff0', top: '#031313', hor: '#0e5250', fog: '#062624',
-      key: 8, mode: 'dorian', bpm: 108, prog: [0, 3, 0, 6], motif: 'kelp', ground: 'ocean', sig: 'school',
-      sound: { pad: 'sine', padCut: 1400, arp: [0, 1, 2, 1, 3, 2, 1, 2], arpWave: 'sine', kit: 'tribal', bass: 'half', swing: 0.14, bell: 'bell' },
-      boss: { shape: 'jelly', layout: 'tentacles', segs: 12, core: 13, attacks: ['minions', 'spiral', 'volley'] } }),
-    R({ id: 'jade', name: 'Jade', main: '#3be08a', acc: '#c8ffb0', top: '#041108', hor: '#14522e', fog: '#082414',
-      key: 3, mode: 'ionian', bpm: 100, prog: [0, 3, 4, 0], motif: 'crystals', ground: 'dunes', sig: 'rise',
-      sound: { pad: 'triangle', padCut: 1500, arp: [0, 2, 4, 2, 0, 2, 4, 5], arpWave: 'triangle', kit: 'tribal', bass: 'pulse', swing: 0.1, bell: 'glass' },
-      boss: { shape: 'crystal', layout: 'tree', segs: 12, core: 13, attacks: ['beam', 'minions', 'spiral'] } }),
-    R({ id: 'stone', name: 'Stone', main: '#cfc6ba', acc: '#ffe2b8', top: '#0d0c0b', hor: '#423d37', fog: '#1e1c1a',
-      key: 10, mode: 'phrygian', bpm: 96, prog: [0, 1, 0, 6], motif: 'monoliths', ground: 'grid', sig: 'cross',
-      sound: { pad: 'sawtooth', padCut: 800, arp: [0, 0, 2, 0, 1, 0, 2, 3], arpWave: 'square', kit: 'heavy', bass: 'half', swing: 0, bell: 'pluck' },
-      boss: { shape: 'golem', layout: 'golem', segs: 12, core: 15, attacks: ['volley', 'beam', 'minions'] } }),
-    R({ id: 'dusk', name: 'Dusk', main: '#7f8fd9', acc: '#ff9e7a', top: '#06071a', hor: '#40264a', fog: '#140e1e',
-      key: 5, mode: 'aeolian', bpm: 104, prog: [0, 5, 3, 4], motif: 'moon', ground: 'waves', sig: 'twilight',
-      sound: { pad: 'sawtooth', padCut: 1100, arp: [0, 1, 2, 3, 4, 3, 2, 1], arpWave: 'triangle', kit: 'soft', bass: 'pulse', swing: 0.08, bell: 'bell' },
-      boss: { shape: 'eclipse', layout: 'halo', segs: 14, core: 16, attacks: ['spiral', 'beam', 'minions', 'volley'] } }),
+    R({ id: 'ray', name: 'Ray', main: '#F59E0B', acc: '#ffd27a', top: '#120d1e', hor: '#7a4a24', fog: '#2c1d16', land: 'dunes', motif: 'pillars', ambient: 'motes', spirit: 'sun', sun: 'dawn',
+      key: 0, mode: 'lydian', bpm: 92, prog: [0, 1, 5, 4], sound: { pad: 'sawtooth', padCut: 1400, arp: [0, 1, 2, 3, 2, 1, 2, 3], arpWave: 'triangle', kit: 'soft', bass: 'half', swing: 0, bell: 'glass' } }),
+    R({ id: 'citrine', name: 'Citrine', main: '#EAB308', acc: '#b5e35a', top: '#0b1310', hor: '#5d5c19', fog: '#1d2010', land: 'terraces', motif: 'hex', ambient: 'fireflies', spirit: 'hive', sun: 'noon',
+      key: 7, mode: 'ionian', bpm: 104, prog: [0, 4, 5, 3], sound: { pad: 'square', padCut: 1200, arp: [0, 2, 1, 3, 0, 2, 1, 3], arpWave: 'square', kit: 'soft', bass: 'offbeat', swing: 0.08, bell: 'pluck' } }),
+    R({ id: 'ember', name: 'Ember', main: '#EA580C', acc: '#ffb020', top: '#150706', hor: '#6e220e', fog: '#2a0e08', land: 'ridges', motif: 'embers', ambient: 'embers', spirit: 'flame', sun: 'low',
+      key: 2, mode: 'harmonic', bpm: 100, prog: [0, 5, 6, 4], sound: { pad: 'sawtooth', padCut: 1500, arp: [0, 1, 2, 1, 3, 2, 1, 0], arpWave: 'sawtooth', kit: 'tribal', bass: 'pulse', swing: 0, bell: 'pluck' } }),
+    R({ id: 'rose', name: 'Rose', main: '#E11D48', acc: '#ffb3c7', top: '#16070d', hor: '#66203c', fog: '#2a0e18', land: 'rolling', motif: 'petals', ambient: 'petals', spirit: 'rose', sun: 'low',
+      key: 9, mode: 'ionian', bpm: 84, prog: [0, 2, 5, 3], sound: { pad: 'triangle', padCut: 1600, arp: [0, 1, 2, 3, 4, 3, 2, 1], arpWave: 'triangle', kit: 'soft', bass: 'half', swing: 0.12, bell: 'glass' } }),
+    R({ id: 'bloom', name: 'Bloom', main: '#DB2777', acc: '#ff9df0', top: '#140716', hor: '#5a1c5c', fog: '#26102a', land: 'meadow', motif: 'flowers', ambient: 'pollen', spirit: 'flower', sun: 'noon',
+      key: 4, mode: 'lydian', bpm: 96, prog: [0, 3, 4, 5], sound: { pad: 'square', padCut: 1300, arp: [0, 2, 4, 2, 1, 3, 4, 3], arpWave: 'square', kit: 'soft', bass: 'offbeat', swing: 0.1, bell: 'bell' } }),
+    R({ id: 'violet', name: 'Violet', main: '#7C3AED', acc: '#e0c8ff', top: '#0d0717', hor: '#40247a', fog: '#1c1230', land: 'peaks', motif: 'storm', ambient: 'lightning', spirit: 'storm', sun: 'none',
+      key: 11, mode: 'dorian', bpm: 100, prog: [0, 3, 6, 4], sound: { pad: 'sawtooth', padCut: 1100, arp: [0, 3, 1, 2, 0, 3, 2, 1], arpWave: 'sawtooth', kit: 'soft', bass: 'pulse', swing: 0, bell: 'bell' } }),
+    R({ id: 'indigo', name: 'Indigo', main: '#4F46E5', acc: '#a5adff', top: '#05051a', hor: '#1e2066', fog: '#0e0e2a', land: 'craters', motif: 'rings', ambient: 'nebula', spirit: 'eye', sun: 'none',
+      key: 6, mode: 'aeolian', bpm: 80, prog: [0, 5, 2, 6], sound: { pad: 'sawtooth', padCut: 900, arp: [0, 1, 2, 3, 2, 3, 1, 2], arpWave: 'triangle', kit: 'soft', bass: 'half', swing: 0, bell: 'glass' } }),
+    R({ id: 'cerulean', name: 'Cerulean', main: '#0284C7', acc: '#bdebff', top: '#04111f', hor: '#16557a', fog: '#0a2236', land: 'coast', motif: 'sky', ambient: 'motes', spirit: 'wave', sun: 'noon',
+      key: 1, mode: 'ionian', bpm: 88, prog: [0, 3, 5, 4], sound: { pad: 'triangle', padCut: 1700, arp: [0, 2, 1, 3, 2, 4, 3, 2], arpWave: 'triangle', kit: 'soft', bass: 'pulse', swing: 0.06, bell: 'glass' } }),
+    R({ id: 'teal', name: 'Teal', main: '#0D9488', acc: '#9cfff0', top: '#031313', hor: '#0e5552', fog: '#062624', land: 'shallows', motif: 'kelp', ambient: 'bubbles', spirit: 'jelly', sun: 'low',
+      key: 8, mode: 'dorian', bpm: 86, prog: [0, 3, 0, 6], sound: { pad: 'sine', padCut: 1400, arp: [0, 1, 2, 1, 3, 2, 1, 2], arpWave: 'sine', kit: 'tribal', bass: 'half', swing: 0.14, bell: 'bell' } }),
+    R({ id: 'jade', name: 'Jade', main: '#16A34A', acc: '#c8ffb0', top: '#041108', hor: '#15562f', fog: '#082414', land: 'hills', motif: 'crystals', ambient: 'fireflies', spirit: 'crystal', sun: 'low',
+      key: 3, mode: 'ionian', bpm: 82, prog: [0, 3, 4, 0], sound: { pad: 'triangle', padCut: 1500, arp: [0, 2, 4, 2, 0, 2, 4, 5], arpWave: 'triangle', kit: 'tribal', bass: 'pulse', swing: 0.1, bell: 'glass' } }),
+    R({ id: 'stone', name: 'Stone', main: '#64748B', acc: '#ffe2b8', top: '#0c0d10', hor: '#3c4350', fog: '#1a1d22', land: 'mesa', motif: 'monoliths', ambient: 'dust', spirit: 'golem', sun: 'none',
+      key: 10, mode: 'phrygian', bpm: 76, prog: [0, 1, 0, 6], sound: { pad: 'sawtooth', padCut: 800, arp: [0, 0, 2, 0, 1, 0, 2, 3], arpWave: 'square', kit: 'heavy', bass: 'half', swing: 0, bell: 'pluck' } }),
+    R({ id: 'dusk', name: 'Dusk', main: '#3730A3', acc: '#ff9e7a', top: '#06071a', hor: '#45274e', fog: '#140e1e', land: 'plain', motif: 'moon', ambient: 'aurora', spirit: 'eclipse', sun: 'moon',
+      key: 5, mode: 'aeolian', bpm: 80, prog: [0, 5, 3, 4], sound: { pad: 'sawtooth', padCut: 1000, arp: [0, 1, 2, 3, 4, 3, 2, 1], arpWave: 'triangle', kit: 'soft', bass: 'half', swing: 0.08, bell: 'bell' } }),
   ];
   const NUMERALS = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
   REALMS.forEach((r, i) => {
     r.index = i;
     r.numeral = NUMERALS[i];
     r.keyName = KEYS[r.key] + ' ' + (MODE_NAMES[r.mode] || r.mode);
-    r.speed = 15 + r.bpm / 14;
+    r.ui = mixHex(r.main, '#ffffff', 0.32);
+    r.glow = mixHex(r.main, '#ffffff', 0.18);
+    r.angle = (i / 12) * Math.PI * 2;
   });
   CH.REALMS = REALMS;
   CH.realmById = (id) => REALMS.find((r) => r.id === id);
 
-  /* Sections, in bars: intro 0-3, three movements of 16 bars, then the Hollow (boss). */
-  CH.SECTIONS = [
-    { start: 0, end: 4, key: 'intro' },
-    { start: 4, end: 20, key: 'movement1' },
-    { start: 20, end: 36, key: 'movement2' },
-    { start: 36, end: 52, key: 'movement3' },
-    { start: 52, end: 9999, key: 'finale' },
-  ];
-  CH.BOSS_BAR = 52;
-  CH.sectionAt = (bar) => {
-    for (let i = CH.SECTIONS.length - 1; i >= 0; i--) if (bar >= CH.SECTIONS[i].start) return i;
-    return 0;
-  };
-
-  const DIFF = {
-    calm: { dens: 0.72, shots: 0.5, shotSpeed: 0.75, hp: 1 },
-    vivid: { dens: 1, shots: 1, shotSpeed: 1, hp: 1 },
-    prismatic: { dens: 1.3, shots: 1.55, shotSpeed: 1.2, hp: 1.25 },
-  };
-  CH.DIFF = DIFF;
-
-  /* Wave script: deterministic per realm and difficulty, so a retry plays the same notes. */
-  CH.buildScript = (realm, diffName) => {
-    const d = DIFF[diffName] || DIFF.vivid;
-    const i = realm.index;
-    const dens = d.dens * (0.82 + 0.035 * i);
-    const r = U.rng(U.hash(realm.id + ':' + diffName));
-    const ev = [];
-    const add = (bar, beat, kind, extra) =>
-      ev.push(Object.assign({ bar, beat, kind, seed: Math.floor(r() * 1e9), side: r() < 0.5 ? -1 : 1, dens }, extra || {}));
-
-    const shooters = i === 0 ? ['vee', 'line'] : ['lancers'];
-    const poolA = ['line', 'vee', 'ring', 'column', 'scatter', realm.sig];
-    const poolB = ['ring', 'helix', 'vee', 'shells', 'bloomers', realm.sig, realm.sig].concat(shooters);
-    const poolC = ['helix', 'ring', 'bloomers', 'shells', 'column', realm.sig, realm.sig].concat(shooters, shooters);
-    add(2, 0, 'line', { n: 5 });
-    for (let bar = 4; bar < CH.BOSS_BAR; bar += 2) {
-      const sec = bar < 20 ? 0 : bar < 36 ? 1 : 2;
-      const pool = [poolA, poolB, poolC][sec];
-      let kind = U.pick(r, pool);
-      if (i === 0 && bar < 12) kind = U.pick(r, ['line', 'vee', 'column']);
-      if (i === 0 && bar === 20) kind = 'lancers';
-      add(bar, 0, kind);
-      if (sec >= 1 && r() < 0.3 * dens) add(bar + 1, 0, U.pick(r, ['scatter', 'line', 'column']));
-      if (sec === 2 && r() < 0.45 * dens) add(bar + 1, 2, U.pick(r, [realm.sig, 'vee', 'helix', i > 0 ? 'lancers' : 'line']));
-    }
-    [9, 25, 41].forEach((b) => add(b, 2, 'shard'));
-    [15, 31, 47].forEach((b) => add(b, 2, 'orb'));
-    add(44, 0, 'sentinel');
-    ev.sort((a, b) => a.bar - b.bar || a.beat - b.beat);
-    return ev;
+  /* the shape of the Wheel */
+  CH.WORLD = {
+    prismR: 26, lakeR: 112, landR: 520, coastR: 585, shrineR: 330, sea: -1.2,
+    sector: (x, z) => {
+      const a = Math.atan2(x, z);
+      return ((Math.round(a / (Math.PI / 6)) % 12) + 12) % 12;
+    },
   };
 })();

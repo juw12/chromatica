@@ -198,7 +198,6 @@
       noiseHit(t, 0.2, 'bandpass', 1900, 0.42 * vel, A.drums, 0.9);
       tone(t, 190, 0.09, { type: 'triangle', glideTo: 150, gain: 0.25 * vel, dest: A.drums });
     }
-    send(A.drums, A.reverbIn, 0);
   };
   const hat = (t, vel, open) => noiseHit(t, open ? 0.24 : 0.045, 'highpass', open ? 6500 : 8200, (open ? 0.12 : 0.1) * vel, A.drums);
   const tom = (t, vel, f) => tone(t, f, 0.32, { glideTo: f * 0.6, gain: 0.45 * vel, dest: A.drums, rev: 0.15 });
@@ -326,14 +325,16 @@
 
     if (i16 === 0) padChord(t, deg.map((d) => scaleNote(s, d, 3) + (d >= 5 ? 0 : 12)), s.beatDur * 4, snd);
 
-    if (I >= 1) {
+    if (I >= 2) {
       let k = false;
       if (kit === 'heavy') k = i16 === 0 || i16 === 10 || (I >= 4 && i16 === 8);
       else if (kit === 'tribal') k = i16 === 0 || i16 === 6 || i16 === 10 || (I >= 4 && i16 === 12);
       else k = i16 % 4 === 0;
       if (k) kick(t, i16 === 0 ? 1 : 0.85, kit);
-      if (kit === 'tribal' && I >= 2 && (i16 === 3 || i16 === 13)) tom(t, 0.6, 140);
-      if (kit === 'heavy' && I >= 3 && i16 === 14) tom(t, 0.7, 90);
+      if (kit === 'tribal' && I >= 3 && (i16 === 3 || i16 === 13)) tom(t, 0.5, 140);
+      if (kit === 'heavy' && I >= 3 && i16 === 14) tom(t, 0.6, 90);
+    }
+    if (I >= 1) {
 
       const root = scaleNote(s, deg[0], 1);
       const cut = 420 + 120 * I;
@@ -343,17 +344,17 @@
       else if (b === 'roll' && (I >= 3 || i16 % 2 === 0)) bass(t, root + (i16 % 4 === 3 ? 7 : 0), s.stepDur * 0.9, cut);
       else if (b === 'half' && (i16 === 0 || i16 === 8 || (I >= 3 && i16 === 14))) bass(t, root, s.stepDur * (i16 === 14 ? 1.5 : 7), cut);
     }
-    if (I >= 2) {
-      if (i16 % 2 === 0 || I >= 4) hat(t, i16 % 4 === 2 ? 1 : 0.55, false);
-      if (i16 === 14 && bar % 2 === 1) hat(t, 0.8, true);
-    }
     if (I >= 3) {
+      if (i16 % 2 === 0) hat(t, i16 % 4 === 2 ? 0.8 : 0.4, false);
+      if (i16 === 14 && bar % 2 === 1) hat(t, 0.6, true);
+    }
+    if (I >= 4) {
       const sn = kit === 'heavy' ? i16 === 8 : i16 === 4 || i16 === 12;
       if (sn) snare(t, 1, kit);
       if (I >= 4 && i16 === 15 && bar % 4 === 3) snare(t, 0.6, kit);
     }
     /* arpeggio: quiet eighths in menus, sixteenths once the realm opens up */
-    const arpEvery = I >= 2 ? 1 : 2;
+    const arpEvery = I >= 3 ? 1 : 2;
     if (i16 % arpEvery === 0) {
       const pat = snd.arp;
       const idx = pat[(step / arpEvery) % pat.length | 0];
@@ -368,73 +369,68 @@
     }
   }
 
-  /* ---------- game sounds ---------- */
-  A.lock = (index) => {
+  /* ---------- sounds of walking the Wheel ---------- */
+  A.step = (vol) => {
     if (!A.ctx) return;
-    const t = A.nextGrid(8, 0.005);
+    noiseHit(A.ctx.currentTime, 0.06, 'lowpass', 700 + Math.random() * 500, 0.045 * (vol || 1), A.sfx, 0.7);
+  };
+  A.jump = () => {
+    if (!A.ctx) return;
+    const t = A.ctx.currentTime;
+    noiseHit(t, 0.28, 'bandpass', 450, 0.06, A.sfx, 1.2, 1700);
+    tone(t, 330, 0.2, { type: 'sine', glideTo: 560, gain: 0.035, dest: A.sfx });
+  };
+  A.land = (hard) => {
+    if (!A.ctx) return;
+    noiseHit(A.ctx.currentTime, 0.14, 'lowpass', 520, 0.06 + (hard ? 0.06 : 0), A.sfx, 0.7, 160);
+  };
+  A.glide = (amount) => {
+    if (!A.ctx) return;
+    if (!A.wind) {
+      const src = A.ctx.createBufferSource();
+      src.buffer = A.noise;
+      src.loop = true;
+      const f = A.ctx.createBiquadFilter();
+      f.type = 'bandpass';
+      f.Q.value = 0.9;
+      f.frequency.value = 500;
+      const g = A.ctx.createGain();
+      g.gain.value = 0;
+      src.connect(f);
+      f.connect(g);
+      g.connect(A.sfx);
+      src.start();
+      A.wind = { f, g };
+    }
+    const t = A.ctx.currentTime;
+    A.wind.g.gain.setTargetAtTime(0.075 * U.clamp(amount, 0, 1.4), t, 0.15);
+    A.wind.f.frequency.setTargetAtTime(380 + amount * 900, t, 0.2);
+  };
+  A.chime = () => {
+    if (!A.ctx) return;
+    const t = A.ctx.currentTime;
+    const kind = A.song ? A.song.realm.sound.bell : 'glass';
+    A.chordTones(4).forEach((m, i) => bell(t + i * 0.085, m + 12, 0.75, kind));
+  };
+  A.mote = (n) => {
+    if (!A.ctx) return;
+    const t = A.ctx.currentTime;
     const tones = A.chordTones(8);
-    tone(t, mtof(tones[index % 8] + 12), 0.09, { type: 'square', gain: 0.05, cutoff: 4200, dest: A.sfx, del: 0.1 });
+    bell(t, tones[Math.min(7, 2 + n)] + 12, 1, 'glass');
+    bell(t + 0.07, tones[Math.min(7, 3 + n)] + 12, 0.7, 'glass');
+    noiseHit(t, 0.6, 'highpass', 6000, 0.04, A.sfx, 0.5, 12000);
   };
-  A.fire = (when) => {
-    if (!A.ctx) return;
-    noiseHit(when || A.ctx.currentTime, 0.14, 'bandpass', 700, 0.12, A.sfx, 2, 3400);
-  };
-  A.hit = (index, when, kill) => {
-    if (!A.ctx) return;
-    const t = Math.max(when || 0, A.ctx.currentTime);
-    const tones = A.chordTones(8);
-    const kind = A.song ? A.song.realm.sound.bell : 'bell';
-    bell(t, tones[index % 8], kill ? 1 : 0.7, kind);
-    if (kill) noiseHit(t, 0.16, 'lowpass', 3200, 0.1, A.sfx, 0.7, 300);
-  };
-  A.explode = (when, size) => {
-    if (!A.ctx) return;
-    const t = Math.max(when || 0, A.ctx.currentTime);
-    const s = size || 1;
-    noiseHit(t, 0.35 * s, 'lowpass', 2400, 0.22 * Math.min(1.6, s), A.sfx, 0.8, 140);
-    tone(t, 95, 0.3 * s, { glideTo: 38, gain: 0.3 * Math.min(1.5, s), dest: A.sfx, rev: 0.2 });
-  };
-  A.hurt = () => {
+  A.stir = () => {
     if (!A.ctx) return;
     const t = A.ctx.currentTime;
-    tone(t, 240, 0.6, { type: 'sawtooth', glideTo: 50, gain: 0.25, cutoff: 1800, cutoffTo: 200, dest: A.sfx });
-    noiseHit(t, 0.4, 'lowpass', 1500, 0.3, A.sfx, 1, 120);
-    const f = A.muffle.frequency;
-    f.cancelScheduledValues(t);
-    f.setValueAtTime(420, t);
-    f.exponentialRampToValueAtTime(20000, t + 1.1);
+    A.chordTones(6).forEach((m, i) => bell(t + i * 0.12, m + 12, 0.7, 'bell'));
   };
-  A.evolve = () => {
+  A.awaken = () => {
     if (!A.ctx) return;
     const t = A.ctx.currentTime;
-    A.chordTones(6).forEach((m, i) => bell(t + i * 0.05, m + 12, 0.7, 'glass'));
-    noiseHit(t, 0.8, 'highpass', 5000, 0.06, A.sfx, 0.5, 12000);
-  };
-  A.pickup = () => {
-    if (!A.ctx) return;
-    const t = A.ctx.currentTime;
-    const tones = A.chordTones(3);
-    bell(t, tones[0] + 24, 0.6, 'glass');
-    bell(t + 0.06, tones[2] + 24, 0.5, 'glass');
-  };
-  A.overdrive = () => {
-    if (!A.ctx) return;
-    const t = A.ctx.currentTime;
-    noiseHit(t, 1.2, 'bandpass', 300, 0.16, A.sfx, 1.5, 6000);
-    tone(t, 110, 1.2, { type: 'sawtooth', glideTo: 880, gain: 0.08, cutoff: 600, cutoffTo: 5000, dest: A.sfx, rev: 0.3 });
-  };
-  A.warn = () => {
-    if (!A.ctx) return;
-    const t = A.nextGrid(2, 0.01);
-    tone(t, 880, 0.12, { type: 'square', gain: 0.05, cutoff: 3000, dest: A.sfx });
-    tone(t + 0.16, 880, 0.12, { type: 'square', gain: 0.05, cutoff: 3000, dest: A.sfx });
-  };
-  A.bossDown = () => {
-    if (!A.ctx) return;
-    const t = A.ctx.currentTime;
-    noiseHit(t, 2.6, 'lowpass', 5000, 0.35, A.sfx, 0.7, 60);
-    tone(t, 70, 2.2, { glideTo: 28, gain: 0.5, dest: A.sfx, rev: 0.4 });
-    A.chordTones(8).forEach((m, i) => bell(t + 0.4 + i * 0.09, m + 12, 0.9, 'bell'));
+    noiseHit(t, 2.4, 'lowpass', 300, 0.12, A.sfx, 0.7, 5000);
+    tone(t, 55, 2.6, { type: 'sine', gain: 0.25, attack: 0.6, dest: A.sfx, rev: 0.3 });
+    A.chordTones(8).forEach((m, i) => bell(t + 0.5 + i * 0.11, m + 12, 0.85, 'bell'));
   };
   A.ui = (kind) => {
     if (!A.ctx) return;

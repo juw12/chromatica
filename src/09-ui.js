@@ -1,5 +1,5 @@
-/* Chromatica interface: screens, text in two languages, the Wheel card, HUD numbers, dialogue,
-   results, settings, the Aura card, version history, and menu navigation by keys and gamepad. */
+/* Chromatica interface: screens, text in two languages, the exploring HUD (compass, motes, prompts),
+   the map of the Wheel, dialogue, settings, the Aura card, version history, and menu navigation. */
 (() => {
   'use strict';
   const CH = window.CH;
@@ -55,64 +55,14 @@
   /* ---------- title ---------- */
   UI.refreshTitle = () => {
     const d = CH.Save.data;
-    const cleared = CH.REALMS.filter((r) => CH.Save.realm(r.id).cleared).length;
-    const next = CH.REALMS[Math.min(11, d.lastRealm || 0)];
-    const hasProgress = cleared > 0 || d.tutorialSeen;
-    $('b-continue').hidden = !hasProgress;
-    $('continue-meta').textContent = hasProgress ? next.numeral + ' · ' + next.name : '';
-    $('wheel-meta').textContent = CH.t('restoredCount', { n: cleared });
+    $('b-continue').hidden = !d.started;
+    $('continue-meta').textContent = d.started ? CH.t('awakeCount', { n: CH.Save.restoredCount() }) : '';
     $('b-aura').hidden = !d.aura;
   };
 
-  /* ---------- the Wheel ---------- */
-  UI.buildDots = () => {
-    const wrap = $('wheel-dots');
-    wrap.innerHTML = '';
-    CH.REALMS.forEach((r, i) => {
-      const b = document.createElement('button');
-      b.setAttribute('aria-label', r.numeral + ' ' + r.name);
-      b.innerHTML = '<i></i>';
-      b.addEventListener('click', () => CH.Game.selectRealm(i));
-      wrap.appendChild(b);
-    });
-  };
-  UI.wheel = (i) => {
-    const r = CH.REALMS[i];
-    const unlocked = i < CH.Save.data.unlocked;
-    const rec = CH.Save.realm(r.id);
-    UI.setAccent(r.main);
-    $('rc-glyph').innerHTML = CH.glyph(r.id);
-    $('rc-num').textContent = CH.t('realmOf', { n: i + 1 });
-    $('rc-name').textContent = r.name;
-    $('rc-epithet').textContent = CH.lore(r.id, 'epithet');
-    $('rc-intro').textContent = unlocked ? CH.lore(r.id, 'intro') : '';
-    $('rc-key').textContent = r.keyName;
-    $('rc-bpm').textContent = r.bpm + ' BPM';
-    $('rc-best').textContent = rec.best ? U.score(rec.best) : '-';
-    $('rc-rank').textContent = rec.rank || '-';
-    $('b-play').hidden = !unlocked;
-    $('rc-locked').textContent = unlocked ? '' : CH.t('lockedNote', { prev: CH.REALMS[Math.max(0, CH.Save.data.unlocked - 1)].name });
-    const cleared = CH.REALMS.filter((x) => CH.Save.realm(x.id).cleared).length;
-    $('wheel-count').textContent = CH.t('restoredCount', { n: cleared });
-    $('wheel-dots').querySelectorAll('button').forEach((b, k) => {
-      b.classList.toggle('sel', k === i);
-      const dot = b.firstChild;
-      const rr = CH.REALMS[k];
-      const lit = CH.Save.realm(rr.id).cleared;
-      dot.classList.toggle('lit', lit);
-      dot.style.background = lit ? rr.main : k < CH.Save.data.unlocked ? 'transparent' : 'transparent';
-      dot.style.borderColor = lit ? rr.main : k < CH.Save.data.unlocked ? rr.main : '';
-    });
-  };
-
-  /* ---------- HUD ---------- */
+  /* ---------- exploring HUD ---------- */
   let lastHud = {};
-  UI.hudRealm = (realm) => {
-    $('h-glyph').innerHTML = CH.glyph(realm.id);
-    $('h-realm').textContent = realm.numeral + ' · ' + realm.name;
-    $('h-boss').hidden = true;
-    lastHud = {};
-  };
+  UI.resetHud = () => (lastHud = {});
   UI.hud = (s) => {
     const set = (k, v, fn) => {
       if (lastHud[k] !== v) {
@@ -120,31 +70,134 @@
         fn(v);
       }
     };
-    set('score', U.score(s.score), (v) => ($('h-score').textContent = v));
-    set('chain', s.chain > 1 ? CH.t('chain', { n: s.chain }) : '', (v) => ($('h-chain').textContent = v));
-    set('progress', Math.round(s.progress * 200), (v) => ($('h-progress').style.width = v / 2 + '%'));
-    set('layers', s.layers, (v) => {
-      $('h-layers').innerHTML = Array.from({ length: 5 }, (_, i) => '<i class="' + (i < v ? 'on' : '') + '"></i>').join('');
+    set('region', s.region, (v) => {
+      const r = CH.realmById(v);
+      $('h-glyph').innerHTML = r ? CH.glyph(r.id) : '';
+      $('h-region').textContent = r ? r.numeral + ' · ' + r.name : CH.t('prismName');
+      UI.setAccent(r ? r.ui : '#e9e6ff');
     });
-    set('octs', s.octs, (v) => {
-      $('h-shards').innerHTML = Array.from({ length: 4 }, (_, i) => '<i class="' + (i < v ? 'on' : '') + '"></i>').join('');
+    set('motes', s.region + ':' + s.motes, () => {
+      $('h-motes').innerHTML = s.region ? Array.from({ length: 5 }, (_, i) => '<i class="' + (i < s.motes ? 'on' : '') + '"></i>').join('') : '';
     });
-    set('od', s.od, (v) => {
-      $('h-od').innerHTML = Array.from({ length: 3 }, (_, i) => '<i class="' + (i < v ? 'on' : '') + '"></i>').join('');
+    set('awake', s.awake, (v) => ($('h-restored').textContent = CH.t('awakeCount', { n: v })));
+    set('prompt', s.prompt ? s.prompt.text : '', (v) => {
+      const el = $('h-prompt');
+      el.hidden = !v;
+      if (v) {
+        const k = CH.Player.device === 'pad' ? CH.t('padInteract') : CH.Player.device === 'touch' ? '' : CH.t('keyInteract');
+        el.innerHTML = (s.prompt.action && k ? '<kbd>' + k + '</kbd>' : '') + '<span></span>';
+        el.querySelector('span').textContent = v;
+      }
     });
-    const hintKey = { mouse: 'odMouse', touch: 'odTouch', pad: 'odPad', keys: 'odKeys' }[CH.Player.device] || 'odMouse';
-    set('odhint', s.od > 0 ? CH.t(hintKey) : '', (v) => ($('h-od-hint').textContent = v));
-    set('boss', s.boss ? 1 : 0, (v) => ($('h-boss').hidden = !v));
-    if (s.boss) {
-      set('bossName', s.bossName, (v) => ($('h-boss-name').textContent = v));
-      set('bossHp', Math.round(s.bossHp * 100), (v) => ($('h-boss-hp').style.width = v + '%'));
-    }
+    set('touch', CH.Player.device === 'touch', (v) => ($('h-touch').hidden = !v));
+    UI.compass(s.yaw, s.marks);
+  };
+  /* compass: the 12 regions as letters of the Wheel, plus markers */
+  UI.compass = (yaw, marks) => {
+    const strip = $('h-strip');
+    const w = strip.clientWidth || 300;
+    const span = Math.PI * 0.9;
+    let html = '';
+    const put = (ang, inner, cls, color) => {
+      let d = Math.atan2(Math.sin(ang - yaw), Math.cos(ang - yaw));
+      if (Math.abs(d) > span / 2) return;
+      const x = w / 2 - (d / span) * w;
+      html += cls === 'mark' ? '<span style="left:' + x.toFixed(1) + 'px;color:' + color + '">' + inner + '</span>' : '<b class="' + cls + '" style="left:' + x.toFixed(1) + 'px;background:' + color + ';color:' + color + '"></b>';
+    };
+    (marks || []).forEach((m) => put(m.angle, m.label || '', m.cls, m.color));
+    strip.innerHTML = html;
+  };
+
+  /* ---------- map of the Wheel ---------- */
+  UI.map = (pos) => {
+    const cv = $('map');
+    const ctx = cv.getContext('2d');
+    const S = cv.width;
+    const c = S / 2;
+    const k = (S * 0.46) / CH.WORLD.coastR;
+    ctx.clearRect(0, 0, S, S);
+    const W = CH.WORLD;
+    CH.REALMS.forEach((r, i) => {
+      const a0 = r.angle - Math.PI / 12;
+      const a1 = r.angle + Math.PI / 12;
+      const awake = !!CH.Save.data.restored[r.id];
+      ctx.beginPath();
+      for (let t = 0; t <= 16; t++) {
+        const a = a0 + ((a1 - a0) * t) / 16;
+        const x = c + Math.sin(a) * W.coastR * k;
+        const y = c - Math.cos(a) * W.coastR * k;
+        if (t === 0) ctx.moveTo(c + Math.sin(a0) * W.lakeR * k, c - Math.cos(a0) * W.lakeR * k);
+        ctx.lineTo(x, y);
+      }
+      ctx.arc(c, c, W.lakeR * k, a1 - Math.PI / 2, a0 - Math.PI / 2, true);
+      ctx.closePath();
+      ctx.fillStyle = awake ? r.main : 'rgba(255,255,255,0.06)';
+      ctx.globalAlpha = awake ? 0.85 : 1;
+      ctx.fill();
+      ctx.globalAlpha = 1;
+      ctx.strokeStyle = awake ? r.ui : 'rgba(255,255,255,0.18)';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      /* bridge */
+      ctx.strokeStyle = 'rgba(255,255,255,0.35)';
+      ctx.beginPath();
+      ctx.moveTo(c + Math.sin(r.angle) * W.prismR * k, c - Math.cos(r.angle) * W.prismR * k);
+      ctx.lineTo(c + Math.sin(r.angle) * W.lakeR * k, c - Math.cos(r.angle) * W.lakeR * k);
+      ctx.stroke();
+      /* shrine */
+      const sx = c + Math.sin(r.angle) * W.shrineR * k;
+      const sy = c - Math.cos(r.angle) * W.shrineR * k;
+      ctx.fillStyle = awake ? '#ffffff' : r.ui;
+      ctx.beginPath();
+      ctx.arc(sx, sy, 7, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = awake ? '#0b0b10' : '#ffffff';
+      ctx.font = '600 22px Unbounded, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(r.numeral, c + Math.sin(r.angle) * (W.coastR - 30) * k, c - Math.cos(r.angle) * (W.coastR - 30) * k + 8);
+      /* found motes as small dots by the shrine */
+      const n = CH.Save.moteCount(r.id);
+      for (let m = 0; m < 5; m++) {
+        ctx.fillStyle = m < n ? r.ui : 'rgba(255,255,255,0.25)';
+        ctx.beginPath();
+        ctx.arc(sx + (m - 2) * 11, sy + 18, 3.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    });
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.arc(c, c, W.prismR * k, 0, Math.PI * 2);
+    ctx.fill();
+    /* you */
+    const px = c + pos.x * k;
+    const py = c - pos.z * k;
+    const yaw = CH.Player.facing;
+    ctx.save();
+    ctx.translate(px, py);
+    ctx.rotate(yaw);
+    ctx.fillStyle = '#ffffff';
+    ctx.strokeStyle = '#07070c';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(0, -14);
+    ctx.lineTo(9, 10);
+    ctx.lineTo(0, 5);
+    ctx.lineTo(-9, 10);
+    ctx.closePath();
+    ctx.stroke();
+    ctx.fill();
+    ctx.restore();
+    const awakeN = CH.Save.restoredCount();
+    $('mp-title').textContent = CH.t('awakeCount', { n: awakeN });
+    $('mp-line').textContent = CH.t('mapLine');
+    $('mp-list').innerHTML = CH.REALMS.map((r) => '<li><i style="background:' + (CH.Save.data.restored[r.id] ? r.main : 'transparent') + ';border:1.5px solid ' + r.ui + '"></i><b>' + r.name + '</b> ' + CH.Save.moteCount(r.id) + '/5</li>').join('');
+    UI.show('s-map');
   };
 
   /* ---------- intro card ---------- */
   UI.intro = (realm) => {
     $('ic-glyph').innerHTML = CH.glyph(realm.id);
-    $('ic-num').textContent = CH.t('realmOf', { n: realm.index + 1 });
+    $('ic-num').textContent = CH.t('realmOf', { n: realm.index + 1 }) + ' · ' + realm.keyName;
     $('ic-name').textContent = realm.name;
     $('ic-epithet').textContent = CH.lore(realm.id, 'epithet');
     $('ic-line').textContent = CH.lore(realm.id, 'intro');
@@ -205,49 +258,20 @@
     };
   };
 
-  /* ---------- results ---------- */
-  UI.results = (st, isBest, onNext, onRetry) => {
-    UI.show('s-results');
-    $('rs-kicker').textContent = CH.t('realmRestored');
-    $('rs-title').textContent = st.realm.numeral + ' · ' + st.realm.name;
-    $('rs-rank').textContent = st.rank;
-    const mm = Math.floor(st.time / 60);
-    const ss = String(Math.floor(st.time % 60)).padStart(2, '0');
-    const rows = [
-      ['score', U.score(st.score)],
-      ['shotDown', Math.round(st.ratio * 100) + '%'],
-      ['octaves', String(st.octaves)],
-      ['maxChain', 'x' + st.maxChain],
-      ['hitsTaken', String(st.hits)],
-      ['time', mm + ':' + ss],
-    ];
-    $('rs-stats').innerHTML = rows.map(([k, v]) => '<dt>' + CH.t(k) + '</dt><dd>' + v + '</dd>').join('');
-    $('rs-best').hidden = !isBest;
-    $('b-rs-next').onclick = () => {
-      CH.Audio.ui('select');
-      onNext();
-    };
-    $('b-rs-retry').onclick = () => {
-      CH.Audio.ui('select');
-      onRetry();
-    };
-  };
-
   /* ---------- settings ---------- */
   const SEGS = {
     lang: [['en', () => 'English'], ['id', () => 'Bahasa Indonesia']],
     quality: [['auto', () => CH.t('qAuto')], ['high', () => CH.t('qHigh')], ['balanced', () => CH.t('qBalanced')], ['battery', () => CH.t('qBattery')]],
-    difficulty: [['calm', () => CH.t('dCalm')], ['vivid', () => CH.t('dVivid')], ['prismatic', () => CH.t('dPrismatic')]],
+    look: [[0.6, () => '1'], [1, () => '2'], [1.5, () => '3']],
     bool: [[true, () => CH.t('on')], [false, () => CH.t('off')]],
   };
   const ROWS = [
     { key: 'music', label: 'music', type: 'range' },
     { key: 'sfx', label: 'sfx', type: 'range' },
     { key: 'lang', label: 'language', type: 'lang' },
-    { key: 'difficulty', label: 'difficulty', type: 'difficulty', sub: 'difficultySub' },
     { key: 'quality', label: 'quality', type: 'quality', sub: 'qualitySub' },
-    { key: 'assist', label: 'assist', type: 'bool', sub: 'assistSub' },
-    { key: 'autoFire', label: 'autoFire', type: 'bool', sub: 'autoFireSub' },
+    { key: 'lookSpeed', label: 'lookSpeed', type: 'look' },
+    { key: 'invertY', label: 'invertY', type: 'bool' },
     { key: 'reduceMotion', label: 'reduceMotion', type: 'bool', sub: 'reduceMotionSub' },
     { key: 'reduceFlash', label: 'reduceFlash', type: 'bool', sub: 'reduceFlashSub' },
     { key: 'glyphs', label: 'glyphs', type: 'bool', sub: 'glyphsSub' },
@@ -338,7 +362,7 @@
     ctx.fillStyle = '#ffffff';
     ctx.font = '300 112px Unbounded, sans-serif';
     ctx.fillText(top.name.toUpperCase(), cx, 790);
-    ctx.fillStyle = top.main;
+    ctx.fillStyle = top.ui;
     ctx.font = '500 34px Unbounded, sans-serif';
     ctx.fillText(CH.lore(top.id, 'epithet').toUpperCase(), cx, 860);
     ctx.fillStyle = 'rgba(255,255,255,0.8)';
@@ -354,7 +378,7 @@
   UI.aura = (res) => {
     const top = CH.realmById(res.top);
     const sec = CH.realmById(res.second);
-    UI.setAccent(top.main);
+    UI.setAccent(top.ui);
     $('au-name').textContent = top.name;
     $('au-second').textContent = CH.lore(top.id, 'epithet') + ', ' + CH.t('auraWith', { name: sec.name });
     $('au-desc').textContent = CH.lore(top.id, 'aura');
@@ -419,12 +443,11 @@
     if (el && el.tagName === 'BUTTON') el.click();
   };
   UI.padMenu = (p) => {
-    if (UI.current === 's-hud' || CH.Game.state === 'play') return;
+    if (UI.current === 's-hud' || CH.Game.state === 'explore') return;
     if (p.up) UI.nav(-1);
     if (p.down) UI.nav(1);
     if (p.left || p.right) {
-      if (UI.current === 's-wheel') CH.Game.selectRealm(CH.Game.sel + (p.left ? -1 : 1));
-      else {
+      {
         const el = document.activeElement;
         if (el && el.type === 'range') {
           el.value = U.clamp(+el.value + (p.left ? -10 : 10), 0, 100);
@@ -436,7 +459,7 @@
     if (p.b) CH.Game.back();
   };
   document.addEventListener('keydown', (e) => {
-    if (CH.Game.state === 'play') return;
+    if (CH.Game.state === 'explore') return;
     if (e.code === 'ArrowDown') {
       if (document.activeElement && document.activeElement.type === 'range') return;
       UI.nav(1);
@@ -444,9 +467,6 @@
     } else if (e.code === 'ArrowUp') {
       if (document.activeElement && document.activeElement.type === 'range') return;
       UI.nav(-1);
-      e.preventDefault();
-    } else if ((e.code === 'ArrowLeft' || e.code === 'ArrowRight') && UI.current === 's-wheel') {
-      CH.Game.selectRealm(CH.Game.sel + (e.code === 'ArrowLeft' ? -1 : 1));
       e.preventDefault();
     } else if (e.code === 'Escape' || e.code === 'Backspace') {
       if (e.target && e.target.tagName === 'INPUT' && e.code === 'Backspace') return;

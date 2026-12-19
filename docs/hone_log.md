@@ -65,3 +65,28 @@ realm beyond formations; voice for the archetypes; a longer playtest by people f
 - GPU cost per frame on this Mac (Intel Iris Plus Graphics 645), 1280 x 800 window: Balanced 14.4 ms (Citrine
   play), 13.9 ms (Indigo Hollow); High 45.7 ms; Battery 10.5 ms.
 - Hollow length for the test bot (a perfect player): Ray 25.6 s, Dusk 53.4 s.
+
+## Run 2 (19 Dec 2026, later): "not a shooter game, like explore one"
+
+Juwen: Chromatica is not a shooter but a world to explore; its history (the brain: the first name of the idea that
+became Aura, twelve colour archetypes found through self-reflection) points the same way.
+
+- [x] Rebuild as an exploration game on the same engine (2.0.0): one island shaped like the colour wheel, twelve regions,
+      five motes each, spirits that wake with a question, the Prism and the Aura
+- [x] The twelve colours from Juwen's prototype palette (Ray #F59E0B ... Dusk #3730A3), checked by a test
+- [x] Tests rewritten for the new game, docs and versions updated, pushed to GitHub
+
+Assumed: the shooter (1.0.0) is replaced, not kept beside it; it stays in the git history.
+Assumed: there is no written Chromatica story in the brain (searched the notes, their history and GitHub), so the
+spirits' words remain new writing.
+
+| Round | Change | Gates | Score | Kept? |
+|---|---|---|---|---|
+| v3 | Exploration game 2.0.0: height-field island, regions, motes, spirits, scarf, compass, map, touch stick; draw calls cut from about 400 to 58 by instancing lamps, motes and spirit rings and culling regions out of view | 41/42 (G5 below) | 7.3, self-judged (C1 7.5, C2 6.5, C3 7, C4 7.5, C5 9) | yes |
+
+G5 (one frame at most 16.7 ms at Balanced): 15.6 ms in the Bloom meadow in a quiet moment, 24.9 ms in the final run,
+when an empty frame alone took 18.1 ms. The Mac's disk was almost full during the run and the system was busy freeing
+space (the `deleted` and `fseventsd` processes), so the absolute number depends on that load.
+
+stop: done for this request; not reached: 8.5. Judge notes not acted on: walking animation (the Wanderer floats),
+more to do in each region than collecting motes, a playtest by people for pacing.

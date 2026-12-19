@@ -2,8 +2,8 @@
 (() => {
   'use strict';
   const CH = window.CH = window.CH || {};
-  CH.VERSION = '1.0.0';
-  CH.BUILD = 1;
+  CH.VERSION = '2.0.0';
+  CH.BUILD = 2;
 
   const U = CH.U = {
     clamp: (v, a, b) => (v < a ? a : v > b ? b : v),
@@ -67,9 +67,9 @@
   };
 
   /* Save data: one JSON object in localStorage */
-  const KEY = 'chromatica.save.v1';
+  const KEY = 'chromatica.save.v2';
   const defaults = () => ({
-    v: 1,
+    v: 2,
     settings: {
       music: 0.8,
       sfx: 0.8,
@@ -77,17 +77,20 @@
       quality: 'auto',
       reduceMotion: !!CH.flags.reducedMotion,
       reduceFlash: false,
-      assist: true,
-      autoFire: false,
-      difficulty: 'vivid',
       glyphs: true,
+      invertY: false,
+      lookSpeed: 1,
     },
+    started: false,
     tutorialSeen: false,
-    unlocked: 1,
-    realms: {},
+    pos: null,
+    yaw: 0,
+    motes: {},
+    restored: {},
     answers: {},
+    seen: {},
     aura: null,
-    lastRealm: 0,
+    finale: false,
     seconds: 0,
   });
 
@@ -123,12 +126,15 @@
     get settings() {
       return this.data.settings;
     },
-    realm(id) {
-      return this.data.realms[id] || { best: 0, rank: '', cleared: false, plays: 0 };
+    motes(id) {
+      if (!this.data.motes[id]) this.data.motes[id] = [false, false, false, false, false];
+      return this.data.motes[id];
     },
-    setRealm(id, patch) {
-      this.data.realms[id] = Object.assign(this.realm(id), patch);
-      this.save();
+    moteCount(id) {
+      return this.motes(id).filter(Boolean).length;
+    },
+    restoredCount() {
+      return Object.keys(this.data.restored).filter((k) => this.data.restored[k]).length;
     },
   });
   Save.load();

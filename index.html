@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>Chromatica: a 3D rhythm rail shooter through twelve colours</title>
-<meta name="description" content="Chromatica is a 3D rhythm rail shooter in your browser. Restore twelve colour realms, from Ray to Dusk, where every lock and every hit plays in key. Free, no account, works offline.">
+<title>Chromatica: explore a world of twelve colours and find your own</title>
+<meta name="description" content="Chromatica is a calm 3D exploration game in your browser. Walk, jump and glide through twelve colour regions, wake their spirits, answer their questions and find the colour that is yours. Free, no account, works offline.">
 <meta name="theme-color" content="#07070c">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
@@ -18,29 +18,25 @@
 <body>
 <canvas id="gl" aria-label="Chromatica game view"></canvas>
 <canvas id="hud" aria-hidden="true"></canvas>
-<div id="flash" aria-hidden="true"></div>
 
 <main id="ui">
-  <!-- Boot: needs one press so the browser lets the music start -->
   <section class="screen on" id="s-boot">
     <div class="boot">
       <div class="wheel-ring" aria-hidden="true"></div>
-      <p class="kicker" data-t="bootKicker">A rhythm rail shooter in twelve colours</p>
+      <p class="kicker" data-t="bootKicker">A world of twelve colours</p>
       <button class="btn primary big" id="b-begin" data-t="begin">Press to begin</button>
-      <p class="note" data-t="bootNote">Best with headphones. Contains flashing light; you can reduce it in Settings.</p>
+      <p class="note" data-t="bootNote">Best with headphones. A calm game: no enemies, no timer, nothing to lose.</p>
       <p class="note dim" id="boot-status"></p>
     </div>
   </section>
 
-  <!-- Title -->
   <section class="screen" id="s-title">
     <div class="title-col">
       <h1 class="logo" aria-label="Chromatica"><span class="logo-word">CHROMATICA</span></h1>
-      <p class="tagline" data-t="tagline">Twelve colours went silent. Bring them back, one note at a time.</p>
+      <p class="tagline" data-t="tagline">Twelve colours are asleep. Walk their world, wake them, and find the one that is yours.</p>
       <nav class="menu" aria-label="Main menu">
         <button class="btn" id="b-continue"><span data-t="continue">Continue</span><small id="continue-meta"></small></button>
         <button class="btn" id="b-new"><span data-t="newJourney">New journey</span></button>
-        <button class="btn" id="b-wheel"><span data-t="theWheel">The Wheel</span><small id="wheel-meta"></small></button>
         <button class="btn" id="b-aura" hidden><span data-t="yourAura">Your Aura</span></button>
         <button class="btn" id="b-settings"><span data-t="settings">Settings</span></button>
         <button class="btn" id="b-about"><span data-t="about">About</span></button>
@@ -49,65 +45,29 @@
     </div>
   </section>
 
-  <!-- The Wheel: realm select -->
-  <section class="screen" id="s-wheel">
-    <header class="bar">
-      <button class="btn ghost" id="b-wheel-back" data-t="back">Back</button>
-      <p class="kicker" data-t="theWheel">The Wheel</p>
-      <p class="count" id="wheel-count"></p>
-    </header>
-    <div class="realm-card" id="realm-card">
-      <button class="nav prev" id="b-prev" aria-label="Previous realm"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
-      <div class="realm-body">
-        <p class="realm-num"><span class="glyph" id="rc-glyph"></span><span id="rc-num"></span></p>
-        <h2 class="realm-name" id="rc-name"></h2>
-        <p class="realm-epithet" id="rc-epithet"></p>
-        <p class="realm-intro" id="rc-intro"></p>
-        <dl class="realm-facts">
-          <div><dt data-t="key">Key</dt><dd id="rc-key"></dd></div>
-          <div><dt data-t="tempo">Tempo</dt><dd id="rc-bpm"></dd></div>
-          <div><dt data-t="best">Best</dt><dd id="rc-best"></dd></div>
-          <div><dt data-t="rank">Rank</dt><dd id="rc-rank"></dd></div>
-        </dl>
-        <button class="btn primary" id="b-play"><span data-t="enterRealm">Enter realm</span></button>
-        <p class="locked-note" id="rc-locked"></p>
-      </div>
-      <button class="nav next" id="b-next" aria-label="Next realm"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
-    </div>
-    <div class="dots" id="wheel-dots" aria-hidden="true"></div>
-  </section>
-
-  <!-- In-game HUD -->
-  <section class="screen hud" id="s-hud" aria-live="off">
+  <!-- While exploring -->
+  <section class="screen hud" id="s-hud">
+    <div class="compass" id="h-compass" aria-hidden="true"><div class="compass-strip" id="h-strip"></div><i class="compass-tick"></i></div>
     <div class="hud-tl">
-      <p class="hud-score" id="h-score">0000000</p>
-      <p class="hud-chain" id="h-chain"></p>
+      <p class="hud-region"><span class="glyph" id="h-glyph"></span><span id="h-region"></span></p>
+      <div class="motes" id="h-motes"></div>
     </div>
     <div class="hud-tr">
-      <p class="hud-realm"><span class="glyph" id="h-glyph"></span><span id="h-realm"></span></p>
-      <div class="hud-progress"><i id="h-progress"></i></div>
+      <button class="btn ghost small" id="b-map" aria-label="Map"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17M3.5 12h17"/></svg></button>
       <button class="btn ghost small" id="b-pause" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
     </div>
-    <div class="hud-boss" id="h-boss" hidden>
-      <p id="h-boss-name"></p>
-      <div class="hud-bossbar"><i id="h-boss-hp"></i></div>
-    </div>
-    <div class="hud-bl">
-      <p class="hud-label" data-t="light">Light</p>
-      <div class="pips" id="h-layers"></div>
-      <div class="shards" id="h-shards"></div>
-    </div>
-    <div class="hud-br">
-      <p class="hud-label" data-t="overdrive">Overdrive</p>
-      <div class="od" id="h-od"></div>
-      <p class="hud-hint" id="h-od-hint"></p>
-    </div>
-    <div class="hud-center" id="h-center"></div>
+    <div class="hud-bl"><p class="restored" id="h-restored"></p></div>
+    <div class="prompt" id="h-prompt" hidden></div>
     <div class="toast" id="h-toast"></div>
     <div class="tutorial" id="h-tut" hidden></div>
+    <div class="touch" id="h-touch" hidden>
+      <div class="stick" id="h-stick"><i id="h-knob"></i></div>
+      <button class="tbtn" id="b-t-chime" aria-label="Chime"><svg viewBox="0 0 24 24"><path d="M12 3v3M5.6 5.6l2.1 2.1M18.4 5.6l-2.1 2.1"/><circle cx="12" cy="14" r="5"/></svg></button>
+      <button class="tbtn big" id="b-t-jump" aria-label="Jump"><svg viewBox="0 0 24 24"><path d="M6 14l6-6 6 6"/></svg></button>
+    </div>
   </section>
 
-  <!-- Realm title card -->
+  <!-- Region title card -->
   <section class="screen card-screen" id="s-intro">
     <div class="intro-card">
       <p class="realm-num"><span class="glyph" id="ic-glyph"></span><span id="ic-num"></span></p>
@@ -117,7 +77,7 @@
     </div>
   </section>
 
-  <!-- Reflection: the restored archetype speaks -->
+  <!-- A spirit speaks -->
   <section class="screen" id="s-reflect">
     <div class="dialog">
       <p class="speaker"><span class="glyph" id="rf-glyph"></span><span id="rf-name"></span></p>
@@ -128,49 +88,33 @@
     </div>
   </section>
 
-  <!-- Results -->
-  <section class="screen" id="s-results">
-    <div class="panel results">
-      <p class="kicker" id="rs-kicker"></p>
-      <h2 id="rs-title"></h2>
-      <div class="rank-big" id="rs-rank"></div>
-      <dl class="stats" id="rs-stats"></dl>
-      <p class="new-best" id="rs-best" hidden data-t="newBest">New best</p>
-      <div class="row">
-        <button class="btn primary" id="b-rs-next"><span data-t="continue">Continue</span></button>
-        <button class="btn" id="b-rs-retry"><span data-t="playAgain">Play again</span></button>
+  <!-- Map of the Wheel -->
+  <section class="screen" id="s-map">
+    <div class="map-wrap">
+      <canvas id="map" width="900" height="900" aria-label="Map of Chromatica"></canvas>
+      <div class="map-side">
+        <p class="kicker" data-t="theWheel">The Wheel</p>
+        <h2 id="mp-title"></h2>
+        <p class="note" id="mp-line"></p>
+        <ul class="map-list" id="mp-list"></ul>
+        <div class="row"><button class="btn primary" id="b-map-back"><span data-t="back">Back</span></button></div>
       </div>
     </div>
   </section>
 
-  <!-- Faded (game over) -->
-  <section class="screen" id="s-faded">
-    <div class="panel">
-      <p class="kicker" data-t="fadedKicker">The colour slipped away</p>
-      <h2 data-t="fadedTitle">Every layer of light was lost</h2>
-      <p class="note" data-t="fadedBody">The realm remembers how far you got. Pick it up from the last movement.</p>
-      <div class="row">
-        <button class="btn primary" id="b-fd-retry"><span data-t="tryAgain">Try again from here</span></button>
-        <button class="btn" id="b-fd-wheel"><span data-t="toWheel">Back to the Wheel</span></button>
-      </div>
-    </div>
-  </section>
-
-  <!-- Pause -->
   <section class="screen" id="s-pause">
     <div class="panel narrow">
-      <p class="kicker" id="pz-realm"></p>
+      <p class="kicker" id="pz-region"></p>
       <h2 data-t="paused">Paused</h2>
       <nav class="menu">
         <button class="btn" id="b-resume"><span data-t="resume">Resume</span></button>
-        <button class="btn" id="b-restart"><span data-t="restartRealm">Restart realm</span></button>
+        <button class="btn" id="b-pz-map"><span data-t="theWheel">The Wheel</span></button>
         <button class="btn" id="b-pz-settings"><span data-t="settings">Settings</span></button>
-        <button class="btn" id="b-quit"><span data-t="toWheel">Back to the Wheel</span></button>
+        <button class="btn" id="b-quit"><span data-t="toTitle">Save and quit to title</span></button>
       </nav>
     </div>
   </section>
 
-  <!-- Settings -->
   <section class="screen" id="s-settings">
     <div class="panel settings">
       <h2 data-t="settings">Settings</h2>
@@ -182,7 +126,6 @@
     </div>
   </section>
 
-  <!-- Aura -->
   <section class="screen" id="s-aura">
     <div class="aura">
       <canvas id="aura-card" width="1080" height="1350" aria-label="Your Aura card"></canvas>
@@ -194,24 +137,23 @@
         <p class="aura-traits" id="au-traits"></p>
         <div class="row">
           <button class="btn primary" id="b-au-save"><span data-t="saveCard">Save the card</span></button>
-          <button class="btn" id="b-au-done"><span data-t="toWheel">Back to the Wheel</span></button>
+          <button class="btn" id="b-au-done"><span data-t="keepWalking">Keep walking</span></button>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- About / credits -->
   <section class="screen" id="s-about">
     <div class="panel narrow about">
       <h2 data-t="about">About</h2>
-      <p data-t="about1">Chromatica is built on twelve colour archetypes: Ray, Citrine, Ember, Rose, Bloom, Violet, Indigo, Cerulean, Teal, Jade, Stone and Dusk. Each realm plays in its own key around the circle of fifths, so the whole Wheel is one chromatic scale.</p>
-      <p data-t="about2">Every sound is synthesised live in your browser. Nothing is recorded, nothing is sent anywhere, and your progress stays on this device.</p>
-      <p class="dim" data-t="about3">Made by Juwen Lie with three.js (MIT). Fonts: Unbounded and Figtree (SIL Open Font License).</p>
+      <p data-t="about1">Chromatica is a world of twelve colour archetypes: Ray, Citrine, Ember, Rose, Bloom, Violet, Indigo, Cerulean, Teal, Jade, Stone and Dusk. Each region of the Wheel is one of them, with its own land, sky and key around the circle of fifths.</p>
+      <p data-t="about2">There is nothing to fight. Find the five motes of light in a region, wake its spirit, answer its question honestly. When all twelve are awake, the Prism at the centre shows you your own colour.</p>
+      <p data-t="about3">Every sound is synthesised live in your browser. Nothing is recorded or sent anywhere; your journey is saved on this device.</p>
+      <p class="dim" data-t="about4">Made by Juwen Lie with three.js (MIT). Fonts: Unbounded and Figtree (SIL Open Font License).</p>
       <div class="row"><button class="btn primary" id="b-about-back"><span data-t="back">Back</span></button></div>
     </div>
   </section>
 
-  <!-- Version history -->
   <section class="screen" id="s-versions">
     <div class="panel narrow">
       <h2 data-t="versionHistory">Version history</h2>
@@ -232,11 +174,10 @@
 <script src="src/04-render.js"></script>
 <script src="src/05-world.js"></script>
 <script src="src/06-fx.js"></script>
-<script src="src/07-enemies.js"></script>
-<script src="src/08-boss.js"></script>
-<script src="src/09-player.js"></script>
-<script src="src/10-ui.js"></script>
-<script src="src/11-game.js"></script>
-<script src="src/12-main.js"></script>
+<script src="src/07-spirits.js"></script>
+<script src="src/08-player.js"></script>
+<script src="src/09-ui.js"></script>
+<script src="src/10-game.js"></script>
+<script src="src/11-main.js"></script>
 </body>
 </html>

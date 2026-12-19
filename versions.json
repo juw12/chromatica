@@ -1,6 +1,19 @@
 {
   "releases": [
     {
+      "version": "2.0.0",
+      "date": "2026-12-19",
+      "title": "Chromatica becomes a world to explore",
+      "changes": [
+        "No more shooting: walk, jump and glide across one island shaped like the colour wheel",
+        "Twelve regions in Juwen's Chromatica colours, each with its own land, sky, weather and key",
+        "Find five motes of light in a region to wake its spirit, then answer its question",
+        "The chime shows motes nearby; a compass and a map of the Wheel help you find your way",
+        "Your scarf gains a colour for every spirit you wake; with all twelve awake the Prism shows your Aura",
+        "Touch stick, keyboard and mouse, gamepad; English and Bahasa Indonesia; saves where you stand"
+      ]
+    },
+    {
       "version": "1.0.0",
       "date": "2026-12-19",
       "title": "First release",

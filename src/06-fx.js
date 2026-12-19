@@ -5,7 +5,7 @@
   const U = CH.U;
   const G = CH.G;
   const V = THREE.Vector3;
-  const FX = (CH.FX = { count: 0, shakeAmt: 0, flashAmt: 0, hurtAmt: 0, caAmt: 0, beams: [], rings: [], bolts: [] });
+  const FX = (CH.FX = { count: 0, shakeAmt: 0, flashAmt: 0, hurtAmt: 0, caAmt: 0, rings: [], bolts: [] });
   const MAX = 5000;
 
   FX.init = () => {
@@ -51,7 +51,6 @@
 
   FX.clear = () => {
     FX.count = 0;
-    FX.beams.length = 0;
     FX.rings.forEach((r) => {
       r.life = 0;
       r.m.visible = false;
@@ -135,144 +134,124 @@
     FX.caAmt = Math.max(FX.caAmt, a);
   };
 
-  /* ---------- beams: from the player to a target, arriving exactly on a grid time ---------- */
-  FX.beam = (o) => {
-    FX.beams.push(Object.assign({ done: false, lastW: null }, o));
-  };
-  const bz = new V();
-  const prevW = new V();
-  const headW = new V();
-  function updateBeams(now, camS) {
-    for (let i = FX.beams.length - 1; i >= 0; i--) {
-      const b = FX.beams[i];
-      const span = Math.max(0.05, b.t1 - b.t0);
-      const u = U.clamp((now - b.t0) / span, 0, 1);
-      const tp = b.target.alive || b.target.boss ? b.target.local : b.lastTarget || b.target.local;
-      b.lastTarget = b.lastTarget || new V();
-      b.lastTarget.copy(tp);
-      const e = 1 - Math.pow(1 - u, 1.6);
-      const a = b.from;
-      const c = b.ctrl;
-      const omt = 1 - e;
-      bz.set(omt * omt * a.x + 2 * omt * e * c.x + e * e * tp.x, omt * omt * a.y + 2 * omt * e * c.y + e * e * tp.y, omt * omt * a.z + 2 * omt * e * c.z + e * e * tp.z);
-      CH.Rail.toWorld(camS, bz.x, bz.y, bz.z, headW);
-      if (b.lastW) {
-        prevW.copy(b.lastW);
-        for (let k = 0; k < 4; k++) {
-          const f = k / 4;
-          FX.emit(U.lerp(prevW.x, headW.x, f), U.lerp(prevW.y, headW.y, f), U.lerp(prevW.z, headW.z, f), 0, 0, 0, b.color, 0.55, 0.22, 0, 0);
-        }
-      } else b.lastW = new V();
-      FX.emit(headW.x, headW.y, headW.z, 0, 0, 0, FX.white, 1.4, 0.06, 0, 0);
-      b.lastW.copy(headW);
-      if (u >= 1) {
-        FX.beams.splice(i, 1);
-        if (b.onArrive) b.onArrive(b);
-      }
-    }
-  }
-
-  /* ---------- ambient weather per realm ---------- */
+  /* ---------- weather around the walker, from the region they stand in ---------- */
   const tmpW = new V();
-  const F = CH.Rail.newFrame();
   let ambAcc = 0;
-  let lastBoltBar = -1;
-  function updateAmbient(dt, camS, cam) {
+  let lastBolt = 0;
+  const RATE = { motes: 10, fireflies: 14, embers: 26, petals: 18, pollen: 18, bubbles: 16, dust: 12, lightning: 6, nebula: 6, aurora: 6 };
+  function updateAmbient(dt, pos, cam) {
     const w = CH.World;
-    const a = w.ambient;
-    if (!a || !w.realm) return;
-    const ca = CH.col(a.colors[0]);
-    const cb = CH.col(a.colors[1]);
-    if (a.kind === 'embers' || a.kind === 'bubbles') {
-      ambAcc += dt * a.rate * CH.R.cfg().particles;
-      while (ambAcc > 1) {
-        ambAcc -= 1;
-        const s = camS + 30 + Math.random() * 220;
-        CH.Rail.frame(s, F);
-        tmpW.copy(F.p).addScaledVector(F.r, (Math.random() - 0.5) * 180);
-        tmpW.y = CH.World.GROUND_Y + Math.random() * 12;
-        const up = a.kind === 'embers' ? 8 + Math.random() * 10 : 4 + Math.random() * 5;
-        FX.emit(tmpW.x, tmpW.y, tmpW.z, (Math.random() - 0.5) * 2, up, (Math.random() - 0.5) * 2, Math.random() < 0.5 ? ca : cb, a.kind === 'embers' ? 0.55 : 0.7, 3.5 + Math.random() * 2, 0.05, a.kind === 'embers' ? -1.2 : -0.5);
+    if (!w.mood || CH.Game.state !== 'explore') return;
+    const realm = CH.REALMS[w.mood.t < 0.5 ? w.mood.ia : w.mood.ib];
+    const kind = w.mood.center > 0.6 ? 'motes' : realm.ambient;
+    const ca = CH.col(realm.glow);
+    const cb = CH.col(realm.acc);
+    const now = CH.G.uTime.value;
+    ambAcc += dt * (RATE[kind] || 10) * CH.R.cfg().particles;
+    while (ambAcc > 1) {
+      ambAcc -= 1;
+      const a = Math.random() * Math.PI * 2;
+      const r = 6 + Math.random() * 55;
+      tmpW.set(pos.x + Math.cos(a) * r, 0, pos.z + Math.sin(a) * r);
+      const ground = Math.max(CH.World.height(tmpW.x, tmpW.z), CH.WORLD.sea);
+      const c = Math.random() < 0.6 ? ca : cb;
+      if (kind === 'embers') FX.emit(tmpW.x, ground + Math.random() * 3, tmpW.z, (Math.random() - 0.5) * 1.5, 3 + Math.random() * 4, (Math.random() - 0.5) * 1.5, c, 0.32, 3 + Math.random() * 2, 0.05, -0.4);
+      else if (kind === 'petals') FX.emit(tmpW.x, ground + 8 + Math.random() * 10, tmpW.z, 1 + Math.random(), -1.2 - Math.random(), (Math.random() - 0.5) * 1.5, c, 0.4, 6, 0.1, 0);
+      else if (kind === 'bubbles') FX.emit(tmpW.x, ground + Math.random() * 2, tmpW.z, 0, 1.2 + Math.random() * 1.5, 0, cb, 0.3, 5, 0, -0.2);
+      else if (kind === 'fireflies') FX.emit(tmpW.x, ground + 0.6 + Math.random() * 4, tmpW.z, (Math.random() - 0.5) * 0.8, (Math.random() - 0.5) * 0.4, (Math.random() - 0.5) * 0.8, cb, 0.36, 2 + Math.random() * 3, 0, 0);
+      else if (kind === 'dust') FX.emit(tmpW.x, ground + Math.random() * 6, tmpW.z, 0.8, 0.1, 0.3, new THREE.Color(0.5, 0.5, 0.55), 0.22, 6, 0, 0);
+      else FX.emit(tmpW.x, ground + 0.5 + Math.random() * 9, tmpW.z, (Math.random() - 0.5) * 0.4, 0.25 + Math.random() * 0.4, (Math.random() - 0.5) * 0.4, c, 0.26, 4 + Math.random() * 3, 0, -0.05);
+    }
+    if (kind === 'lightning' && now - lastBolt > 3.5 + Math.random() * 3) {
+      lastBolt = now;
+      const a = Math.random() * Math.PI * 2;
+      const r = 90 + Math.random() * 120;
+      let x = pos.x + Math.cos(a) * r;
+      let z = pos.z + Math.sin(a) * r;
+      const pts = [];
+      const g = CH.World.height(x, z);
+      for (let k = 0; k <= 14; k++) {
+        pts.push(new V(x, 150 - (k / 14) * (150 - g), z));
+        x += (Math.random() - 0.5) * 12;
+        z += (Math.random() - 0.5) * 12;
       }
-    } else if (a.kind === 'lightning') {
-      const bar = Math.floor(CH.Audio.bar());
-      if (bar !== lastBoltBar && bar % 2 === 1) {
-        lastBoltBar = bar;
-        const s = camS + 140 + Math.random() * 160;
-        CH.Rail.frame(s, F);
-        const base = new V().copy(F.p).addScaledVector(F.r, (Math.random() < 0.5 ? -1 : 1) * (30 + Math.random() * 90));
-        const pts = [];
-        let x = base.x;
-        let z = base.z;
-        for (let k = 0; k <= 14; k++) {
-          const y = 130 - (k / 14) * (130 - CH.World.GROUND_Y);
-          pts.push(new V(x, y, z));
-          x += (Math.random() - 0.5) * 14;
-          z += (Math.random() - 0.5) * 8;
-        }
-        const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: ca.clone().multiplyScalar(4), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
-        line.frustumCulled = false;
-        CH.R.scene.add(line);
-        FX.bolts.push({ line, life: 0.22 });
-        G.uFlashSky.value = CH.Save.settings.reduceFlash ? 0.05 : 0.35;
-      }
-    } else if (a.kind === 'aurora' && !FX.aurora) {
-      const mat = new THREE.ShaderMaterial({
-        uniforms: { uTime: G.uTime, uA: { value: ca }, uB: { value: cb }, uRestore: G.uRestore },
-        vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-        fragmentShader: `uniform float uTime; uniform vec3 uA; uniform vec3 uB; uniform float uRestore; varying vec2 vUv;
-          void main(){ float w = sin(vUv.x * 9.0 + uTime * 0.25) * 0.6 + sin(vUv.x * 23.0 - uTime * 0.4) * 0.4;
-            float y = vUv.y + w * 0.08;
-            float band = smoothstep(0.05, 0.3, y) * smoothstep(1.0, 0.5, y);
-            float streak = 0.35 + 0.65 * pow(0.5 + 0.5 * sin(vUv.x * 140.0 + w * 5.0), 2.0);
-            float edge = smoothstep(0.0, 0.15, vUv.x) * smoothstep(1.0, 0.85, vUv.x);
-            vec3 c = mix(uB, uA, smoothstep(0.1, 0.8, y)) * band * streak * edge;
-            float l = dot(c, vec3(0.2126, 0.7152, 0.0722)); c = mix(vec3(l), c, uRestore);
-            gl_FragColor = vec4(c * 0.42, 1.0); }`,
-        transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
-      });
-      FX.aurora = new THREE.Mesh(new THREE.PlaneGeometry(1600, 340, 1, 1), mat);
-      FX.aurora.frustumCulled = false;
-      FX.aurora.renderOrder = -8;
-      CH.R.scene.add(FX.aurora);
-    } else if (a.kind === 'nebula' && !FX.nebula) {
-      const n = 40;
-      const geo = new THREE.BufferGeometry();
-      const pos = new Float32Array(n * 3);
-      const col = new Float32Array(n * 3);
-      const size = new Float32Array(n);
-      const alpha = new Float32Array(n);
-      for (let i = 0; i < n; i++) {
-        const th = (i / n) * Math.PI * 2 + Math.random();
-        pos.set([Math.cos(th) * 700, 60 + Math.random() * 300, Math.sin(th) * 700], i * 3);
-        const c = Math.random() < 0.5 ? ca : cb;
-        col.set([c.r, c.g, c.b], i * 3);
-        size[i] = 260 + Math.random() * 420;
-        alpha[i] = 0.05 + Math.random() * 0.08;
-      }
-      geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-      geo.setAttribute('aColor', new THREE.BufferAttribute(col, 3));
-      geo.setAttribute('aSize', new THREE.BufferAttribute(size, 1));
-      geo.setAttribute('aAlpha', new THREE.BufferAttribute(alpha, 1));
-      const mat = CH.Mat.points(1);
-      mat.uniforms.uScale.value = 1;
-      mat.vertexShader = mat.vertexShader.replace('aSize * uScale / max(0.5, -mv.z)', 'aSize * uScale');
-      FX.nebula = new THREE.Points(geo, mat);
-      FX.nebula.frustumCulled = false;
-      FX.nebula.renderOrder = -8;
-      CH.R.scene.add(FX.nebula);
+      const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: cb.clone().multiplyScalar(4), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
+      line.frustumCulled = false;
+      CH.R.scene.add(line);
+      FX.bolts.push({ line, life: 0.22 });
+      G.uFlashSky.value = CH.Save.settings.reduceFlash ? 0.05 : 0.3;
+      if (CH.Audio.ctx) CH.Audio.land(true);
+    }
+    /* the sky features of Indigo and Dusk follow the camera */
+    const wantAurora = realm.ambient === 'aurora' && w.mood.center < 0.6;
+    const wantNebula = realm.ambient === 'nebula' && w.mood.center < 0.6;
+    if (wantAurora && !FX.aurora) makeAurora(ca, cb);
+    if (!wantAurora && FX.aurora) {
+      CH.R.scene.remove(FX.aurora);
+      FX.aurora = null;
+    }
+    if (wantNebula && !FX.nebula) makeNebula(ca, cb);
+    if (!wantNebula && FX.nebula) {
+      CH.R.scene.remove(FX.nebula);
+      FX.nebula = null;
     }
     if (FX.aurora) {
-      CH.Rail.frame(camS + 700, F);
-      FX.aurora.position.copy(F.p).add(new V(0, 230, 0));
-      FX.aurora.lookAt(cam.position.x, FX.aurora.position.y, cam.position.z);
+      const out = new V(Math.sin(realm.angle), 0, Math.cos(realm.angle));
+      FX.aurora.position.set(cam.position.x + out.x * 700, 230, cam.position.z + out.z * 700);
+      FX.aurora.lookAt(cam.position.x, 230, cam.position.z);
     }
     if (FX.nebula) FX.nebula.position.copy(cam.position);
+  }
+  function makeAurora(ca, cb) {
+    const mat = new THREE.ShaderMaterial({
+      uniforms: { uTime: G.uTime, uA: { value: ca.clone() }, uB: { value: cb.clone() }, uRestore: G.uRestore },
+      vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+      fragmentShader: `uniform float uTime; uniform vec3 uA; uniform vec3 uB; uniform float uRestore; varying vec2 vUv;
+        void main(){ float w = sin(vUv.x * 9.0 + uTime * 0.25) * 0.6 + sin(vUv.x * 23.0 - uTime * 0.4) * 0.4;
+          float y = vUv.y + w * 0.08; float band = smoothstep(0.05, 0.3, y) * smoothstep(1.0, 0.5, y);
+          float streak = 0.35 + 0.65 * pow(0.5 + 0.5 * sin(vUv.x * 140.0 + w * 5.0), 2.0);
+          float edge = smoothstep(0.0, 0.15, vUv.x) * smoothstep(1.0, 0.85, vUv.x);
+          vec3 c = mix(uB, uA, smoothstep(0.1, 0.8, y)) * band * streak * edge;
+          float l = dot(c, vec3(0.2126, 0.7152, 0.0722)); c = mix(vec3(l), c, uRestore);
+          gl_FragColor = vec4(c * 0.42, 1.0); }`,
+      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
+    });
+    FX.aurora = new THREE.Mesh(new THREE.PlaneGeometry(1600, 340, 1, 1), mat);
+    FX.aurora.frustumCulled = false;
+    FX.aurora.renderOrder = -8;
+    CH.R.scene.add(FX.aurora);
+  }
+  function makeNebula(ca, cb) {
+    const n = 40;
+    const geo = new THREE.BufferGeometry();
+    const pos = new Float32Array(n * 3);
+    const col = new Float32Array(n * 3);
+    const size = new Float32Array(n);
+    const alpha = new Float32Array(n);
+    for (let i = 0; i < n; i++) {
+      const th = (i / n) * Math.PI * 2 + Math.random();
+      pos.set([Math.cos(th) * 900, 80 + Math.random() * 380, Math.sin(th) * 900], i * 3);
+      const c = Math.random() < 0.5 ? ca : cb;
+      col.set([c.r, c.g, c.b], i * 3);
+      size[i] = 260 + Math.random() * 420;
+      alpha[i] = 0.05 + Math.random() * 0.08;
+    }
+    geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    geo.setAttribute('aColor', new THREE.BufferAttribute(col, 3));
+    geo.setAttribute('aSize', new THREE.BufferAttribute(size, 1));
+    geo.setAttribute('aAlpha', new THREE.BufferAttribute(alpha, 1));
+    const mat = CH.Mat.points(1);
+    mat.uniforms.uScale.value = 1;
+    mat.vertexShader = mat.vertexShader.replace('aSize * uScale / max(0.5, -mv.z)', 'aSize * uScale');
+    FX.nebula = new THREE.Points(geo, mat);
+    FX.nebula.frustumCulled = false;
+    FX.nebula.renderOrder = -8;
+    CH.R.scene.add(FX.nebula);
   }
 
   FX.white = new THREE.Color(1.6, 1.6, 1.6);
 
-  FX.update = (dt, now, camS, cam) => {
+  FX.update = (dt, now, pos, cam) => {
     /* particles */
     let n = FX.count;
     for (let i = 0; i < n; i++) {
@@ -317,8 +296,6 @@
     g.attributes.aAlpha.needsUpdate = true;
     FX.mat.uniforms.uScale.value = CH.Mat.pointScale || 300;
 
-    updateBeams(now, camS);
-
     FX.rings.forEach((r) => {
       if (r.life <= 0) return;
       r.life -= dt;
@@ -339,7 +316,7 @@
         FX.bolts.splice(i, 1);
       }
     }
-    updateAmbient(dt, camS, cam);
+    updateAmbient(dt, pos, cam);
     G.uFlashSky.value = Math.max(0, G.uFlashSky.value - dt * 2.5);
 
     /* screen effects decay */

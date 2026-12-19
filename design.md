@@ -1,27 +1,29 @@
 # Chromatica design system (design.md)
 
-The world carries the colour; the interface stays quiet. References: Rez and Child of Eden (locks and hits
-quantised to the music, abstract glowing geometry), Tetris Effect (a soundtrack that grows with play), and
-Juwen's Chromatica colour archetypes (twelve colours as twelve ways of being).
+The world carries the colour; the interface stays quiet. References: Journey and Sky (a quiet walk with a scarf and light),
+Gris (colour returning as the story moves), Tetris Effect (music that grows as you play), and
+Juwen's Chromatica colour archetypes (twelve colours as twelve ways of being, found through self-reflection).
 
-## The twelve colours (one per realm; the interface accent follows the realm)
-| realm | key (circle of fifths) | main | accent |
+## The twelve colours (Juwen's Chromatica palette; the interface accent follows the region you stand in)
+| region | key (circle of fifths) | colour | accent |
 |---|---|---|---|
-| I Ray | C lydian, 116 BPM | #ffd36e | #ff8a3d |
-| II Citrine | G major, 124 | #f7e03c | #a8e05a |
-| III Ember | D harmonic minor, 132 | #ff5a1f | #ffb020 |
-| IV Rose | A major, 104 | #ff5c8a | #ffb3c7 |
-| V Bloom | E lydian, 120 | #f04bd0 | #ff9df0 |
-| VI Violet | B dorian, 128 | #a066ff | #e0c8ff |
-| VII Indigo | F# minor, 110 | #5b5bff | #9fa8ff |
-| VIII Cerulean | C# major, 112 | #38b6ff | #bdebff |
-| IX Teal | Ab dorian, 108 | #1ed8c0 | #9cfff0 |
-| X Jade | Eb major, 100 | #3be08a | #c8ffb0 |
-| XI Stone | Bb phrygian, 96 | #cfc6ba | #ffe2b8 |
-| XII Dusk | F minor, 104 | #7f8fd9 | #ff9e7a |
+| I Ray | C lydian | #F59E0B | #ffd27a |
+| II Citrine | G major | #EAB308 | #b5e35a |
+| III Ember | D harmonic minor | #EA580C | #ffb020 |
+| IV Rose | A major | #E11D48 | #ffb3c7 |
+| V Bloom | E lydian | #DB2777 | #ff9df0 |
+| VI Violet | B dorian | #7C3AED | #e0c8ff |
+| VII Indigo | F# minor | #4F46E5 | #a5adff |
+| VIII Cerulean | C# major | #0284C7 | #bdebff |
+| IX Teal | Ab dorian | #0D9488 | #9cfff0 |
+| X Jade | Eb major | #16A34A | #c8ffb0 |
+| XI Stone | Bb phrygian | #64748B | #ffe2b8 |
+| XII Dusk | F minor | #3730A3 | #ff9e7a |
 
-Every colour also has a glyph (sun, hexagon, flame, heart, flower, star, eye, waves, drop, leaf, stone, moon),
-so colour is never the only cue.
+The interface uses each colour lightened by a third (so text and buttons stay readable on the dark panels); the
+world uses it lightened by a fifth for glowing edges. Ray and Citrine sit close together, so Ray's land is dawn and
+amber light, Citrine's is lime and noon. Every colour also has a glyph (sun, hexagon, flame, heart, flower, star,
+eye, waves, drop, leaf, stone, moon), so colour is never the only cue.
 
 ## Interface tokens
 | token | value | use |
@@ -41,10 +43,10 @@ so colour is never the only cue.
 ## Shape and motion
 - Hairline panels with a 2 px top rule in the realm colour; 2 px corner radius; no glass, no gradients on panels.
 - Buttons 46 px tall (44 px minimum on phones); focus shows a 3 px bar in the realm colour.
-- In the world: dark fills, bright edges, bloom, a beat pulse. Colour returns as you play: a realm starts muted and
-  is fully saturated when its Hollow falls.
+- In the world: dark land with glowing contour lines, set pieces with bright edges, bloom. A sleeping region is grey;
+  its colour floods back from the shrine when its spirit wakes.
 - Reduce motion removes camera shake; reduce flashing dims lightning and white flashes.
 
 ## Voice
 Plain, calm, second person. The archetypes speak in short sentences. No hype words, no emoji,
-no exclamation marks.
+no exclamation marks. Nothing to fight, nothing to lose.
