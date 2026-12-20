@@ -350,5 +350,12 @@ Results come back as the "copy my result" text, so no server and no tracking are
   roads, the side stories, the companions, the Camp and the Lens lines, from J, a HUD button or the pause menu.
 - **Tests:** 11 more checks, 80 in all.
 
+**Added in 3.2.0:** each Lens its own look (Ember heat shimmer and sparks, Cerulean blueprint grid, Rose threads to the
+people near you; the shimmer is off with Reduce motion); Captain Varr, the Chief Measurer and Grandmother Melati
+standing at their shrines; the Wanderer's sway, squash and stretch; number keys in every dialogue; and the playtest
+kit for section 8: a 1 to 5 fit rating on the Aura screen, a copied result (shown and picked colour, fit, Lenses used
+and opened, roads, side stories, trust, minutes) and Walk again with a run counter, which measures success criteria
+1, 2 and 3 of section 2 without a server.
+
 **Not built, by D9 or by choice:** combat, inventory, economy, voice, online features; a hold-and-release Lens ring
 (D13). The next step is the M4 playtest with people.

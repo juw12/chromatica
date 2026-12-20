@@ -40,7 +40,7 @@
   Game.start = (fresh) => {
     const d = CH.Save.data;
     if (fresh) {
-      const keep = { settings: d.settings, aura: d.aura };
+      const keep = { settings: d.settings, aura: d.aura, lastAura: d.aura || d.lastAura, runs: d.started ? (d.runs || 1) + 1 : d.runs || 1 };
       CH.Save.reset();
       Object.assign(CH.Save.data, keep);
       CH.Spirits.list.forEach((sp) => {
@@ -636,6 +636,11 @@
       location.reload();
     }));
     on('b-au-save', UI().saveAura);
+    on('b-au-copy', () => CH.Side.copyResult());
+    on('b-au-again', () => {
+      A.ui('select');
+      UI().confirm(CH.t('confirmAgain'), () => Game.start(true));
+    });
     on('b-au-done', () => {
       Game.wasExploring = CH.Save.data.started;
       Game.leaveAura();

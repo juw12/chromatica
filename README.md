@@ -50,12 +50,15 @@ The Windows, Mac and Android apps are the web app in its own window ([`desktop/`
   blend (Resolve, Candour), and avoid their own shadow colour. Win and the region's spirit wakes.
 - **The Camp** after two roads: two companions disagree and you take a side, or both. **The finale** at the Prism
   names who you listened to, then shows your Aura card.
-- **Look before you choose:** every road moment hides one thing that only one Lens shows. Each Lens also adds its
-  own layer to the music.
+- **Look before you choose:** every road moment hides one thing that only one Lens shows. Each Lens also has its own
+  look and sound: Ember a heat shimmer and sparks, Cerulean a blueprint grid, Rose glowing threads to the people near
+  you, each with its own layer in the music.
 - **Side stories,** one per road and all optional: The Unfinished Map (Emberfall), Two True Stories (Cerulean
   Spires) and The Quiet Bell (Rose Hearth). A companion who trusts you asks for a heart-to-heart once their road is
   walked. Lose an encounter and the Murk thickens on that road until you reach them.
 - **The Journal** (J) keeps the roads, the side stories, your companions and what you have seen through a Lens.
+- **For playtests:** the Aura screen asks how well it fits you (1 to 5) and copies a short result to send back;
+  **Walk again** starts a new journey, and the Light remembers what your choices showed last time.
 
 ![Through the Ember Lens: ledges up the old forge tower, the jammed valve on top, Bara beside you](docs/media/lens-puzzle.jpg)
 

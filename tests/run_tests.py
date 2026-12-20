@@ -557,6 +557,21 @@ def browser_checks(quick, shots):
         page.evaluate("CH.Save.data.puzzles = JSON.parse(window.__puzzles); CH.Quest.setLens(null)")
         ok = all(len(c["log"]) == 8 and all(x["ok"] for x in c["log"]) for c in climbs.values())
         check("P5 every puzzle tower can be climbed with real jumps, ledge by ledge to the top", ok, {k: [x["ok"] for x in v["log"]] for k, v in climbs.items()})
+        page.evaluate("CH.Game.wasExploring = true; CH.Game.showAura(null, false)")
+        wait_for(page, "CH.UI.current === 's-aura'", 3000)
+        page.click("#au-fit-seg button >> nth=3")
+        page.click("#b-au-copy")
+        page.wait_for_timeout(400)
+        result = page.evaluate("CH.Side.resultText()")
+        note = page.inner_text("#au-note")
+        check("PK1 the Aura asks how well it fits (1 to 5) and copies a result to send back",
+              page.evaluate("CH.Save.data.fit") == 4 and "Fit: 4/5" in result and "Chromatica " + page.evaluate("CH.VERSION") in result and "Copied" in note, result)
+        page.click("#b-au-again")
+        page.click("#cf-yes")
+        ok = wait_for(page, "CH.UI.current === 's-reflect'", 10000)
+        page.click("#s-reflect .speech")
+        again = page.inner_text("#rf-question")
+        check("PK2 Walk again starts a new journey; the Light remembers your last colours", ok and page.evaluate("CH.Save.data.runs") == 2 and "Last time" in again, {"runs": page.evaluate("CH.Save.data.runs"), "note": again[:120]})
         check("G1 no errors in the story systems", not qerrors, qerrors[:5])
         ctx.close()
 
@@ -606,9 +621,10 @@ def browser_checks(quick, shots):
         page.wait_for_timeout(250)
         line = page.inner_text("#rf-question")
         unanswered = not page.evaluate("CH.Story.done(3)") and page.locator("#rf-answers button[data-v='lens']").count() == 0
-        page.click("#rf-answers button >> nth=0")
+        page.keyboard.press("1")
         wait_for(page, "CH.Game.state === 'explore'", 5000)
         check("LL1 a story moment offers the thing only a Lens shows; looking does not answer for you", chip and "Rose Lens" in line and unanswered and page.evaluate("CH.Story.done(3) && CH.Save.data.lensSeen.includes(3)"), {"line": line[:90]})
+        check("K1 number keys answer a dialogue (1 is the first answer)", page.evaluate("CH.Save.data.acts.some(a => a.i === 3)"))
 
         # The Unfinished Map
         sena = page.evaluate("CH.debug.person('sena')")
@@ -690,12 +706,23 @@ def browser_checks(quick, shots):
         wait_for(page, "CH.Game.state === 'explore'", 5000)
         d = page.evaluate("({ scene: CH.Save.data.scenes.bara, trust: CH.Save.data.trust.bara })")
         check("CS1 a companion who trusts you (55) asks for a heart-to-heart once their road is walked", ok and d["scene"] == 3 and d["trust"] in (66, 67), d)
+        page.keyboard.press("Digit3")
+        page.wait_for_timeout(700)
+        rose = page.evaluate("({ kind: CH.R.post.comp.uniforms.uLensKind.value, bonds: CH.Side.bonds, threads: CH.Side.threads.visible })")
+        page.keyboard.press("Digit2")
+        page.wait_for_timeout(900)
+        blue = page.evaluate("CH.R.post.comp.uniforms.uLensKind.value")
+        page.keyboard.press("Digit2")
+        page.wait_for_timeout(1200)
+        check("V1 each Lens has its own look: Rose draws threads to the people near you, Cerulean a blueprint grid",
+              rose["kind"] == 3 and rose["bonds"] >= 1 and rose["threads"] and blue == 2 and not page.evaluate("CH.Side.threads.visible"), {"rose": rose, "cerulean": blue})
 
         # the Murk: a lost encounter darkens its road until the spirit wakes
         page.evaluate("CH.Save.data.puzzles.ember = { found: true, solved: true }")
         wait_for(page, "CH.Spirits.list[2].state === 'stirring'", 4000)
         page.evaluate("CH.debug.toShrine(2)")
         prompt_has("Varr")
+        varr_seen = page.evaluate("CH.Quest.shadows.ember.g.visible")
         page.keyboard.press("KeyE")
         lost = False
         for _ in range(8):
@@ -727,6 +754,7 @@ def browser_checks(quick, shots):
         page.wait_for_timeout(1500)
         after = page.evaluate("[CH.Save.data.murk.ember, CH.World.murk]")
         check("MU2 reaching them clears the Murk", ok and after[0] == 0 and after[1] < murk[1], after)
+        check("V2 Captain Varr stands at the shrine while the road waits for him, and is gone once he is reached", varr_seen and not page.evaluate("CH.Quest.shadows.ember.g.visible"))
 
         # the Journal
         page.keyboard.press("KeyJ")

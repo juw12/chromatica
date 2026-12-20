@@ -262,11 +262,84 @@
     group.add(bell);
     CH.World.addCollider(bell.position.x, bell.position.z, 1.0, bell.position.y + 4.7);
     S.bell = { g: bell, swing, x: bell.position.x, z: bell.position.z, y: bell.position.y, ring: 0 };
+
+    /* the Rose Lens shows bonds: threads from you to everyone near you */
+    const tgeo = new THREE.BufferGeometry();
+    tgeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(THREADS * SEGS * 2 * 3), 3).setUsage(THREE.DynamicDrawUsage));
+    S.threads = new THREE.LineSegments(tgeo, new THREE.LineBasicMaterial({ color: CH.col(CH.realmById('rose').glow).multiplyScalar(2.6), transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false }));
+    S.threads.frustumCulled = false;
+    S.threads.visible = false;
+    /* beads of light along each thread, so it reads from far away */
+    S.beads = new THREE.Points(tgeo, new THREE.PointsMaterial({ color: CH.col('#ffc2d4').multiplyScalar(1.8), size: 0.32, sizeAttenuation: true, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false }));
+    S.beads.frustumCulled = false;
+    S.threads.add(S.beads);
+    group.add(S.threads);
+  };
+  const THREADS = 8;
+  const SEGS = 7;
+
+  /* the threads follow whoever is near; the Ember Lens raises sparks around you */
+  const bondTargets = () => {
+    const P = CH.Player.pos;
+    const out = [];
+    const add = (x, y, z) => {
+      if (out.length < THREADS && Math.hypot(x - P.x, z - P.z) < 45) out.push([x, y, z]);
+    };
+    Object.values(Q.figures).forEach((f) => f.g.visible && add(f.g.position.x, f.g.position.y + 1.7, f.g.position.z));
+    Object.values(S.people).forEach((p) => add(p.x, p.base + 1.7, p.z));
+    Object.values(Q.shadows || {}).forEach((s) => s.g.visible && add(s.x, s.y + 1.9, s.z));
+    return out;
+  };
+  const updateLensSights = (dt, exploring) => {
+    const P = CH.Player;
+    const t = CH.G.uTime.value;
+    const rv = Q.vis.rose;
+    S.threads.visible = rv > 0.01;
+    if (S.threads.visible) {
+      const targets = bondTargets();
+      const pos = S.threads.geometry.attributes.position;
+      let v = 0;
+      targets.forEach(([x, y, z], k) => {
+        const sx = P.pos.x;
+        const sy = P.pos.y + 1.6;
+        const sz = P.pos.z;
+        const len = Math.hypot(x - sx, z - sz);
+        let px = sx;
+        let py = sy;
+        let pz = sz;
+        for (let s = 1; s <= SEGS; s++) {
+          const f = s / SEGS;
+          const sag = Math.sin(f * Math.PI) * (len * 0.05 + 0.25 * Math.sin(t * 1.8 + k * 1.3));
+          const nx = sx + (x - sx) * f;
+          const ny = sy + (y - sy) * f - sag;
+          const nz = sz + (z - sz) * f;
+          pos.setXYZ(v++, px, py, pz);
+          pos.setXYZ(v++, nx, ny, nz);
+          px = nx;
+          py = ny;
+          pz = nz;
+        }
+      });
+      S.threads.geometry.setDrawRange(0, v);
+      pos.needsUpdate = true;
+      S.threads.material.opacity = rv * 0.85;
+      S.beads.material.opacity = rv * (0.7 + 0.3 * Math.sin(t * 3));
+      S.bonds = targets.length;
+    } else S.bonds = 0;
+    if (exploring && Q.vis.ember > 0.5) {
+      S.sparkT = (S.sparkT || 0) - dt;
+      if (S.sparkT <= 0) {
+        S.sparkT = 0.22;
+        const a = Math.random() * Math.PI * 2;
+        CH.FX.burst(new THREE.Vector3(P.pos.x + Math.sin(a) * 1.4, P.pos.y + 0.4, P.pos.z + Math.cos(a) * 1.4), CH.col('#ff9a4a'), 4, 2.4, 0.35, 0.9, null, true);
+      }
+    }
   };
 
   /* ---------- each frame ---------- */
   S.update = (dt, exploring) => {
     const d = D();
+    updateLensSights(dt, exploring);
     const P = CH.Player;
     const t = CH.G.uTime.value;
     Object.values(S.people).forEach((p) => {
@@ -509,6 +582,68 @@
     }
     html += '<p class="kicker">' + esc(CH.t('throughLens')) + '</p><p>' + esc(CH.t('jLensLines', { n: d.lensSeen.length, m: Object.keys(LENS_LINES).length })) + '</p>';
     return html;
+  };
+
+  /* ---------- the playtest: how well it fits, and a result to send back ---------- */
+  S.fitButtons = () => {
+    const box = $('au-fit-seg');
+    const d = D();
+    box.innerHTML = '';
+    for (let n = 1; n <= 5; n++) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = String(n);
+      b.className = d.fit === n ? 'on' : '';
+      b.setAttribute('aria-label', CH.t('fitN', { n }));
+      b.addEventListener('click', (e) => {
+        e.stopPropagation();
+        d.fit = n;
+        CH.Save.save();
+        CH.Audio.ui('select');
+        S.fitButtons();
+      });
+      box.appendChild(b);
+    }
+  };
+  S.resultText = () => {
+    const d = D();
+    const R = Q.read();
+    const name = (c) => K.C[c].name;
+    const mins = Math.round((d.seconds || 0) / 60);
+    const lensUsed = Q.LENSES.filter((l) => d.lensUsed && d.lensUsed[l]);
+    const sideDone = Object.keys(SIDE).filter((id) => d.side[id] && d.side[id].done).length;
+    const pair = Q.campPair();
+    const camp = !d.camp ? '-' : d.camp === 'both' ? CH.t('jCampBoth') : CH.t('jCampSide', { name: compName(d.camp === 'a' ? pair.a : pair.b) });
+    return [
+      'Chromatica ' + CH.VERSION + ' · ' + CH.t('resRun', { n: d.runs || 1 }),
+      CH.t('resShown', { p: name(R.primary), s: name(R.secondary) }) + ' · ' + CH.t('resPicked', { d: d.declared ? name(d.declared) : '-' }),
+      CH.t('resFit', { n: d.fit || '-' }),
+      CH.t('resLenses', { n: lensUsed.length, k: d.lensSwitches || 0 }) + (lensUsed.length ? ' · ' + lensUsed.map((l) => name(l) + ' ' + Math.round(d.lensTime[l] || 0) + ' s').join(', ') : ''),
+      CH.t('resRoads', { n: Q.storyAwake().length, s: sideDone, l: d.lensSeen.length }),
+      CH.t('resTrust', { b: d.trust.bara, t: d.trust.tirta, k: d.trust.kasih }) + ' · ' + camp,
+      CH.t('resTime', { n: mins }),
+    ].join('\n');
+  };
+  S.copyResult = () => {
+    const text = S.resultText();
+    const done = () => ($('au-note').textContent = CH.t('copied'));
+    const fallback = () => {
+      const area = document.createElement('textarea');
+      area.value = text;
+      area.style.cssText = 'position:fixed;left:-9999px;top:0';
+      document.body.appendChild(area);
+      area.select();
+      try {
+        document.execCommand('copy');
+      } catch (err) {
+        /* nothing more to try */
+      }
+      area.remove();
+      done();
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback);
+    else fallback();
+    return text;
   };
 
   /* ---------- after a new journey ---------- */

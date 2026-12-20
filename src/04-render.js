@@ -57,18 +57,21 @@
       gl_FragColor = vec4(s / 12.0 + texture2D(tBase, vUv).rgb, 1.0); }`;
   const COMPOSITE = `uniform sampler2D tScene; uniform sampler2D tBloom; uniform float uBloom; uniform float uExposure;
     uniform float uCA; uniform float uGrain; uniform float uTime; uniform float uFlash; uniform vec3 uFlashColor;
-    uniform float uSat; uniform float uFade; uniform float uVignette; uniform float uHurt; uniform vec3 uLensCol; uniform float uLensAmt; varying vec2 vUv;
+    uniform float uSat; uniform float uFade; uniform float uVignette; uniform float uHurt; uniform vec3 uLensCol; uniform float uLensAmt; uniform float uLensKind; varying vec2 vUv;
     vec3 aces(vec3 x){ return clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14), 0.0, 1.0); }
     float hash(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
-    void main(){ vec2 d = vUv - 0.5; vec3 c;
-      if (uCA > 0.0001) { c.r = texture2D(tScene, vUv - d * uCA).r; c.g = texture2D(tScene, vUv).g; c.b = texture2D(tScene, vUv + d * uCA).b; }
+    void main(){ vec2 d = vUv - 0.5; vec3 c; vec2 o = vec2(0.0);
+      if (uLensKind > 0.5 && uLensKind < 1.5) o = vec2(sin(vUv.y * 70.0 + uTime * 5.0), cos(vUv.x * 55.0 + uTime * 4.0)) * 0.0012 * uLensAmt;
+      if (uCA > 0.0001) { c.r = texture2D(tScene, vUv + o - d * uCA).r; c.g = texture2D(tScene, vUv + o).g; c.b = texture2D(tScene, vUv + o + d * uCA).b; }
       else c = texture2D(tScene, vUv).rgb;
       c += texture2D(tBloom, vUv).rgb * uBloom;
       c = aces(c * uExposure);
       float l = dot(c, vec3(0.2126, 0.7152, 0.0722)); c = mix(vec3(l), c, uSat);
       float r = length(d * vec2(1.0, 0.85));
       if (uLensAmt > 0.001) { vec3 tint = uLensCol * l * 1.6 + c * 0.35;
-        c = mix(c, tint, uLensAmt * 0.6); c += uLensCol * smoothstep(0.5, 1.0, r) * uLensAmt * 0.04; }
+        c = mix(c, tint, uLensAmt * 0.6); c += uLensCol * smoothstep(0.5, 1.0, r) * uLensAmt * 0.04;
+        if (uLensKind > 1.5 && uLensKind < 2.5) { vec2 f = fract(gl_FragCoord.xy / 30.0); c += uLensCol * min(1.0, step(f.x, 0.035) + step(f.y, 0.035)) * 0.05 * uLensAmt; }
+        if (uLensKind > 2.5) c += uLensCol * pow(r, 2.0) * (0.1 + 0.03 * sin(uTime * 2.0)) * uLensAmt; }
       c *= mix(1.0, smoothstep(0.95, 0.2, r), uVignette);
       c = mix(c, vec3(0.55, 0.0, 0.05), uHurt * smoothstep(0.25, 0.75, r));
       c = mix(c, uFlashColor, uFlash);
@@ -98,7 +101,7 @@
       tScene: { value: null }, tBloom: { value: null }, uBloom: { value: 0.9 }, uExposure: { value: 1.05 }, uCA: { value: 0.0 },
       uGrain: { value: 0.028 }, uTime: { value: 0 }, uFlash: { value: 0 }, uFlashColor: { value: new THREE.Color(1, 1, 1) },
       uSat: { value: 1 }, uFade: { value: 0 }, uVignette: { value: 0.55 }, uHurt: { value: 0 },
-      uLensCol: { value: new THREE.Color(1, 1, 1) }, uLensAmt: { value: 0 },
+      uLensCol: { value: new THREE.Color(1, 1, 1) }, uLensAmt: { value: 0 }, uLensKind: { value: 0 },
     });
     const quadScene = new THREE.Scene();
     const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), comp);

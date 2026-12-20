@@ -94,10 +94,11 @@
       el.textContent = o.text;
       q.classList.add('on');
       if (ans.childElementCount) return;
-      o.choices.forEach((c) => {
+      const numbered = !o.grid && !CH.flags.touch && o.choices.length <= 9;
+      o.choices.forEach((c, n) => {
         const b = document.createElement('button');
         b.className = 'btn' + (c.cls ? ' ' + c.cls : '');
-        b.innerHTML = (c.dot ? '<i class="dot" style="background:' + c.dot + '"></i>' : '') + '<span></span>';
+        b.innerHTML = (numbered ? '<b class="key">' + (n + 1) + '</b>' : '') + (c.dot ? '<i class="dot" style="background:' + c.dot + '"></i>' : '') + '<span></span>';
         b.querySelector('span').textContent = c.text;
         const key = c.value && typeof c.value === 'object' ? c.value.key : c.value;
         if (key !== undefined && key !== null) b.dataset.v = String(key);
@@ -131,6 +132,23 @@
       if (!e.target.closest('button')) showChoices();
     };
   };
+
+  /* number keys choose an answer in any dialogue: 1 is the first */
+  window.addEventListener('keydown', (e) => {
+    if (CH.UI.current !== 's-reflect' || e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
+    const n = Number(e.key);
+    if (!(n >= 1 && n <= 9)) return;
+    const ans = $('rf-answers');
+    if (!ans.childElementCount) {
+      $('s-reflect').click();
+      return;
+    }
+    const b = ans.children[n - 1];
+    if (b) {
+      e.preventDefault();
+      b.click();
+    }
+  });
 
   /* play one moment: record the act and any trust, then continue */
   Story.play = (mi, onDone) => {
@@ -168,11 +186,12 @@
 
   /* the prologue: the Light asks who you think you are, then three moments */
   Story.prologue = (onDone) => {
+    const last = CH.Save.data.lastAura;
     const declare = () =>
       CH.UI.panel({
         speaker: CH.t('lightSpeaks'),
         text: CH.t('declareQ'),
-        question: CH.t('declareNote'),
+        question: CH.t('declareNote') + (last && K.C[last.top] ? ' ' + CH.t('lastTime', { c: K.C[last.top].name }) : ''),
         grid: true,
         choices: K.COLOURS.map((c) => ({ text: c.name, value: c.id, dot: c.hex })).concat([{ text: CH.t('unsure'), value: null }]),
         onChoose: (v) => {

@@ -2,6 +2,14 @@
 
 Generated from versions.json by scripts/make_changelog.py. Do not edit by hand.
 
+## 3.2.0 (2026-12-20): Polish and a playtest kit: every Lens its own look, the people in the shadows stand at their shrines
+
+- Each Lens looks like its idea: Ember a heat shimmer and sparks around you, Cerulean a blueprint grid, Rose glowing threads to the people near you
+- Captain Varr, the Chief Measurer and Grandmother Melati stand at their shrines once their road is walked, and turn to face you
+- The Wanderer sways from foot to foot, squashes when it lands and stretches on the way up
+- The playtest kit: the Aura asks how well it fits you (1 to 5) and copies a short result to send back; Walk again starts a new journey and the Light remembers your last colours
+- Number keys answer any dialogue (1 is the first answer); an encounter's music tightens when patience runs low
+
 ## 3.1.0 (2026-12-20): Everything in the MVP design: side stories, the Journal, Lens music
 
 - Every one of the 18 road moments hides one thing only a Lens shows (a worker who is the foreman's son, a crack that will not hold, a letter rewritten many times): look before you choose

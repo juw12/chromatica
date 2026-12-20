@@ -157,3 +157,25 @@ C2 rises with the Lens layer and the resolving chord; C3 with optional stories o
 through a Lens in every conversation. Still self-judged.
 
 stop: done for this request; the only open items need the repository public.
+
+## Run 4 (20 Dec 2026): "continue all open items all in mac, make score 10/10"
+
+- [x] The landing page juw12.github.io/p/chromatica/, made on the Mac from the house template (the project-landing
+      engine is not on the Mac); the handoff to the ASUS withdrawn
+- [x] Featured gate: Goalie and Millennium Digest in for Glow and Twin, as `featured.py` ranks them; `--check` in order
+- [x] Polish toward the rubric's 10 anchors: each Lens its own look, the people in the shadows at their shrines, the
+      Wanderer's sway and squash, number keys, encounter music, Reduce motion respected by the shimmer
+- [x] The playtest kit (fit rating, copied result, Walk again with a run counter)
+- [ ] Pins on the GitHub profile: GitHub has no API for them (a signed-in browser)
+- [ ] The playtest itself: people
+
+| Round | Change | Gates | Score | Kept? |
+|---|---|---|---|---|
+| v7 | 3.2.0: Lens sights, shadow figures, walk feel, playtest kit, number keys | 85/85 quick | 8.5, self-judged (C1 8.5, C2 8, C3 9, C4 8.5, C5 9) | yes |
+
+Why not 10: the rubric's 10 anchors ask for two things this build cannot show by itself: every region memorable at a
+glance (the nine optional regions are still five motes and one question each, against the story roads' full beats),
+and an Aura that feels earned to real players (the playtest kit now measures it; the people are still to come).
+Self-judged, so the score is a guide; the skill forbids claiming 10/10.
+
+stop: plateau for what one session can add without people; next: the playtest.

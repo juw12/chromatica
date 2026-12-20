@@ -390,6 +390,8 @@
     if (document.fonts && document.fonts.load) {
       Promise.all([document.fonts.load('300 112px Unbounded'), document.fonts.load('400 38px Figtree')]).then(draw, draw);
     } else draw();
+    $('au-note').textContent = '';
+    if (CH.Side) CH.Side.fitButtons();
     UI.show('s-aura');
   };
   UI.saveAura = () => {

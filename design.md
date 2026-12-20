@@ -59,6 +59,10 @@ eye, waves, drop, leaf, stone, moon), so colour is never the only cue.
   that opens it has a dashed border, so it never reads as an answer.
 - People in side stories are the same luminous figures as the companions, in their own colour, with one object
   each (a map roll, a ledger, a staff); one stands with a bowed head.
+- Each Lens has one signature beyond its colour grade: Ember a faint heat shimmer (off with Reduce motion) and sparks,
+  Cerulean a blueprint grid of 1 px lines every 30 px, Rose glowing threads with beads to the people near you.
+- The people caught in a shadow stand at their shrine in a greyed version of their colour, larger than a companion
+  (Varr) or smaller and bowed (Melati); they turn to face you.
 - The Journal is a panel like the Mirror: small-caps kickers, then a row per road, side story and companion, a
   dot in the region colour on the rows that are finished.
 

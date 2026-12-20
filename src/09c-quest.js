@@ -178,6 +178,12 @@
     }
     if (l === Q.lens) return;
     Q.lens = l;
+    if (l) {
+      const d = D();
+      d.lensSwitches = (d.lensSwitches || 0) + 1;
+      d.lensUsed = d.lensUsed || {};
+      d.lensUsed[l] = 1;
+    }
     CH.Audio.ui(l ? 'select' : 'back');
   };
   Q.toggle = (l) => Q.setLens(Q.lens === l ? null : l);
@@ -268,6 +274,12 @@
     const u = CH.R.post.comp.uniforms;
     u.uLensAmt.value = Math.min(1, tot);
     u.uLensCol.value.copy(lensCol);
+    let strongest = 0;
+    LENSES.forEach((l, i) => {
+      if (Q.vis[l] > 0.01 && (!strongest || Q.vis[l] > Q.vis[LENSES[strongest - 1]])) strongest = i + 1;
+    });
+    /* the heat shimmer moves the picture: not with Reduce motion */
+    u.uLensKind.value = strongest === 1 && CH.Save.settings.reduceMotion ? 0 : strongest;
     if (Q.lens && d.strain > 60) CH.FX.caAmt = Math.max(CH.FX.caAmt, ((d.strain - 60) / 40) * 0.006);
     /* the music: each Lens adds its own layer, in the key of the region you are in */
     const song = CH.Audio.song ? CH.Audio.song.realm.id : '';
@@ -368,6 +380,69 @@
       Q.towers[ch] = { ch, P, realm, x: s.x, z: s.z, base, top, tower, ledges, lmesh, lmat, item, imat, beam };
     });
     FRIENDS.forEach((c) => buildFigure(group, c));
+    STORY.forEach((ch) => buildShadow(group, ch));
+  };
+
+  /* ---------- the people in the shadows, at their shrines ---------- */
+  const SHADOW_FIG = {
+    ember: { cloak: [1.15, 2.3, 7], head: 2.6, prop: (M, m, g) => {
+      const handle = new THREE.Mesh(M.bary(new THREE.BoxGeometry(0.14, 2.1, 0.14), true), m);
+      handle.position.set(1.05, 1.3, 0.15);
+      handle.rotation.z = -0.25;
+      const head = new THREE.Mesh(M.bary(new THREE.BoxGeometry(0.95, 0.5, 0.5), true), m);
+      head.position.set(1.32, 2.3, 0.15);
+      head.rotation.z = -0.25;
+      g.add(handle, head);
+    } },
+    cerulean: { cloak: [0.7, 2.7, 6], head: 2.95, prop: (M, m, g) => {
+      [0, 1, 2].forEach((k) => {
+        const sheet = new THREE.Mesh(M.bary(new THREE.BoxGeometry(0.75, 0.03, 0.55), true), m);
+        sheet.position.set(0.7, 1.5 + k * 0.06, 0.4);
+        sheet.rotation.set(-0.9, 0.2 * k, 0);
+        g.add(sheet);
+      });
+    } },
+    rose: { cloak: [0.9, 1.7, 7], head: 1.95, prop: (M, m, g) => {
+      const shawl = new THREE.Mesh(M.bary(new THREE.ConeGeometry(0.62, 0.7, 7)), m);
+      shawl.position.y = 1.72;
+      g.add(shawl);
+    } },
+  };
+  Q.shadows = {};
+  function buildShadow(group, ch) {
+    const M = CH.Mat;
+    const realm = CH.realmById(ch);
+    const sh = CH.World.SHRINES[realm.index];
+    const glow = CH.mixHex(realm.glow, '#8a8796', 0.45);
+    const m = M.edge({ color: glow, glow: 2, fres: 1, fill: '#09080e' });
+    const g = new THREE.Group();
+    const f = SHADOW_FIG[ch];
+    const cloak = new THREE.Mesh(M.bary(new THREE.ConeGeometry(f.cloak[0], f.cloak[1], f.cloak[2])), m);
+    cloak.position.y = f.cloak[1] / 2;
+    const head = new THREE.Mesh(M.bary(new THREE.IcosahedronGeometry(0.38, 0)), M.edge({ color: '#d9d6e6', glow: 2.2, fres: 1.2, fill: glow }));
+    head.position.y = f.head;
+    g.add(cloak, head);
+    f.prop(M, m, g);
+    const x = sh.x - Math.sin(realm.angle) * 8;
+    const z = sh.z - Math.cos(realm.angle) * 8;
+    g.position.set(x, CH.World.height(x, z), z);
+    g.rotation.y = realm.angle + Math.PI;
+    g.visible = false;
+    group.add(g);
+    Q.shadows[ch] = { g, x, z, y: g.position.y };
+  }
+  const updateShadows = (dt) => {
+    const P = CH.Player;
+    const t = CH.G.uTime.value;
+    STORY.forEach((ch) => {
+      const s = Q.shadows[ch];
+      const sp = CH.Spirits.list[CH.realmById(ch).index];
+      s.g.visible = sp.state !== 'awake' && !Q.won(ch) && CH.Story.chapterDone(ch);
+      if (!s.g.visible) return;
+      const want = Math.atan2(P.pos.x - s.x, P.pos.z - s.z);
+      if (Math.hypot(P.pos.x - s.x, P.pos.z - s.z) < 30) s.g.rotation.y += Math.atan2(Math.sin(want - s.g.rotation.y), Math.cos(want - s.g.rotation.y)) * Math.min(1, dt * 2);
+      s.g.position.y = s.y + Math.sin(t * 1.3 + s.x) * 0.04;
+    });
   };
 
   const updatePuzzles = (dt, exploring) => {
@@ -556,6 +631,7 @@
     updateLens(dt, exploring);
     updatePuzzles(dt, exploring);
     updateCompanions(dt, exploring);
+    updateShadows(dt);
     if (exploring) notesTick(dt);
     hud();
   };
@@ -688,6 +764,7 @@
   };
   const encNote = (st) => CH.t('encNote', { c: colName(st.E.shadow) });
   const turn = (st, line) => {
+    CH.Audio.setIntensity(st.patience <= 2 ? 3 : 2);
     CH.UI.panel({
       glyph: st.ch,
       speaker: speakerOf(st),

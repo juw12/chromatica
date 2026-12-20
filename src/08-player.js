@@ -292,7 +292,11 @@
     P.pos.y += P.vel.y * dt;
     const wasGrounded = P.grounded;
     if (P.pos.y <= ground) {
-      if (!wasGrounded && P.airTime > 0.35) CH.Audio.land(P.vel.y < -14);
+      if (!wasGrounded && P.airTime > 0.35) {
+        CH.Audio.land(P.vel.y < -14);
+        P.landT = 0;
+        P.landHard = Math.min(1, -P.vel.y / 18);
+      }
       P.pos.y = ground;
       P.vel.y = 0;
       P.grounded = true;
@@ -309,6 +313,7 @@
       P.stride += dt * hs * 0.32;
       if (P.stride > 1) {
         P.stride -= 1;
+        P.steps = (P.steps || 0) + 1;
         CH.Audio.step(Math.min(1, hs / RUN));
       }
     }
@@ -361,6 +366,14 @@
     av.g.rotation.y = P.facing;
     av.cloak.rotation.x = U.damp(av.cloak.rotation.x, Math.min(0.35, hs * 0.025) * (P.gliding ? 1.4 : 1), 6, dt);
     av.cloak.scale.x = av.cloak.scale.z = U.damp(av.cloak.scale.x, P.gliding ? 1.6 : 1, 6, dt);
+    /* a sway from foot to foot, a squash when you land, a stretch on the way up */
+    P.landT = (P.landT === undefined ? 9 : P.landT) + dt;
+    const foot = (P.steps || 0) % 2 ? 1 : -1;
+    const sway = P.grounded ? foot * Math.sin(P.stride * Math.PI) * 0.07 * Math.min(1, hs / 6) * calm : 0;
+    av.g.rotation.z = U.damp(av.g.rotation.z, sway, 12, dt);
+    const squash = Math.exp(-P.landT * 12) * (0.1 + 0.12 * (P.landHard || 0));
+    const stretch = !P.grounded && P.vel.y > 3 ? 0.07 : 0;
+    av.cloak.scale.y = U.damp(av.cloak.scale.y, 1 - squash + stretch, 18, dt);
     av.head.rotation.y = t * 0.8;
 
     /* scarf: a ribbon through the last positions of the neck */
