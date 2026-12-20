@@ -1,6 +1,14 @@
 {
   "releases": [
     {
+      "version": "3.5.0",
+      "date": "2026-12-21",
+      "title": "A landmark for each of the nine other regions",
+      "changes": [
+        "Each of the nine other regions has a landmark behind its shrine, grey until its spirit wakes: Ray's Sunrise Gate, Citrine's Honey Spire, Bloom's Great Bloom, Violet's Storm Crystal, Indigo's Watching Ring, Teal's Lantern Jelly, Jade's Crystal Tree, Stone's Long Gate and Dusk's Moon Well"
+      ]
+    },
+    {
       "version": "3.4.0",
       "date": "2026-12-21",
       "title": "Sound and comfort: each Lens opens with its own sound, two new settings",

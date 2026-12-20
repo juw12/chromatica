@@ -263,6 +263,8 @@
     CH.World.addCollider(bell.position.x, bell.position.z, 1.0, bell.position.y + 4.7);
     S.bell = { g: bell, swing, x: bell.position.x, z: bell.position.z, y: bell.position.y, ring: 0 };
 
+    S.buildLandmarks(group);
+
     /* the Rose Lens shows bonds: threads from you to everyone near you */
     const tgeo = new THREE.BufferGeometry();
     tgeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(THREADS * SEGS * 2 * 3), 3).setUsage(THREE.DynamicDrawUsage));
@@ -334,6 +336,162 @@
         CH.FX.burst(new THREE.Vector3(P.pos.x + Math.sin(a) * 1.4, P.pos.y + 0.4, P.pos.z + Math.cos(a) * 1.4), CH.col('#ff9a4a'), 4, 2.4, 0.35, 0.9, null, true);
       }
     }
+  };
+
+  /* ---------- a landmark for each of the nine other regions, grey until its spirit wakes ---------- */
+  const LANDMARKS = {
+    ray: (M, m, g) => {
+      const arch = new THREE.Mesh(M.bary(new THREE.TorusGeometry(20, 0.7, 6, 48, Math.PI)), m);
+      g.add(arch);
+      const rays = new THREE.InstancedMesh(M.bary(new THREE.BoxGeometry(0.5, 9, 0.5), true), m, 7);
+      const o = new THREE.Object3D();
+      for (let k = 0; k < 7; k++) {
+        const a = (k / 6) * Math.PI;
+        o.position.set(Math.cos(a) * 27, Math.sin(a) * 27, 0);
+        o.rotation.set(0, 0, a - Math.PI / 2);
+        o.updateMatrix();
+        rays.setMatrixAt(k, o.matrix);
+      }
+      g.add(rays);
+      return 0;
+    },
+    citrine: (M, m, g) => {
+      const hex = new THREE.InstancedMesh(M.bary(new THREE.CylinderGeometry(1, 1, 1, 6), true), m, 6);
+      const o = new THREE.Object3D();
+      let y = 0;
+      for (let k = 0; k < 6; k++) {
+        const r = 9 - k * 1.3;
+        const h = 6 - k * 0.5;
+        o.position.set(0, y + h / 2, 0);
+        o.scale.set(r, h, r);
+        o.rotation.set(0, k * 0.26, 0);
+        o.updateMatrix();
+        hex.setMatrixAt(k, o.matrix);
+        y += h;
+      }
+      g.add(hex);
+      return 9;
+    },
+    bloom: (M, m, g) => {
+      const stalk = new THREE.Mesh(M.bary(new THREE.CylinderGeometry(0.6, 1.1, 26, 6)), m);
+      stalk.position.y = 13;
+      const petals = new THREE.InstancedMesh(M.bary(new THREE.IcosahedronGeometry(1, 0)), m, 8);
+      const o = new THREE.Object3D();
+      for (let k = 0; k < 8; k++) {
+        const a = (k / 8) * Math.PI * 2;
+        o.position.set(Math.sin(a) * 7, 27, Math.cos(a) * 7);
+        o.rotation.set(0.5, a, 0);
+        o.scale.set(3.2, 0.6, 6);
+        o.updateMatrix();
+        petals.setMatrixAt(k, o.matrix);
+      }
+      const heart = new THREE.Mesh(M.bary(new THREE.IcosahedronGeometry(3, 0)), m);
+      heart.position.y = 27;
+      g.add(stalk, petals, heart);
+      return 1.5;
+    },
+    violet: (M, m, g) => {
+      const crystal = new THREE.Mesh(M.bary(new THREE.OctahedronGeometry(1, 0)), m);
+      crystal.scale.set(6, 14, 6);
+      crystal.position.y = 26;
+      const halo = new THREE.Mesh(M.bary(new THREE.TorusGeometry(12, 0.3, 4, 48)), m);
+      halo.position.y = 26;
+      halo.rotation.x = Math.PI / 2.4;
+      g.add(crystal, halo);
+      return 0;
+    },
+    indigo: (M, m, g) => {
+      const ring = new THREE.Mesh(M.bary(new THREE.TorusGeometry(15, 0.8, 6, 48)), m);
+      ring.position.y = 22;
+      const iris = new THREE.Mesh(M.bary(new THREE.CircleGeometry(7, 24)), m);
+      iris.position.y = 22;
+      const pupil = new THREE.Mesh(M.bary(new THREE.IcosahedronGeometry(2.6, 1)), m);
+      pupil.position.set(0, 22, 0.6);
+      g.add(ring, iris, pupil);
+      return 0;
+    },
+    teal: (M, m, g) => {
+      const dome = new THREE.Mesh(M.bary(new THREE.SphereGeometry(9, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2)), m);
+      dome.position.y = 22;
+      const tent = new THREE.InstancedMesh(M.bary(new THREE.CylinderGeometry(0.25, 0.08, 16, 5)), m, 8);
+      const o = new THREE.Object3D();
+      for (let k = 0; k < 8; k++) {
+        const a = (k / 8) * Math.PI * 2;
+        o.position.set(Math.sin(a) * 6, 14, Math.cos(a) * 6);
+        o.rotation.set(Math.cos(a) * 0.15, 0, Math.sin(a) * 0.15);
+        o.updateMatrix();
+        tent.setMatrixAt(k, o.matrix);
+      }
+      g.add(dome, tent);
+      return 0;
+    },
+    jade: (M, m, g) => {
+      const trunk = new THREE.Mesh(M.bary(new THREE.CylinderGeometry(1, 2.2, 18, 7)), m);
+      trunk.position.y = 9;
+      const leaves = new THREE.InstancedMesh(M.bary(new THREE.OctahedronGeometry(1, 0)), m, 10);
+      const o = new THREE.Object3D();
+      for (let k = 0; k < 10; k++) {
+        const a = k * 2.4;
+        const r = 3 + (k % 3) * 3;
+        o.position.set(Math.sin(a) * r, 18 + (k % 4) * 3, Math.cos(a) * r);
+        o.rotation.set(0.3 * (k % 2), a, 0.2);
+        o.scale.set(1.6, 4.5, 1.6);
+        o.updateMatrix();
+        leaves.setMatrixAt(k, o.matrix);
+      }
+      g.add(trunk, leaves);
+      return 2.5;
+    },
+    stone: (M, m, g) => {
+      const blocks = new THREE.InstancedMesh(M.bary(new THREE.BoxGeometry(1, 1, 1), true), m, 3);
+      const o = new THREE.Object3D();
+      [[-8, 15, 4, 30, 5], [8, 15, 4, 30, 5], [0, 32, 24, 4, 6]].forEach(([x, y, sx, sy, sz], k) => {
+        o.position.set(x, y, 0);
+        o.scale.set(sx, sy, sz);
+        o.updateMatrix();
+        blocks.setMatrixAt(k, o.matrix);
+      });
+      g.add(blocks);
+      return 0;
+    },
+    dusk: (M, m, g) => {
+      const stones = new THREE.InstancedMesh(M.bary(new THREE.BoxGeometry(1, 1, 1), true), m, 9);
+      const o = new THREE.Object3D();
+      for (let k = 0; k < 9; k++) {
+        const a = (k / 9) * Math.PI * 2;
+        o.position.set(Math.sin(a) * 12, 4, Math.cos(a) * 12);
+        o.rotation.set(0, a, 0);
+        o.scale.set(2, 8 + (k % 3) * 2, 1.2);
+        o.updateMatrix();
+        stones.setMatrixAt(k, o.matrix);
+      }
+      const moon = new THREE.Mesh(M.bary(new THREE.IcosahedronGeometry(5, 1)), m);
+      moon.position.y = 24;
+      g.add(stones, moon);
+      return 0;
+    },
+  };
+  S.landmarks = [];
+  S.buildLandmarks = (group) => {
+    const M = CH.Mat;
+    CH.REALMS.forEach((realm) => {
+      const make = LANDMARKS[realm.id];
+      if (!make) return;
+      const m = M.edge({ color: realm.glow, glow: 2.1, fres: 0.7, fill: '#0a0910', restore: true, restoreU: CH.World.restoreU[realm.index] });
+      const g = new THREE.Group();
+      const solid = make(M, m, g);
+      const r = CH.WORLD.shrineR + 48;
+      const x = Math.sin(realm.angle) * r;
+      const z = Math.cos(realm.angle) * r;
+      g.position.set(x, Math.max(CH.WORLD.sea, CH.World.height(x, z)) - 0.5, z);
+      g.rotation.y = realm.angle;
+      g.traverse((o) => {
+        if (o.isInstancedMesh) o.frustumCulled = false;
+      });
+      group.add(g);
+      if (solid) CH.World.addCollider(x, z, solid, g.position.y + 30);
+      S.landmarks.push({ id: realm.id, g });
+    });
   };
 
   /* ---------- each frame ---------- */

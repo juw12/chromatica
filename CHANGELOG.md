@@ -2,6 +2,10 @@
 
 Generated from versions.json by scripts/make_changelog.py. Do not edit by hand.
 
+## 3.5.0 (2026-12-21): A landmark for each of the nine other regions
+
+- Each of the nine other regions has a landmark behind its shrine, grey until its spirit wakes: Ray's Sunrise Gate, Citrine's Honey Spire, Bloom's Great Bloom, Violet's Storm Crystal, Indigo's Watching Ring, Teal's Lantern Jelly, Jade's Crystal Tree, Stone's Long Gate and Dusk's Moon Well
+
 ## 3.4.0 (2026-12-21): Sound and comfort: each Lens opens with its own sound, two new settings
 
 - Opening a Lens has its own sound: Ember crackles, Cerulean rings like glass, Rose hums a warm chord

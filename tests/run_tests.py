@@ -199,6 +199,8 @@ def browser_checks(quick, shots):
         check("G2 twelve spirits and sixty motes, every mote on dry land", world["spirits"] == 12 and world["motes"] == 60 and not world["wet"], world)
         check("G2 every region has a dry bridge from the Prism", not world["bridges"], world["bridges"])
         check("G2 the twelve colours are the Chromatica palette", not world["colours"], world["colours"])
+        lm = page.evaluate("CH.Side.landmarks.map(l => l.id)")
+        check("G2 each of the nine other regions has its own landmark", sorted(lm) == sorted(r for r in ["ray", "citrine", "bloom", "violet", "indigo", "teal", "jade", "stone", "dusk"]), lm)
 
         page.click("#b-new")
         ok = wait_for(page, "CH.UI.current === 's-reflect'", 10000)
