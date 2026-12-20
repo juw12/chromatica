@@ -220,6 +220,10 @@ def browser_checks(quick, shots):
         page.keyboard.press("Space")
         page.wait_for_timeout(250)
         check("G3 Space jumps", page.evaluate("CH.Player.airTime > 0 || !CH.Player.grounded"))
+        px = page.evaluate("""(() => { CH.Player.camHold = true; CH.R.camera.position.set(47, 28, 54); CH.R.camera.lookAt(0, 20, 0); CH.R.render();
+            const gl = CH.R.renderer.getContext(); const p = new Uint8Array(4); gl.readPixels(Math.floor(CH.R.post.w / 2), Math.floor(CH.R.post.h / 2), 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, p);
+            CH.Player.camHold = false; CH.Player.camInit = false; return Array.from(p); })()""")
+        check("G11 the Prism and its rings render without NaN black blocks (seen from across the island)", sum(px[:3]) > 0, px)
         page.wait_for_timeout(900)
 
         # sharpness and the GPU cost of one frame in a dense region
@@ -283,6 +287,8 @@ def browser_checks(quick, shots):
         ok = wait_for(page, "CH.Game.state === 'explore' && CH.World.restoreU[0].value > 0.99", 12000)
         saved = page.evaluate("JSON.parse(localStorage.getItem('chromatica.save.v2'))")
         check("G3 Ray wakes, its colour returns, and the answer is saved", ok and saved["restored"].get("ray") and saved["answers"].get("ray") == 0, {k: saved.get(k) for k in ("restored", "answers")})
+        small = page.evaluate("CH.Quest.smallActs()")
+        check("S4 the answer to Ray's question counts a little in your reading, like a side story", sum(small.values()) == 1, small)
 
         # map and pause
         page.keyboard.press("KeyM")
@@ -345,6 +351,7 @@ def browser_checks(quick, shots):
         ok = wait_for(page, "!!(CH.Game.prompt && CH.Game.prompt.action)", 5000)
         check("G3 with all twelve awake, the Prism calls", ok and page.evaluate("CH.Spirits.allAwake()"))
         page.keyboard.press("KeyE")
+        wait_for(page, "CH.UI.current === 's-reflect'", 9000)  # after the beams meet in the Prism
         finish_panels(page, limit=1, pick=0)  # the Light speaks
         ok = wait_for(page, "CH.UI.current === 's-aura'", 5000)
         page.wait_for_timeout(800)
@@ -506,6 +513,7 @@ def browser_checks(quick, shots):
         finish_panels(page, limit=3, pick=0)
         ok = wait_for(page, "CH.Game.state === 'explore' && CH.Spirits.list[2].state === 'awake'", 15000)
         check("E3 looking closer reveals a need; answering each need with its colour wins, and Emberfall wakes", revealed == 2 and won == "won" and ok, {"revealed": revealed, "won": won})
+        check("E6 Captain Varr's colour comes back knot by knot, and flares when he is reached", page.evaluate("CH.Quest.shadows.ember.warm") == 1)
         tight = page.evaluate("(() => { const st = CH.Quest.start('ember'); const r = CH.Quest.act(st, { key: 'c:ember', c: 'ember', kind: 'mine' }); return { patience: st.patience, line: r.line }; })()")
         check("E4 answering Varr with his own shadow, Ember, makes him dig in: two patience lost", tight["patience"] == 3, tight)
         blend = page.evaluate("""(() => { const d = CH.Save.data; const keep = d.trust.bara; d.trust.bara = 60;
@@ -543,12 +551,13 @@ def browser_checks(quick, shots):
         page.evaluate("CH.debug.teleport(0, 10, Math.PI)")
         ok = wait_for(page, "!!(CH.Game.prompt && CH.Game.prompt.action) && CH.Quest.finaleReady() && !CH.Spirits.allAwake()", 5000)
         page.keyboard.press("KeyE")
-        wait_for(page, "CH.UI.current === 's-reflect'", 5000)
+        cine = wait_for(page, "!!CH.Quest.cine", 2000)
+        wait_for(page, "CH.UI.current === 's-reflect'", 9000)
         page.click("#s-reflect .speech")
         light = page.inner_text("#rf-speech")
         page.click("#rf-answers button >> nth=0")
         ok2 = wait_for(page, "CH.UI.current === 's-aura'", 5000)
-        check("F1 with the three story spirits awake, the Light names who you listened to, then your Aura", ok and ok2 and "Bara" in light, {"light": light[:160]})
+        check("F1 with the three story spirits awake, beams from the three roads meet in the Prism, the Light names who you listened to, then your Aura", ok and cine and ok2 and "Bara" in light, {"light": light[:160], "cine": cine})
         page.click("#b-au-done")
         wait_for(page, "CH.Game.state === 'explore'", 5000)
         # (the ledges vanish once a tower is solved, so the towers are unsolved for this climb and restored after)

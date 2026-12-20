@@ -374,6 +374,16 @@
     ctx.fillStyle = '#ffffff';
     ctx.font = '600 30px Unbounded, sans-serif';
     ctx.fillText(CH.LORE[top.id].traits[L].join('  ·  ').toUpperCase(), cx, 1040);
+    /* what made it yours: the colour you named, and who walked with you */
+    const d = CH.Save.data;
+    const K = CH.Colours;
+    const said = d.declared && K.C[d.declared] ? K.C[d.declared].name : null;
+    const friends = K.COMPANIONS.filter((c) => d.joined && d.joined[c.id] && (d.trust[c.id] || 0) >= 40).map((c) => c.name);
+    const and = L === 'id' ? ' dan ' : ' and ';
+    ctx.fillStyle = 'rgba(255,255,255,0.74)';
+    ctx.font = '400 32px Figtree, sans-serif';
+    if (said) ctx.fillText(said === top.name ? CH.t('cardSame', { d: said }) : CH.t('cardSaid', { d: said, p: top.name }), cx, 1118);
+    if (friends.length) ctx.fillText(CH.t('cardWith', { names: friends.length > 1 ? friends.slice(0, -1).join(', ') + and + friends[friends.length - 1] : friends[0] }), cx, 1168);
     ctx.fillStyle = 'rgba(255,255,255,0.55)';
     ctx.font = '500 26px Unbounded, sans-serif';
     ctx.fillText('CHROMATICA', cx, H - 80);

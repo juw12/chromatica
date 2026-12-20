@@ -2,6 +2,14 @@
 
 Generated from versions.json by scripts/make_changelog.py. Do not edit by hand.
 
+## 3.3.0 (2026-12-20): Set pieces: the finale's three beams, colour returning in encounters, a card that is yours
+
+- The finale opens with a short sequence: a beam of colour rises from each road you walked and meets in the Prism, which flares before the Light speaks
+- In an encounter the person's colour comes back knot by knot, and flares when you reach them
+- Your answers to the nine other spirits now count a little in your reading, like the side stories
+- The Aura card says the colour you named beside the one your choices showed, and who walked with you
+- Fixed: the Prism's grey rings could turn into large black blocks on screen (a colour copied from the wrong kind of value became NaN, and the bloom spread it); every edge-lit shape is now NaN-safe
+
 ## 3.2.0 (2026-12-20): Polish and a playtest kit: every Lens its own look, the people in the shadows stand at their shrines
 
 - Each Lens looks like its idea: Ember a heat shimmer and sparks around you, Cerulean a blueprint grid, Rose glowing threads to the people near you

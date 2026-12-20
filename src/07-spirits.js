@@ -207,6 +207,7 @@
 
   /* ---------- per frame ---------- */
   const tmp = new V();
+  const RING_GREY = new THREE.Color(0.4, 0.4, 0.45);
   const dummy = new THREE.Object3D();
   S.update = (dt, playerPos) => {
     const t = CH.G.uTime.value;
@@ -293,7 +294,8 @@
       P.rings.forEach((r, i) => {
         const on = S.list[i].state === 'awake';
         if (on) awake++;
-        r.material.uniforms.uColor.value.copy(on ? r.userData.color : tmp.set(0.4, 0.4, 0.45));
+        /* a Color, not the shared Vector3 (copying a Vector3 into a Color gave NaN, which the bloom spread into black blocks) */
+        r.material.uniforms.uColor.value.copy(on ? r.userData.color : RING_GREY);
         r.material.uniforms.uGlow.value = on ? 2.6 : 0.8;
         r.rotation.z = t * (0.1 + i * 0.01) * (i % 2 ? 1 : -1);
       });

@@ -139,12 +139,28 @@
     Q.noteT = n.ms / 1000 + 0.25;
   };
 
+  /* small acts: side stories you helped with, and the answers you gave the nine other spirits (their strongest tag) */
+  Q.smallActs = () => {
+    const d = D();
+    const out = Object.assign({}, d.small);
+    Object.keys(d.answers || {}).forEach((id) => {
+      const lore = CH.LORE[id];
+      const a = lore && lore.answers[d.answers[id]];
+      if (!a || CH.Story.isStory(id)) return;
+      const tags = a[1];
+      const top = Object.keys(tags).sort((x, y) => tags[y] - tags[x])[0];
+      if (top) out[top] = (out[top] || 0) + 1;
+    });
+    return out;
+  };
+
   /* your reading, recomputed only when something it depends on changes */
   let cache = { key: null, R: null };
   Q.read = () => {
     const d = D();
-    const key = d.acts.length + ':' + d.acts.reduce((s, a) => s + a.i * 5 + a.k, 0) + ':' + d.declared + ':' + LENSES.map((l) => Math.floor((d.lensTime[l] || 0) / 10)).join(',') + ':' + JSON.stringify(d.small);
-    if (key !== cache.key) cache = { key, R: K.reading(d.acts, d.declared, { lens: d.lensTime, small: d.small }) };
+    const small = Q.smallActs();
+    const key = d.acts.length + ':' + d.acts.reduce((s, a) => s + a.i * 5 + a.k, 0) + ':' + d.declared + ':' + LENSES.map((l) => Math.floor((d.lensTime[l] || 0) / 10)).join(',') + ':' + JSON.stringify(small);
+    if (key !== cache.key) cache = { key, R: K.reading(d.acts, d.declared, { lens: d.lensTime, small }) };
     return cache.R;
   };
   Q.top = (n) => Q.read().order.slice(0, n);
@@ -417,6 +433,7 @@
     const m = M.edge({ color: glow, glow: 2, fres: 1, fill: '#09080e' });
     const g = new THREE.Group();
     const f = SHADOW_FIG[ch];
+    g.userData = { mat: m, grey: CH.col(glow), full: CH.col(realm.glow) };
     const cloak = new THREE.Mesh(M.bary(new THREE.ConeGeometry(f.cloak[0], f.cloak[1], f.cloak[2])), m);
     cloak.position.y = f.cloak[1] / 2;
     const head = new THREE.Mesh(M.bary(new THREE.IcosahedronGeometry(0.38, 0)), M.edge({ color: '#d9d6e6', glow: 2.2, fres: 1.2, fill: glow }));
@@ -429,8 +446,13 @@
     g.rotation.y = realm.angle + Math.PI;
     g.visible = false;
     group.add(g);
-    Q.shadows[ch] = { g, x, z, y: g.position.y };
+    Q.shadows[ch] = { g, x, z, y: g.position.y, mat: m, grey: CH.col(glow), full: CH.col(realm.glow), warm: 0 };
   }
+  /* how much of their colour has come back: the share of knots loosened in the encounter now running */
+  const tintShadow = (ch, frac) => {
+    const s = Q.shadows[ch];
+    if (s) s.warm = frac;
+  };
   const updateShadows = (dt) => {
     const P = CH.Player;
     const t = CH.G.uTime.value;
@@ -442,6 +464,9 @@
       const want = Math.atan2(P.pos.x - s.x, P.pos.z - s.z);
       if (Math.hypot(P.pos.x - s.x, P.pos.z - s.z) < 30) s.g.rotation.y += Math.atan2(Math.sin(want - s.g.rotation.y), Math.cos(want - s.g.rotation.y)) * Math.min(1, dt * 2);
       s.g.position.y = s.y + Math.sin(t * 1.3 + s.x) * 0.04;
+      s.shown = U.damp(s.shown || 0, s.warm, 3, dt);
+      s.mat.uniforms.uColor.value.copy(s.grey).lerp(s.full, s.shown);
+      s.mat.uniforms.uGlow.value = 2 + s.shown * 1.4;
     });
   };
 
@@ -632,6 +657,7 @@
     updatePuzzles(dt, exploring);
     updateCompanions(dt, exploring);
     updateShadows(dt);
+    updateCine(dt);
     if (exploring) notesTick(dt);
     hud();
   };
@@ -775,6 +801,7 @@
       onChoose: (v) => {
         const r = Q.act(st, v);
         sound(r.sound, st);
+        tintShadow(st.ch, st.knots.filter((k) => k.loose).length / st.knots.length);
         CH.Save.save();
         if (st.knots.every((k) => k.loose)) win(st, r.line);
         else if (st.patience <= 0) lose(st, r.line);
@@ -785,6 +812,12 @@
   const win = (st, line) => {
     D().enc[st.ch] = 'won';
     D().murk[st.ch] = 0;
+    const sh = Q.shadows[st.ch];
+    if (sh) {
+      tintShadow(st.ch, 1);
+      CH.FX.burst(new THREE.Vector3(sh.x, sh.y + 1.6, sh.z), sh.full, 90, 9, 0.7, 1.4, null, true);
+      CH.FX.ring(new THREE.Vector3(sh.x, sh.y + 0.3, sh.z), sh.full, 0.5, 10, 1, 0.9);
+    }
     CH.Save.save();
     Q.enc = null;
     CH.Audio.stir();
@@ -815,6 +848,7 @@
   };
   Q.encounter = (ch, onWin, onLeave) => {
     const st = Q.start(ch);
+    tintShadow(ch, 0);
     st.onWin = onWin;
     st.onLeave = onLeave;
     Q.enc = st;
@@ -863,8 +897,73 @@
     });
   };
 
+  /* ---------- the finale: three beams of colour, one from each road you walked, meet in the Prism ---------- */
+  Q.cine = null;
+  const UP = new THREE.Vector3(0, 1, 0);
+  const LIGHT = new THREE.Color(0.85, 0.82, 1);
+  const startCine = (then) => {
+    const beams = STORY.map((ch) => {
+      const realm = CH.realmById(ch);
+      const sh = CH.World.SHRINES[realm.index];
+      const mat = new THREE.MeshBasicMaterial({ color: CH.col(realm.glow).multiplyScalar(2.4), transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false });
+      const mesh = new THREE.Mesh(new THREE.CylinderGeometry(0.7, 0.7, 1, 10, 1, true), mat);
+      mesh.frustumCulled = false;
+      CH.World.group.add(mesh);
+      return { mesh, from: new THREE.Vector3(sh.x * 0.45, 70, sh.z * 0.45), to: new THREE.Vector3(0, 19, 0) };
+    });
+    CH.Player.camHold = true;
+    CH.UI.show('s-none', { noFocus: true });
+    /* a wide shot of the island, cut to at once, then a slow push in */
+    CH.R.camera.position.set(Math.sin(0.6) * 78, 30, Math.cos(0.6) * 78);
+    const crystal = CH.Spirits.prism.crystal.material.uniforms;
+    Q.cine = { t: 0, dur: CH.flags.test ? 2.2 : 3.4, beams, then, flared: false, fill: crystal.uFill.value.clone() };
+    CH.Audio.awaken();
+  };
+  const updateCine = (dt) => {
+    const c = Q.cine;
+    if (!c) return;
+    c.t += dt;
+    const k = U.easeInOut(Math.min(1, c.t / (c.dur * 0.55)));
+    c.beams.forEach((b) => {
+      const head = b.from.clone().lerp(b.to, k);
+      b.mesh.position.copy(b.from).add(head).multiplyScalar(0.5);
+      b.mesh.scale.set(1, Math.max(0.01, b.from.distanceTo(head)), 1);
+      b.mesh.quaternion.setFromUnitVectors(UP, head.clone().sub(b.from).normalize());
+      b.mesh.material.opacity = 0.85 * (c.flared ? Math.max(0, 1 - (c.t - c.dur * 0.55) / (c.dur * 0.4)) : 1);
+    });
+    const cam = CH.R.camera;
+    const a = 0.6 + c.t * 0.12;
+    const r = 78 - 18 * U.easeInOut(Math.min(1, c.t / c.dur));
+    cam.position.lerp(new THREE.Vector3(Math.sin(a) * r, 30 - c.t * 2, Math.cos(a) * r), 1 - Math.exp(-dt * 4));
+    cam.lookAt(0, 20, 0);
+    const pr = CH.Spirits.prism;
+    if (!c.flared && c.t > c.dur * 0.55) {
+      c.flared = true;
+      CH.FX.flash(0.55);
+      CH.FX.ring(new THREE.Vector3(0, 18, 0), new THREE.Color(1, 1, 1), 1, 60, 1.6, 0.4);
+      CH.FX.burst(new THREE.Vector3(0, 18, 0), new THREE.Color(1, 0.95, 0.9), 220, 26, 1.1, 2, null, true);
+      CH.Audio.resolve();
+      pr.rings.forEach((r) => (r.material.uniforms.uColor.value.copy(r.userData.color), (r.material.uniforms.uGlow.value = 2.6)));
+    }
+    const lit = c.flared ? Math.max(0, 1 - (c.t - c.dur * 0.55) / c.dur) : k;
+    pr.crystal.material.uniforms.uGlow.value = 2.6 + lit * 4;
+    pr.crystal.material.uniforms.uFill.value.copy(c.fill).lerp(LIGHT, lit * 0.75);
+    if (c.t >= c.dur) {
+      c.beams.forEach((b) => {
+        CH.World.group.remove(b.mesh);
+        b.mesh.geometry.dispose();
+        b.mesh.material.dispose();
+      });
+      Q.cine = null;
+      pr.crystal.material.uniforms.uFill.value.copy(c.fill);
+      CH.Player.camHold = false;
+      CH.Player.camInit = false;
+      c.then();
+    }
+  };
+
   /* ---------- the finale: the Light names who you listened to, then your Aura ---------- */
-  Q.finale = () => {
+  Q.finale = () => startCine(() => {
     const d = D();
     const names = FRIENDS.filter((c) => d.joined[c] && (d.trust[c] || 0) >= TRUST.free).map(compName);
     const and = CH.lang() === 'id' ? ' dan ' : ' and ';
@@ -873,15 +972,13 @@
     const shown = colName(R.primary);
     const said = d.declared ? colName(d.declared) : null;
     const self = !said ? CH.t('finaleNone') : said === shown ? CH.t('finaleSame', { d: said }) : CH.t('finaleDiff', { d: said, p: shown });
-    CH.Audio.awaken();
-    CH.FX.flash(0.3);
     CH.UI.panel({
       speaker: CH.t('lightSpeaks'),
       text: (names.length ? CH.t('finaleText', { names: list }) : CH.t('finaleAlone')) + ' ' + self,
       choices: [{ text: CH.t('seeAura'), value: 'aura' }],
       onChoose: () => CH.Game.finale(),
     });
-  };
+  });
 
   /* ---------- the Mirror: Lens time ---------- */
   Q.mirrorHtml = () => {

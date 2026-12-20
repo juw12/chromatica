@@ -2,8 +2,8 @@
 (() => {
   'use strict';
   const CH = window.CH = window.CH || {};
-  CH.VERSION = '3.2.0';
-  CH.BUILD = 6;
+  CH.VERSION = '3.3.0';
+  CH.BUILD = 7;
 
   const U = CH.U = {
     clamp: (v, a, b) => (v < a ? a : v > b ? b : v),

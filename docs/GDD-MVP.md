@@ -357,5 +357,10 @@ kit for section 8: a 1 to 5 fit rating on the Aura screen, a copied result (show
 and opened, roads, side stories, trust, minutes) and Walk again with a run counter, which measures success criteria
 1, 2 and 3 of section 2 without a server.
 
+**Added in 3.3.0:** set pieces: the finale's three beams meeting in the Prism, the shadow figure's colour returning
+knot by knot in an encounter, the nine other spirits' answers as small acts (D19, the same cap), and an Aura card that
+names the colour you picked and your companions. Fixed a NaN in the Prism's grey rings that the bloom spread into
+black blocks.
+
 **Not built, by D9 or by choice:** combat, inventory, economy, voice, online features; a hold-and-release Lens ring
 (D13). The next step is the M4 playtest with people.

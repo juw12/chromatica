@@ -18,7 +18,7 @@
   Story.chapterDone = (ch) => Story.next(ch) === undefined;
   /* a story spirit stirs when its road is walked and the road's hidden thing is found and solved */
   Story.ready = (ch) => Story.chapterDone(ch) && (!CH.Quest || CH.Quest.solved(ch));
-  Story.reading = () => K.reading(Story.acts(), CH.Save.data.declared, { lens: CH.Save.data.lensTime, small: CH.Save.data.small });
+  Story.reading = () => K.reading(Story.acts(), CH.Save.data.declared, { lens: CH.Save.data.lensTime, small: CH.Quest ? CH.Quest.smallActs() : CH.Save.data.small });
 
   /* ---------- standing stones along each story road ---------- */
   Story.build = (group) => {
@@ -263,7 +263,7 @@
       box.innerHTML = '<p class="note">' + esc(CH.t('forming')) + '</p><p class="kicker">' + CH.t('bonds') + '</p>' + bonds;
       CH.UI.setAccent('#e9e6ff');
     } else {
-      const R = K.reading(acts, d.declared, { lens: d.lensTime, small: d.small });
+      const R = K.reading(acts, d.declared, { lens: d.lensTime, small: CH.Quest ? CH.Quest.smallActs() : d.small });
       const P = K.C[R.primary];
       const S2 = K.C[R.secondary];
       CH.UI.setAccent(CH.realmById(R.primary).ui);

@@ -179,3 +179,13 @@ and an Aura that feels earned to real players (the playtest kit now measures it;
 Self-judged, so the score is a guide; the skill forbids claiming 10/10.
 
 stop: plateau for what one session can add without people; next: the playtest.
+
+## Run 5 (20 to 21 Dec 2026, overnight): "keep refining till 10/10 till i get back"
+
+Handoff if this run is cut off: work in `/Users/juwenlie/Documents/Vector/2026-12-19_20-43-23/chromatica`, tests with
+`<playwright python> -u tests/run_tests.py [--quick]`, build with `python3 build.py`, push as juw12 (Cairn push-as)
+then back to juwpegatron. Each round below is committed and pushed on its own.
+
+| Round | Change | Gates | Score | Kept? |
+|---|---|---|---|---|
+| v8 | 3.3.0: finale set piece (three beams into the Prism), encounter colour return, other spirits' answers as small acts, a personal Aura card; NaN fix in the Prism rings (black blocks) | 88/88 full, 15.6 ms | 8.8, self-judged (C1 9, C2 8.2, C3 9, C4 8.5, C5 9.3) | yes |

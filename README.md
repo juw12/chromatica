@@ -48,8 +48,9 @@ The Windows, Mac and Android apps are the web app in its own window ([`desktop/`
 - **Resonance encounters** at the three story shrines: Captain Varr, the Chief Measurer and Grandmother Melati.
   Look closer through a Lens to see what they need, answer with one of your colours, a friend's, a stretch or a
   blend (Resolve, Candour), and avoid their own shadow colour. Win and the region's spirit wakes.
-- **The Camp** after two roads: two companions disagree and you take a side, or both. **The finale** at the Prism
-  names who you listened to, then shows your Aura card.
+- **The Camp** after two roads: two companions disagree and you take a side, or both. **The finale** at the Prism:
+  a beam rises from each road you walked and they meet in the Prism; the Light names who you listened to, then your
+  Aura card says what your choices showed, the colour you named and who walked with you.
 - **Look before you choose:** every road moment hides one thing that only one Lens shows. Each Lens also has its own
   look and sound: Ember a heat shimmer and sparks, Cerulean a blueprint grid, Rose glowing threads to the people near
   you, each with its own layer in the music.

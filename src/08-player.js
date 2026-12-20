@@ -324,7 +324,7 @@
       P.yaw += d * Math.min(1, dt * 0.8);
     }
     P.updateAvatar(dt, hs);
-    P.updateCamera(dt);
+    if (!P.camHold) P.updateCamera(dt);
   };
 
   const camTarget = new V();

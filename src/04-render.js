@@ -275,9 +275,10 @@
     #ifdef FLASH
     varying float vFlash;
     #endif
-    void main(){ vec3 d = fwidth(vBary); vec3 a3 = smoothstep(vec3(0.0), d * uEdgeWidth, vBary);
+    void main(){ vec3 d = max(fwidth(vBary), vec3(1e-5)); vec3 a3 = smoothstep(vec3(0.0), d * uEdgeWidth, vBary);
       float edge = 1.0 - min(min(a3.x, a3.y), a3.z);
-      float fres = pow(1.0 - abs(dot(normalize(vNormal), normalize(vViewDir))), 2.5);
+      /* clamped: a dot product a hair above 1 made pow() return NaN, which the bloom spread into black blocks */
+      float fres = pow(clamp(1.0 - abs(dot(normalize(vNormal), normalize(vViewDir))), 0.0, 1.0), 2.5);
       vec3 base = uColor * vColor;
       vec3 col = uFill * vColor + base * (edge * uGlow + fres * uFres);
       #ifdef FLASH
