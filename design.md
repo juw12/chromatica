@@ -46,6 +46,15 @@ eye, waves, drop, leaf, stone, moon), so colour is never the only cue.
 - In the world: dark land with glowing contour lines, set pieces with bright edges, bloom. A sleeping region is grey;
   its colour floods back from the shrine when its spirit wakes.
 - Reduce motion removes camera shake; reduce flashing dims lightning and white flashes.
+- A Lens grades the whole frame towards its colour and adds a faint rim; it never hides the HUD. The HUD shows the
+  open Lens as a pill (a dot, the Lens name, then why it is free or a Strain bar), 44 px tall; on touch an eye button
+  sits above the bell. Things that exist only through a Lens (ledges, the hidden thing) fade in and out with it.
+- Companions are luminous figures in their colour with one signature object each (Bara a hammer, Tirta a
+  scroll-staff, Kasih a lantern). No faces.
+- Encounters reuse the dialogue panel. Under the line: patience as dots, then each need as a chip with its colour's
+  dot, its name in words and the colour's name (a hidden need is a dashed chip). Loosened needs are struck through.
+- Long messages (a new Lens, a found thing) are a calm card under the compass, in sentence case, and wait for the
+  region's title card to finish.
 
 ## Voice
 Plain, calm, second person. The archetypes speak in short sentences. No hype words, no emoji,

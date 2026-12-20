@@ -146,8 +146,9 @@ const MOMENTS = [
 /* ---------- the engine ---------- */
 const BASE = 0.25; /* chance of picking any one of four options */
 const PRIOR = 2; /* virtual opportunities at the base rate: steadies colours with few chances */
+const LENS_ACTS = 3; /* behaviour acts: every 10 seconds you choose to look through a Lens, up to 30 seconds per Lens */
 const asActs = (x) => (x.length && typeof x[0] === 'number' ? x.map((k, i) => ({ i, k })) : x);
-function affinity(acts) {
+function affinity(acts, extra) {
   /* acts: [{ i: moment, k: option }]. For each colour: what you gave it / what you could have given it */
   acts = asActs(acts);
   const got = Object.fromEntries(IDS.map((c) => [c, 0]));
@@ -158,11 +159,19 @@ function affinity(acts) {
     const tags = m.o[k].tags;
     Object.keys(tags).forEach((c) => (got[c] += tags[c] / 2));
   });
+  /* a small act tags its colour 1 (half a point), and counts as a chance for that colour only */
+  const lens = (extra && extra.lens) || {};
+  Object.keys(lens).forEach((c) => {
+    if (!C[c]) return;
+    const n = Math.min(LENS_ACTS, Math.floor((lens[c] || 0) / 10));
+    got[c] += n / 2;
+    could[c] += n / 2;
+  });
   return Object.fromEntries(IDS.map((c) => [c, (got[c] + PRIOR * BASE) / (could[c] + PRIOR)]));
 }
-function reading(acts, declared) {
+function reading(acts, declared, extra) {
   acts = asActs(acts);
-  const aff = affinity(acts);
+  const aff = affinity(acts, extra);
   const total = IDS.reduce((s, c) => s + aff[c], 0);
   const comp = Object.fromEntries(IDS.map((c) => [c, aff[c] / total]));
   const order = IDS.slice().sort((a, b) => aff[b] - aff[a]);

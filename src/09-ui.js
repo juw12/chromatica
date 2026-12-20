@@ -35,12 +35,13 @@
   UI.fade = (on) => $('fade').classList.toggle('on', on);
 
   let toastTimer = 0;
-  UI.toast = (text) => {
+  UI.toast = (text, ms) => {
     const el = $('h-toast');
     el.textContent = text;
+    el.classList.toggle('long', text.length > 34);
     el.classList.add('on');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => el.classList.remove('on'), 1400);
+    toastTimer = setTimeout(() => el.classList.remove('on'), ms || (text.length > 34 ? 3200 : 1400));
   };
   UI.tutorial = (text) => {
     const el = $('h-tut');
@@ -213,6 +214,8 @@
   /* ---------- reflection ---------- */
   UI.reflect = (realm, onAnswer) => {
     UI.show('s-reflect', { noFocus: true });
+    $('rf-note').textContent = CH.t('reflectNote');
+    $('rf-question').classList.remove('status');
     $('rf-glyph').innerHTML = CH.glyph(realm.id);
     $('rf-name').textContent = realm.name + ' · ' + CH.lore(realm.id, 'epithet');
     const speech = CH.lore(realm.id, 'speech');

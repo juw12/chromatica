@@ -91,6 +91,7 @@
     CH.World.build();
     CH.Spirits.build(CH.World.group);
     CH.Story.build(CH.World.group);
+    CH.Quest.build(CH.World.group);
     CH.Player.init();
     CH.Player.initInput();
     CH.R.resize();
@@ -127,9 +128,14 @@
             CH.Colours.CHAPTERS[id].forEach((mi) => {
               if (!CH.Story.done(mi)) d.acts.push({ i: mi, k: 0, at: 0 });
             });
+            d.puzzles[id] = { found: true, solved: true };
             CH.Save.save();
           }
         },
+        quest: () => CH.Quest.debugState(),
+        tower: (id) => CH.Quest.debugTower(id),
+        winEncounter: () => CH.Quest.debugWin(),
+        grant: (l) => CH.Quest.grant(l, true),
         answer: (mi, k) => {
           const d = CH.Save.data;
           d.acts = d.acts.filter((a) => a.i !== mi).concat([{ i: mi, k, at: 0 }]);

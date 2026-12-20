@@ -23,6 +23,49 @@ os.environ["NO_PROXY"] = "localhost,127.0.0.1"
 results = []
 
 
+# Steps the real physics with scripted input: jump from the ground on to every ledge of a puzzle tower, then its top.
+CLIMB_JS = """(args) => {
+  const [STRATEGY, TOWER] = args;
+  const P = CH.Player;
+  const t = CH.debug.tower(TOWER);
+  const climb = CH.Quest.PUZZLES[TOWER].climb;
+  CH.Quest.debugCost = false;
+  CH.Save.data.strain = 0;
+  CH.Quest.setLens(climb);
+  const step = () => { P.lastLook = CH.G.uTime.value; CH.Game.update(1 / 60); CH.G.uTime.value += 1 / 60; };
+  for (let i = 0; i < 40; i++) step();
+  const targets = t.ledges.map((l) => ({ x: l.x, z: l.z, top: l.top })).concat([{ x: t.x, z: t.z, top: t.top }]);
+  const L0 = targets[0];
+  P.place(L0.x + ((L0.x - t.x) / 5.6) * 2.6, L0.z + ((L0.z - t.z) / 5.6) * 2.6);
+  for (let i = 0; i < 20; i++) step();
+  const log = [];
+  for (let k = 0; k < targets.length; k++) {
+    const g = targets[k];
+    P.yaw = Math.atan2(g.x - P.pos.x, g.z - P.pos.z);
+    P.jumpPress = true;
+    P.touchJump = STRATEGY === 'glide';
+    P.touchMove = { x: 0, y: 1 };
+    let wasAir = false;
+    let f = 0;
+    for (f = 0; f < 240; f++) {
+      const d = Math.hypot(g.x - P.pos.x, g.z - P.pos.z);
+      if (STRATEGY === 'release' && d < 1.2) P.touchMove = null;
+      if (STRATEGY !== 'release') P.yaw = Math.atan2(g.x - P.pos.x, g.z - P.pos.z);
+      step();
+      if (!P.grounded) wasAir = true;
+      if (wasAir && P.grounded) break;
+    }
+    P.touchMove = null;
+    P.touchJump = false;
+    for (let i = 0; i < 30; i++) step();
+    const ok = Math.abs(P.pos.y - g.top) < 0.15;
+    log.push({ k, ok, y: +P.pos.y.toFixed(2), top: +g.top.toFixed(2), off: +Math.hypot(g.x - P.pos.x, g.z - P.pos.z).toFixed(2), frames: f });
+    if (!ok) break;
+  }
+  return { strategy: STRATEGY, tower: TOWER, strain: Math.round(CH.Save.data.strain), log };
+}"""
+
+
 def check(name, ok, detail=""):
     results.append((name, bool(ok), detail))
     tail = f"  -- {detail}" if detail and not ok else ""
@@ -282,19 +325,27 @@ def browser_checks(quick, shots):
             if not wait_for(page, "CH.UI.current === 's-reflect'", 5000):
                 bad.append((i, "no dialogue"))
                 continue
-            page.click("#s-reflect .speech")
-            wait_for(page, "document.querySelectorAll('#rf-answers button').length > 0", 5000)
-            count = page.locator("#rf-answers button").count()
-            page.click(f"#rf-answers button >> nth={min(i % 3, count - 1)}")
+            if page.evaluate("!!CH.Quest.enc"):
+                # a story spirit: its encounter is played in full in the story-systems checks below
+                page.evaluate("CH.debug.winEncounter()")
+                finish_panels(page, limit=3, pick=0)
+            else:
+                page.click("#s-reflect .speech")
+                wait_for(page, "document.querySelectorAll('#rf-answers button').length > 0", 5000)
+                count = page.locator("#rf-answers button").count()
+                page.click(f"#rf-answers button >> nth={min(i % 3, count - 1)}")
             if not wait_for(page, f"CH.Game.state === 'explore' && CH.Spirits.list[{i}].state === 'awake'", 15000):
                 bad.append((i, "not awake"))
         check(f"G2 {len(realms)} more regions wake through their spirits", not bad, bad)
         if quick:
             page.evaluate("CH.REALMS.forEach((r, i) => { if (!CH.Save.data.restored[r.id]) { CH.Save.data.restored[r.id] = true; CH.Save.data.answers[r.id] = i % 3; CH.Spirits.list[i].state = 'awake'; } })")
         page.evaluate("CH.debug.teleport(0, 10, Math.PI)")
+        if wait_for(page, "CH.UI.current === 's-reflect'", 2500):
+            finish_panels(page, limit=1, pick=2)  # the Camp, after two story roads
         ok = wait_for(page, "!!(CH.Game.prompt && CH.Game.prompt.action)", 5000)
         check("G3 with all twelve awake, the Prism calls", ok and page.evaluate("CH.Spirits.allAwake()"))
         page.keyboard.press("KeyE")
+        finish_panels(page, limit=1, pick=0)  # the Light speaks
         ok = wait_for(page, "CH.UI.current === 's-aura'", 5000)
         page.wait_for_timeout(800)
         aura = page.evaluate("(() => { const c = document.getElementById('aura-card'); const d = c.getContext('2d').getImageData(540, 330, 1, 1).data; return { name: document.getElementById('au-name').textContent, px: Array.from(d), saved: CH.Save.data.aura }; })()")
@@ -310,6 +361,203 @@ def browser_checks(quick, shots):
         page.wait_for_timeout(400)
         check("G9 version history opens with the running version", page.is_visible("#s-versions") and page.locator("#versions-list details").count() >= 1)
         check("G1 no errors on desktop", not errors, errors[:5])
+        ctx.close()
+
+        # ---------- the MVP story systems: Lenses, Strain, a two-Lens puzzle, Bara, an encounter, the Camp, the finale
+        ctx = browser.new_context(viewport={"width": 1280, "height": 800}, device_scale_factor=1)
+        page = ctx.new_page()
+        qerrors = []
+        page.on("console", lambda m: qerrors.append(m.text) if m.type == "error" else None)
+        page.on("pageerror", lambda e: qerrors.append(str(e)))
+        page.goto(base + "?test&mute")
+        page.wait_for_timeout(800)
+        page.click("#b-begin")
+        page.wait_for_timeout(400)
+        page.click("#b-new")
+        wait_for(page, "CH.UI.current === 's-reflect'", 10000)
+        page.click("#s-reflect .speech")
+        page.click("#rf-answers button:has-text('Rose')")
+        finish_panels(page, limit=3, pick=0)
+        wait_for(page, "CH.Game.state === 'explore'", 10000)
+        page.evaluate("CH.Game.tut = null; CH.UI.tutorial(null)")
+        bridge = page.evaluate("(() => { const a = CH.Save.data.acts.find(x => x.i === 2); return ['ember', 'cerulean', 'rose'].find(l => (CH.Colours.MOMENTS[2].o[a.k].tags[l] || 0) >= 2); })()")
+        ok = wait_for(page, "CH.Save.data.lenses.length === 1", 3000)
+        q = page.evaluate("CH.debug.quest()")
+        check("L1 the bridge you choose in the prologue gives your first Lens", ok and q["lenses"] == [bridge] and page.is_visible("#b-lens"), {"bridge": bridge, "lenses": q["lenses"]})
+
+        page.keyboard.press("KeyQ")
+        page.wait_for_timeout(700)
+        q = page.evaluate("CH.debug.quest()")
+        name = page.inner_text("#h-lens-name")
+        check("L2 Q looks through the Lens: the world takes its colour and the HUD names it", q["lens"] == bridge and q["amt"] > 0.9 and bridge in name.lower(), {"lens": q["lens"], "amt": q["amt"], "name": name})
+        if shots:
+            page.screenshot(path=str(Path(shots) / "desktop-lens.jpg"), type="jpeg", quality=80)
+
+        page.evaluate("CH.Quest.debugCost = true; CH.Save.data.strain = 90")
+        page.wait_for_timeout(500)
+        held = page.evaluate("CH.Save.data.strain")
+        page.keyboard.down("KeyW")
+        page.wait_for_timeout(2600)
+        page.keyboard.up("KeyW")
+        q = page.evaluate("CH.debug.quest()")
+        q["held"] = held
+        closed = q["lens"] is None and q["locked"]
+        page.keyboard.press("KeyQ")
+        page.wait_for_timeout(200)
+        stays_shut = page.evaluate("CH.Quest.lens") is None
+        page.evaluate("CH.Quest.debugCost = false")
+        ok = wait_for(page, "!CH.Quest.locked && CH.Save.data.strain <= 50", 9000)
+        check("L3 Strain: moving through a Lens that is not free tires the eyes (standing still holds), it closes at 100 and opens again after a rest",
+              89.9 <= held <= 90.1 and closed and stays_shut and ok, q)
+
+        lt = page.evaluate("""(() => { const acts = CH.Save.data.acts;
+            const a = CH.Colours.reading(acts, null).aff.indigo, b = CH.Colours.reading(acts, null, { lens: { indigo: 30 } }).aff.indigo, c = CH.Colours.reading(acts, null, { lens: { indigo: 300 } }).aff.indigo;
+            return { a, b, c }; })()""")
+        check("L4 time you choose to spend in a Lens counts a little in your reading, up to 30 seconds", lt["b"] > lt["a"] and abs(lt["c"] - lt["b"]) < 1e-9, lt)
+
+        # Emberfall: the first stone gives the Lenses its puzzle needs, the second brings Bara
+        page.evaluate("(() => { const s = CH.Story.stones.find(x => x.mi === CH.Story.next('ember')); CH.debug.teleport(s.x + 2, s.z, 0); })()")
+        wait_for(page, "!!(CH.Game.prompt && CH.Game.prompt.action && CH.Game.prompt.text.indexOf('Ember') >= 0)", 5000)
+        page.keyboard.press("KeyE")
+        finish_panels(page, limit=1, pick=0)
+        wait_for(page, "CH.Game.state === 'explore'", 5000)
+        ok = wait_for(page, "CH.Save.data.lenses.includes('ember') && CH.Save.data.lenses.includes('cerulean')", 3000)
+        check("P1 the first stone of Emberfall gives the two Lenses its puzzle needs", ok, page.evaluate("CH.Save.data.lenses"))
+
+        page.evaluate("(() => { const s = CH.Story.stones.find(x => x.mi === 4); CH.debug.teleport(s.x + 2, s.z, 0); })()")
+        wait_for(page, "!!(CH.Game.prompt && CH.Game.prompt.action)", 5000)
+        page.keyboard.press("KeyE")
+        wait_for(page, "CH.UI.current === 's-reflect'", 5000)
+        page.click("#s-reflect .speech")
+        page.click("#rf-answers button[data-v='0']")
+        wait_for(page, "CH.Game.state === 'explore'", 5000)
+        ok = wait_for(page, "CH.Save.data.joined.bara === true", 3000)
+        page.keyboard.down("KeyW")
+        page.wait_for_timeout(1500)
+        page.keyboard.up("KeyW")
+        page.wait_for_timeout(1800)
+        q = page.evaluate("CH.debug.quest()")
+        me = page.evaluate("CH.Player.pos.toArray()")
+        bara = q["figures"]["bara"]
+        gap = ((bara["x"] - me[0]) ** 2 + (bara["z"] - me[2]) ** 2) ** 0.5
+        check("C1 Bara joins after you meet her, and walks with you", ok and bara["visible"] and gap < 10, {"gap": round(gap, 1), "trust": q["trust"]})
+
+        # the two-Lens puzzle: Cerulean shows the jammed valve, Ember shows the ledges up to it
+        t = page.evaluate("CH.debug.tower('ember')")
+        page.evaluate(f"CH.Quest.setLens(null); CH.debug.teleport({t['x']} + 13, {t['z']}, -Math.PI / 2)")
+        page.wait_for_timeout(1400)
+        hidden_first = not page.evaluate("CH.debug.tower('ember').itemVisible") and not page.evaluate("CH.Quest.found('ember')")
+        page.keyboard.press("Digit2")
+        ok = wait_for(page, "CH.Quest.found('ember')", 3000)
+        check("P2 the valve is hidden until you look through the Cerulean Lens, and stays found", hidden_first and ok and page.evaluate("CH.debug.tower('ember').itemVisible"))
+        if shots:
+            page.wait_for_timeout(400)
+            page.screenshot(path=str(Path(shots) / "desktop-puzzle.jpg"), type="jpeg", quality=80)
+        page.keyboard.press("Digit1")
+        page.wait_for_timeout(600)
+        ledge = t["ledges"][0]
+        page.evaluate(f"(() => {{ const P = CH.Player; P.place({ledge['x']}, {ledge['z']}); P.pos.y = {ledge['top']} + 0.6; P.vel.set(0, 0, 0); }})()")
+        page.wait_for_timeout(800)
+        y_on = page.evaluate("CH.Player.pos.y")
+        stood = abs(y_on - ledge["top"]) < 0.2 and page.evaluate("CH.Player.grounded")
+        page.keyboard.press("Digit1")
+        page.wait_for_timeout(1600)
+        y_off = page.evaluate("CH.Player.pos.y")
+        check("P3 the Ember Lens shows ledges you can stand on; close it and they are gone", stood and y_off < ledge["top"] - 1, {"top": round(ledge["top"], 2), "on": round(y_on, 2), "off": round(y_off, 2)})
+        page.evaluate(f"(() => {{ const P = CH.Player; P.place({t['x']}, {t['z']}); P.pos.y = {t['top']} + 0.6; P.vel.set(0, 0, 0); }})()")
+        ok = wait_for(page, "!!(CH.Game.prompt && CH.Game.prompt.action && CH.Quest.near(CH.Player.pos))", 4000)
+        trust0 = page.evaluate("CH.Save.data.trust.bara")
+        page.keyboard.press("KeyE")
+        page.wait_for_timeout(300)
+        q = page.evaluate("CH.debug.quest()")
+        # (+1 a minute of walking together can land in the same moment)
+        check("P4 on top of the tower, E frees the valve and Bara trusts you more", ok and q["puzzles"].get("ember", {}).get("solved") and q["trust"]["bara"] - trust0 in (10, 11), {"puzzles": q["puzzles"], "trust": q["trust"]})
+
+        # the Resonance encounter with Captain Varr
+        page.evaluate("[5, 6, 7, 8].forEach(m => CH.debug.answer(m, 0))")
+        ok = wait_for(page, "CH.Spirits.list[2].state === 'stirring'", 4000)
+        page.evaluate("CH.debug.toShrine(2)")
+        ok2 = wait_for(page, "!!(CH.Game.prompt && CH.Game.prompt.action && CH.Game.prompt.text.indexOf('Varr') >= 0)", 5000)
+        check("E1 a walked road and a solved puzzle stir Emberfall's spirit, and Captain Varr stands in the way", ok and ok2)
+        page.keyboard.press("KeyE")
+        wait_for(page, "CH.UI.current === 's-reflect'", 5000)
+        page.click("#s-reflect .speech")
+        status = page.inner_text("#rf-question")
+        e = page.evaluate("CH.debug.quest().encounter")
+        check("E2 the encounter shows his patience and what he needs, two needs still hidden", bool(e) and e["patience"] == 5 and sum(1 for k in e["knots"] if k["hidden"]) == 2 and "rest" in status.lower(), {"enc": e, "status": status[:160]})
+        page.click("#rf-answers button[data-v='look']")
+        page.wait_for_timeout(300)
+        revealed = sum(1 for k in page.evaluate("CH.debug.quest().encounter")["knots"] if not k["hidden"])
+        for _ in range(10):
+            if not page.evaluate("!!CH.Quest.enc"):
+                break
+            page.click("#s-reflect .speech")
+            wait_for(page, "document.querySelectorAll('#rf-answers button').length > 0", 3000)
+            e = page.evaluate("CH.debug.quest().encounter")
+            need = next((k["c"] for k in e["knots"] if not k["hidden"] and not k["loose"]), None)
+            if page.locator("#rf-answers button[data-v='look']").count():
+                page.click("#rf-answers button[data-v='look']")
+            elif need and page.locator(f"#rf-answers button[data-v='c:{need}']").count():
+                page.click(f"#rf-answers button[data-v='c:{need}']")
+            else:
+                break
+            page.wait_for_timeout(250)
+        won = page.evaluate("CH.Save.data.enc.ember")
+        finish_panels(page, limit=3, pick=0)
+        ok = wait_for(page, "CH.Game.state === 'explore' && CH.Spirits.list[2].state === 'awake'", 15000)
+        check("E3 looking closer reveals a need; answering each need with its colour wins, and Emberfall wakes", revealed == 2 and won == "won" and ok, {"revealed": revealed, "won": won})
+        tight = page.evaluate("(() => { const st = CH.Quest.start('ember'); const r = CH.Quest.act(st, { key: 'c:ember', c: 'ember', kind: 'mine' }); return { patience: st.patience, line: r.line }; })()")
+        check("E4 answering Varr with his own shadow, Ember, makes him dig in: two patience lost", tight["patience"] == 3, tight)
+        blend = page.evaluate("""(() => { const d = CH.Save.data; const keep = d.trust.bara; d.trust.bara = 60;
+            const st = CH.Quest.start('cerulean'); const opt = CH.Quest.options(st).find(o => o.value.key === 'b:resolve');
+            const r = opt ? CH.Quest.act(st, opt.value) : null; d.trust.bara = keep;
+            return { offered: !!opt, loose: st.knots.filter(k => k.loose).length, hidden: st.knots.filter(k => k.hidden).length }; })()""")
+        check("E5 at trust 55 Bara can blend with you: Resolve loosens a knot, even a hidden one", blend["offered"] and blend["loose"] == 1 and blend["hidden"] == 1, blend)
+
+        # the Camp after the second road, then the finale with the three story spirits awake
+        page.evaluate("CH.debug.collect(7); CH.debug.toShrine(7)")
+        wait_for(page, "!!(CH.Game.prompt && CH.Game.prompt.action && CH.Game.prompt.text.indexOf('Cerulean') >= 0)", 5000)
+        page.evaluate("CH.Game.prompt.action()")
+        wait_for(page, "CH.UI.current === 's-reflect'", 5000)
+        page.evaluate("CH.debug.winEncounter()")
+        finish_panels(page, limit=3, pick=0)
+        ok = wait_for(page, "CH.Game.state === 'explore' && CH.Spirits.list[7].state === 'awake'", 15000)
+        trust0 = page.evaluate("Object.assign({}, CH.Save.data.trust)")
+        page.evaluate("CH.debug.teleport(0, 12, Math.PI)")
+        ok2 = wait_for(page, "CH.UI.current === 's-reflect'", 5000)
+        page.click("#s-reflect .speech")
+        camp = page.inner_text("#rf-speech")
+        page.click("#rf-answers button[data-v='a']")
+        wait_for(page, "CH.Game.state === 'explore'", 5000)
+        t1 = page.evaluate("CH.Save.data.trust")
+        check("K1 after two roads the Camp opens on the Prism island; siding with Bara costs Tirta trust",
+              ok and ok2 and "Bara" in camp and "Tirta" in camp and t1["bara"] - trust0["bara"] in (15, 16) and t1["tirta"] - trust0["tirta"] in (-5, -4),
+              {"before": trust0, "after": t1, "camp": camp[:80]})
+        page.evaluate("CH.debug.collect(3); CH.debug.toShrine(3)")
+        wait_for(page, "!!(CH.Game.prompt && CH.Game.prompt.action && CH.Game.prompt.text.indexOf('Rose') >= 0)", 5000)
+        page.evaluate("CH.Game.prompt.action()")
+        wait_for(page, "CH.UI.current === 's-reflect'", 5000)
+        page.evaluate("CH.debug.winEncounter()")
+        finish_panels(page, limit=3, pick=0)
+        wait_for(page, "CH.Game.state === 'explore' && CH.Spirits.list[3].state === 'awake'", 15000)
+        page.evaluate("CH.debug.teleport(0, 10, Math.PI)")
+        ok = wait_for(page, "!!(CH.Game.prompt && CH.Game.prompt.action) && CH.Quest.finaleReady() && !CH.Spirits.allAwake()", 5000)
+        page.keyboard.press("KeyE")
+        wait_for(page, "CH.UI.current === 's-reflect'", 5000)
+        page.click("#s-reflect .speech")
+        light = page.inner_text("#rf-speech")
+        page.click("#rf-answers button >> nth=0")
+        ok2 = wait_for(page, "CH.UI.current === 's-aura'", 5000)
+        check("F1 with the three story spirits awake, the Light names who you listened to, then your Aura", ok and ok2 and "Bara" in light, {"light": light[:160]})
+        page.click("#b-au-done")
+        wait_for(page, "CH.Game.state === 'explore'", 5000)
+        # (the ledges vanish once a tower is solved, so the towers are unsolved for this climb and restored after)
+        page.evaluate("window.__puzzles = JSON.stringify(CH.Save.data.puzzles); CH.Save.data.puzzles = {}")
+        climbs = {tw: page.evaluate(CLIMB_JS, ["hold", tw]) for tw in ("ember", "cerulean", "rose")}
+        page.evaluate("CH.Save.data.puzzles = JSON.parse(window.__puzzles); CH.Quest.setLens(null)")
+        ok = all(len(c["log"]) == 8 and all(x["ok"] for x in c["log"]) for c in climbs.values())
+        check("P5 every puzzle tower can be climbed with real jumps, ledge by ledge to the top", ok, {k: [x["ok"] for x in v["log"]] for k, v in climbs.items()})
+        check("G1 no errors in the story systems", not qerrors, qerrors[:5])
         ctx.close()
 
         # ---------- phone: touch walking, layout, sharpness

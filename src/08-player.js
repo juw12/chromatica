@@ -33,6 +33,8 @@
       if (e.code === 'KeyE' && !e.repeat) P.interactPressed = true;
       if ((e.code === 'KeyF' || e.code === 'KeyC') && !e.repeat) P.chimePressed = true;
       if (e.code === 'KeyM' && !e.repeat) P.mapPressed = true;
+      if (e.code === 'KeyQ' && !e.repeat) P.lensPress = 'cycle';
+      if (/^Digit[123]$/.test(e.code) && !e.repeat) P.lensPress = ['ember', 'cerulean', 'rose'][Number(e.code.slice(5)) - 1];
     });
     window.addEventListener('keyup', (e) => keys.delete(e.code));
     window.addEventListener('blur', () => keys.clear());
@@ -106,6 +108,7 @@
       P.touchJump = true;
     }, () => (P.touchJump = false));
     tb('b-t-chime', () => (P.chimePressed = true));
+    tb('b-t-lens', () => (P.lensPress = 'cycle'));
   };
 
   P.pollPad = () => {
@@ -152,6 +155,7 @@
       P.padJump = b[0];
       if (edge(2)) P.chimePressed = true;
       if (edge(3)) P.mapPressed = true;
+      if (edge(4)) P.lensPress = 'cycle';
     }
     P.padPrev = b;
     return out;
@@ -281,6 +285,9 @@
       P.vel.z *= -0.2;
       ground = CH.World.height(P.pos.x, P.pos.z);
     }
+    /* tower tops, and ledges that exist only through a Lens (checked before the fall, so you land from above) */
+    const plat = CH.World.platformTop(P.pos.x, P.pos.z, P.pos.y);
+    if (plat > ground) ground = plat;
     P.pos.y += P.vel.y * dt;
     const wasGrounded = P.grounded;
     if (P.pos.y <= ground) {

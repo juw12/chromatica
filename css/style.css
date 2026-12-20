@@ -123,6 +123,20 @@ body.no-glyphs .glyph { display: none; }
 .toast { left: 50%; top: 22%; transform: translateX(-50%); font: 500 14px var(--display); letter-spacing: .3em; text-transform: uppercase;
   color: #fff; opacity: 0; transition: opacity .35s; text-shadow: 0 0 16px var(--rc); white-space: nowrap; }
 .toast.on { opacity: 1; }
+.toast.long { width: min(560px, 88vw); white-space: normal; text-align: center; text-transform: none; letter-spacing: .03em; font: 500 15px/1.45 var(--body);
+  background: var(--panel); border: 1px solid var(--line); border-top: 2px solid var(--rc); padding: 12px 18px; text-shadow: none; }
+.lens-pill { display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: 10px; margin-top: 12px; min-height: 44px; min-width: 44px; padding: 6px 14px 6px 12px;
+  background: rgba(7,7,12,.55); border: 1px solid var(--line); border-left: 3px solid var(--lc, var(--line)); color: var(--ink); text-align: left; cursor: pointer; }
+.lens-pill[hidden] { display: none; }
+.lens-pill .ldot { grid-row: span 2; width: 14px; height: 14px; border-radius: 50%; border: 1.5px solid var(--lc, #fff); }
+.lens-pill.on .ldot { background: var(--lc); box-shadow: 0 0 10px var(--lc); }
+.lens-pill .lname { font: 500 12px var(--display); letter-spacing: .14em; text-transform: uppercase; white-space: nowrap; }
+.lens-pill .lsub { display: flex; align-items: center; gap: 8px; font: 500 12px var(--body); color: var(--muted); white-space: nowrap; }
+.lens-pill .lbar { position: relative; width: 64px; height: 5px; border-radius: 3px; background: rgba(255,255,255,.14); overflow: hidden; }
+.lens-pill .lbar i { position: absolute; inset: 0 auto 0 0; width: 0; background: var(--lc, #fff); }
+.lens-pill.free .lbar { display: none; }
+.lens-pill.locked { border-left-color: #ff7a7a; }
+.lens-pill.locked .lbar i { background: #ff7a7a; }
 .tutorial { left: 50%; bottom: calc(176px + var(--sab)); transform: translateX(-50%); width: min(560px, 88vw); text-align: center;
   background: var(--panel); border: 1px solid var(--line); border-left: 3px solid var(--rc); padding: 12px 18px; font-size: 15px; }
 .touch { inset: 0; pointer-events: none; }
@@ -132,6 +146,9 @@ body.no-glyphs .glyph { display: none; }
 .tbtn svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .tbtn.big { width: 72px; height: 72px; right: calc(26px + var(--sar)); bottom: calc(40px + var(--sab)); }
 #b-t-chime { right: calc(112px + var(--sar)); bottom: calc(52px + var(--sab)); }
+#b-t-lens { right: calc(112px + var(--sar)); bottom: calc(124px + var(--sab)); border-color: var(--lc, rgba(255,255,255,.35)); }
+#b-t-lens.on { background: var(--lc); color: #0b0b10; }
+#b-t-lens[hidden] { display: none; }
 .tbtn:active { background: var(--rc); color: #0b0b10; }
 
 /* Realm intro card */
@@ -166,6 +183,15 @@ body.no-glyphs .glyph { display: none; }
 .answers.grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
 .answers.grid .btn { justify-content: center; flex-direction: column; gap: 6px; padding: 8px; min-height: 64px; text-align: center; }
 .answers .dot { width: 16px; height: 16px; border-radius: 50%; display: block; flex: none; }
+.question.status { display: flex; flex-direction: column; gap: 8px; font: 500 13px/1.4 var(--body); letter-spacing: 0; }
+.enc-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.enc-row > b { font: 600 12px var(--display); letter-spacing: .16em; text-transform: uppercase; color: var(--muted); margin-right: 4px; }
+.pip { width: 11px; height: 11px; border-radius: 50%; border: 1.5px solid var(--rc); display: inline-block; }
+.pip.on { background: var(--rc); box-shadow: 0 0 8px var(--rc); }
+.knot { display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px; border: 1px solid var(--line); font-size: 13px; }
+.knot .dot { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+.knot.done { opacity: .55; text-decoration: line-through; }
+.knot.hid { font-style: italic; color: var(--muted); border-style: dashed; }
 .mirror { width: min(640px, 100%); }
 .mirror-name { font: 300 40px/1.1 var(--display); letter-spacing: .14em; text-transform: uppercase; margin: 4px 0; }
 .mirror-line { margin: 10px 0 6px; font-size: 17px; }
@@ -221,6 +247,7 @@ input[type=range] { width: 180px; accent-color: var(--rc); height: 44px; }
   #map { width: min(86vw, 52vh); }
   .map-list { grid-template-columns: 1fr 1fr; }
   .compass { top: calc(60px + var(--sat)); width: 74vw; }
+  .lens-pill { margin-top: 46px; }
   .hud-region { font-size: 12px; }
   .prompt { bottom: calc(190px + var(--sab)); }
   .tutorial { bottom: calc(250px + var(--sab)); }

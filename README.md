@@ -1,10 +1,11 @@
 # Chromatica
 
-**A calm 3D exploration game in a world of twelve colours.** Walk, jump and glide across an island shaped like a
-colour wheel. Each of its twelve regions is one of the Chromatica colour archetypes (Ray, Citrine, Ember, Rose,
-Bloom, Violet, Indigo, Cerulean, Teal, Jade, Stone and Dusk), asleep and drained of colour. Find the five motes of
-light in a region, wake its spirit, answer its question honestly, and the colour comes back. When all twelve are
-awake, the Prism at the centre shows you the colour that is yours: your Aura.
+**A calm 3D story game in a world of twelve colours.** Walk, jump and glide across an island shaped like a colour
+wheel, where each of the twelve regions is one of the Chromatica colour archetypes (Ray, Citrine, Ember, Rose, Bloom,
+Violet, Indigo, Cerulean, Teal, Jade, Stone and Dusk), asleep and drained of colour. Three story roads (Emberfall,
+Cerulean Spires and Rose Hearth) ask you to choose, to look at the world through colour Lenses, to walk with
+companions and to reach people caught in their colour's shadow. Your choices, not a quiz, show your colours; when the
+three story spirits are awake, the Prism at the centre shows you the colour that is yours: your Aura.
 
 There is nothing to fight and nothing to lose. Plain HTML and JavaScript on three.js; every sound is synthesised
 live in the browser with Web Audio, so there are no audio files. No account, no server, no tracking; the journey
@@ -19,6 +20,30 @@ is saved on the device. Works offline.
 
 The phone, Windows, Mac and Android apps need the web version online first; it is not published yet.
 
+## The story (3.0.0, the MVP in `docs/GDD-MVP.md`)
+
+- **The prologue.** The Light asks which colour you think you are, then three first choices. The bridge you choose
+  gives your first **Lens**.
+- **Three story roads.** Six standing stones on each road hold the story's moments; every choice is tagged with
+  colours, and the **Mirror** (HUD or pause menu) shows what your choices show, why, your blind spots and the colour
+  you picked beside it.
+- **Lenses.** Ember shows dares, Cerulean structure, Rose bonds. The world takes the Lens's colour and hidden things
+  appear. **Strain** rises while you move through a Lens that is not one of your three strongest colours; stand
+  still or close it to rest. A companion of that colour who trusts you (40) makes it free.
+- **A two-Lens puzzle on every road:** one Lens shows something hidden high on an old tower, another shows the
+  ledges up to it.
+- **Companions.** Bara (Emberfall), Tirta (Cerulean Spires) and Kasih (Rose Hearth) join after you meet them and walk
+  beside you. Trust grows with what you choose, what you solve and time together.
+- **Resonance encounters** at the three story shrines: Captain Varr, the Chief Measurer and Grandmother Melati.
+  Look closer through a Lens to see what they need, answer with one of your colours, a friend's, a stretch or a
+  blend (Resolve, Candour), and avoid their own shadow colour. Win and the region's spirit wakes.
+- **The Camp** after two roads: two companions disagree and you take a side, or both. **The finale** at the Prism
+  names who you listened to, then shows your Aura card.
+
+![Through the Ember Lens: ledges up the old forge tower, the jammed valve on top, Bara beside you](docs/media/lens-puzzle.jpg)
+
+![Captain Varr's encounter: his patience, what he needs, and the colours you can answer with](docs/media/encounter.jpg)
+
 ## The world
 
 - **The Wheel.** One island: the Prism stands on a small island in a central lake, twelve bridges lead out to the
@@ -31,8 +56,9 @@ The phone, Windows, Mac and Android apps need the web version online first; it i
 - **Spirits.** Each region's spirit sleeps above its shrine, grey and still. With all five motes found it stirs and
   its column of light turns to its colour. Wake it and it speaks and asks one question with three answers. A wave of
   colour then spreads over the region, the bridge lanterns light, and your scarf gains a band of that colour.
-- **The Aura.** With all twelve awake, step into the Prism. Your answers choose your Aura: the archetype you answered
-  closest to, with a thread of the second. It is drawn as a 1080 x 1350 card you can save as a PNG.
+- **The Aura.** With the three story spirits awake, step into the Prism. Your choices on the roads choose your Aura:
+  your strongest colour, with a thread of the second. It is drawn as a 1080 x 1350 card you can save as a PNG. The
+  other nine regions are optional: wake them with their motes and questions.
 - **Music.** Each region plays in its own key around the circle of fifths, so the twelve together cover every note of
   the chromatic scale. The music grows as you find motes and is full once the spirit is awake.
 
@@ -42,7 +68,8 @@ The phone, Windows, Mac and Android apps need the web version online first; it i
 | Look | drag with the mouse, wheel to zoom | drag anywhere else | right stick |
 | Jump, glide | Space; hold it in the air | the arrow button; hold it | A; hold it |
 | Chime | F | the bell button | X |
-| Wake a spirit, enter the Prism | E | tap the prompt | A |
+| Lens: next, or one by number | Q, or 1 2 3 (or click the Lens in the HUD) | the eye button | LB |
+| Listen, speak, solve, wake, enter the Prism | E | tap the prompt | A |
 | Map of the Wheel | M | the map button | Y |
 | Pause | Esc or P | the pause button | Start |
 
@@ -73,13 +100,14 @@ Auto quality starts at Balanced on integrated and phone GPUs and at High elsewhe
 It never draws below one pixel per CSS pixel on a computer or 1.5 on a phone, and multisample antialiasing stays on at
 every level. The whole island is one height field, about 1,100 instanced set pieces and a bloom pass.
 
-## Design and the next version
+## Design and the next step
 
-The game is being developed further as a narrative exploration RPG (see `docs/CONCEPT.md` and `docs/GDD-MVP.md`):
-the player's colours come from their choices, every colour is a way of seeing (Lenses), and companions' colours
-combine. The first step is `lab/m0.html`: a one-file text prototype of the colour system with 21 moments in English
-and Bahasa Indonesia, a reading of the colours your choices showed, and a "copy my result" button so testers can
-send their results back. Open it in any browser; it needs no server and nothing leaves the device.
+Chromatica is a narrative exploration RPG (see `docs/CONCEPT.md` and `docs/GDD-MVP.md`): the player's colours come
+from their choices, every colour is a way of seeing (Lenses), and companions' colours combine. Milestones M0 to M4 of
+the MVP are built (3.0.0). The next step is a playtest with 5 to 10 people against the three success criteria in the
+design document. `lab/chromatica-colour-test.html` is the colour system on its own as one file to send to testers:
+21 moments in English and Bahasa Indonesia, a reading of the colours your choices showed, and a "copy my result"
+button so results come back without a server.
 
 ## Tests
 
@@ -91,22 +119,27 @@ python tests/run_tests.py          # wakes all twelve; add --quick for four
 Static checks (offline shell, manifest, text in both languages, versions), the M0 colour system (every colour can
 come out on top, random answers spread out, a full run in Indonesian) and the game driven in Chrome: the world
 (twelve spirits, sixty motes on dry land, a dry bridge to every region, the twelve palette colours), walking, jumping,
-chiming, collecting motes, waking spirits, the map, pause and settings, saving across a reload, the Prism and the
-Aura card, touch walking on a phone viewport, the pixel-ratio rule, phone tap targets and text sizes, and the GPU
-cost the world adds to a frame.
+chiming, collecting motes, waking spirits, the prologue, story moments and the Mirror, the map, pause and settings,
+saving across a reload, the Prism and the Aura card, touch walking on a phone viewport, the pixel-ratio rule, phone
+tap targets and text sizes, and the GPU cost the world adds to a frame. The story systems are played through in a
+journey of their own: the first Lens, the grade, Strain, Lens time in the reading, the Lenses a road gives, Bara
+joining and following, the two-Lens puzzle (hidden, found, ledges that hold you only through their Lens, solved),
+Captain Varr's encounter played to the end, the shadow colour, a blend, the Camp and the finale.
 
 ## Files
 
 | Path | What |
 |---|---|
 | `index.html`, `css/style.css` | the page and the interface |
-| `src/00-core.js` ... `src/11-main.js` | the game, in load order: helpers and saves, text (EN/ID), regions, audio, rendering and bloom, the island, effects and weather, spirits and motes, the walker and input, interface, game flow, boot |
+| `src/00-core.js` ... `src/11-main.js` | the game, in load order: helpers and saves, text (EN/ID), regions, the colour engine and story moments (`02b-colours.js`, shared with the colour test), audio, rendering and bloom, the island, effects and weather, spirits and motes, the walker and input, interface, the story and the Mirror (`09b-story.js`), Lenses, puzzles, companions, encounters, the Camp and the finale (`09c-quest.js`), game flow, boot |
 | `vendor/three.min.js` | three.js r149 (MIT) |
 | `fonts/` | Unbounded and Figtree (SIL Open Font License 1.1) |
 | `sw.js`, `manifest.webmanifest`, `icons/` | offline worker and app install |
 | `versions.json` | the version history shown in the game; `CHANGELOG.md` is generated from it |
 | `build.py` | builds `Chromatica.html`, everything in one file |
 | `design.md` | colours, type and voice |
+| `docs/CONCEPT.md`, `docs/GDD-MVP.md` | the concept and the MVP design, with every decision (D1 to D17) |
+| `lab/m0.html`, `lab/chromatica-colour-test.html` | the text prototype of the colour system; the second is one file to send to testers |
 | `tests/run_tests.py` | the test suite |
 
 Version 1.0.0 was a rhythm rail shooter; 2.0.0 replaced it with this exploration game. The shooter is in the git

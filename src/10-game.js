@@ -27,6 +27,7 @@
     Game.state = 'title';
     CH.Player.enabled = false;
     CH.Player.show(false);
+    CH.Quest.reset();
     document.body.classList.remove('playing');
     UI().setAccent('#f59e0b');
     UI().refreshTitle();
@@ -53,6 +54,7 @@
         m.mesh.visible = true;
       });
     }
+    CH.Quest.reset();
     UI().fade(true);
     setTimeout(() => {
       d.started = true;
@@ -115,6 +117,7 @@
     CH.World.update(dt, P.pos, CH.R.camera);
     CH.Spirits.update(dt, P.pos);
     CH.FX.update(dt, A.now(), P.pos, CH.R.camera);
+    CH.Quest.update(dt, exploring);
     if (!exploring) return;
     CH.Save.data.seconds += dt;
 
@@ -153,10 +156,10 @@
       }
     });
 
-    /* story regions: a finished road wakes the spirit */
+    /* story regions: a finished road and its solved puzzle stir the spirit */
     CH.Story.STORY_REGIONS.forEach((ch) => {
       const s = CH.Spirits.list[CH.realmById(ch).index];
-      if (s.state === 'asleep' && CH.Story.chapterDone(ch)) {
+      if (s.state === 'asleep' && CH.Story.ready(ch)) {
         s.state = 'stirring';
         UI().toast(CH.t('stirsStory', { name: s.realm.name }));
         A.stir();
@@ -166,14 +169,29 @@
 
     /* what you can do here */
     Game.prompt = null;
+    const Q = CH.Quest;
     const sp = CH.Spirits.list.find((s) => Math.hypot(s.sh.x - P.pos.x, s.sh.z - P.pos.z) < 16);
+    const puzzle = Q.near(P.pos);
     if (sp) {
-      if (sp.state === 'stirring') Game.prompt = { text: CH.t('wake', { name: sp.realm.name }), action: () => Game.wake(sp) };
-      else if (sp.state === 'asleep') Game.prompt = { text: CH.t(CH.Story.isStory(sp.realm.id) ? 'asleepStory' : 'asleep', { name: sp.realm.name }) };
+      const sid = sp.realm.id;
+      const story = CH.Story.isStory(sid);
+      if (sp.state === 'stirring') {
+        const text = story && !Q.won(sid) ? CH.t('faceOf', { name: Q.who(sid) }) + ' · ' + sp.realm.name : CH.t('wake', { name: sp.realm.name });
+        Game.prompt = { text, action: () => Game.wake(sp) };
+      } else if (sp.state === 'asleep') {
+        Game.prompt = { text: story ? (CH.Story.chapterDone(sid) ? CH.t('needPuzzle') : CH.t('asleepStory', { name: sp.realm.name })) : CH.t('asleep', { name: sp.realm.name }) };
+      }
     } else if (stone) {
       Game.prompt = { text: CH.t('listen') + ' · ' + stone.realm.name, action: () => Game.moment(stone) };
-    } else if (Math.hypot(P.pos.x, P.pos.z) < 16 && CH.Spirits.allAwake()) {
-      Game.prompt = { text: CH.t('enterPrism'), action: () => Game.finale() };
+    } else if (puzzle) {
+      Game.prompt = { text: Q.solveText(puzzle.ch), action: () => Q.solve(puzzle.ch) };
+    } else if (Math.hypot(P.pos.x, P.pos.z) < 16 && Q.finaleReady()) {
+      Game.prompt = { text: CH.t('enterPrism'), action: () => Game.scene(() => Q.finale()) };
+    }
+    /* back on the Prism island after two story roads: the Camp */
+    if (Q.campDue() && Math.hypot(P.pos.x, P.pos.z) < CH.WORLD.prismR - 2) {
+      Game.scene((done) => Q.camp(done));
+      return;
     }
     if (P.interactPressed) {
       P.interactPressed = false;
@@ -204,6 +222,15 @@
     if (realm && CH.Story.isStory(id)) {
       const next = CH.Story.stones.find((s) => s.mi === CH.Story.next(id));
       if (next) marks.push({ angle: ang(next.x, next.z), cls: 'goal', color: realm.ui });
+      const tw = Q.towers[id];
+      if (tw && !Q.solved(id) && (Q.found(id) || CH.Story.chapterDone(id))) marks.push({ angle: ang(tw.x, tw.z), cls: 'goal', color: CH.realmById(tw.P.see).ui });
+    }
+    if (!realm) {
+      /* on the island and the lake: the three story roads that are still asleep */
+      CH.Story.STORY_REGIONS.forEach((ch) => {
+        const r = CH.realmById(ch);
+        if (!CH.Save.data.restored[ch]) marks.push({ angle: ang(Math.sin(r.angle) * 220, Math.cos(r.angle) * 220), cls: 'goal', color: r.ui });
+      });
     }
     marks.push({ angle: ang(0, 0), cls: 'mark', label: '&#9671;', color: '#ffffff' });
     UI().hud({
@@ -242,17 +269,50 @@
       document.body.classList.add('playing');
       UI().resetHud();
       UI().toast(CH.t('awakeNow', { name: sp.realm.name }));
+      const story = CH.Story.isStory(sp.realm.id);
+      if (story) {
+        const d = CH.Save.data;
+        d.storyOrder = d.storyOrder.filter((x) => x !== sp.realm.id).concat([sp.realm.id]);
+      }
       if (CH.Spirits.allAwake()) setTimeout(() => UI().toast(CH.t('prismCalls')), 3500);
+      else if (story && CH.Quest.finaleReady()) setTimeout(() => UI().toast(CH.t('storyCalls'), 3600), 3500);
       Game.songId = null;
       Game.saveNow();
     };
-    if (CH.Story.isStory(sp.realm.id)) CH.Story.spiritSpeaks(sp.realm, finish);
-    else {
+    if (CH.Story.isStory(sp.realm.id)) {
+      /* a story spirit wakes once the one caught in its shadow is reached: a Resonance encounter */
+      const speak = () => CH.Story.spiritSpeaks(sp.realm, finish);
+      if (CH.Quest.won(sp.realm.id)) speak();
+      else CH.Quest.encounter(sp.realm.id, speak, () => Game.toWorld());
+    } else {
       UI().reflect(sp.realm, (k) => {
         CH.Save.data.answers[sp.realm.id] = k;
         finish();
       });
     }
+  };
+
+  /* back to walking after a dialogue */
+  Game.toWorld = () => {
+    Game.prompt = null;
+    Game.state = 'explore';
+    CH.Player.enabled = true;
+    document.body.classList.add('playing');
+    UI().resetHud();
+    UI().show('s-hud', { noFocus: true });
+    Game.songId = null;
+    Game.saveNow();
+  };
+  /* a scene that stops the walk: the Camp, the finale */
+  Game.scene = (run) => {
+    if (Game.state !== 'explore') return;
+    Game.prompt = null;
+    Game.state = 'story';
+    CH.Player.enabled = false;
+    CH.Player.vel.set(0, 0, 0);
+    document.body.classList.remove('playing');
+    A.setIntensity(1);
+    run(Game.toWorld);
   };
 
   /* a story moment on the road */
@@ -323,7 +383,7 @@
     Game.state = 'aura';
     CH.Player.enabled = false;
     document.body.classList.remove('playing');
-    if (fresh) UI().toast(CH.t('finaleLine'));
+    if (fresh && CH.Spirits.allAwake()) UI().toast(CH.t('finaleLine'));
     UI().aura(res);
     A.playSong(CH.realmById(res.top), { intensity: 1 });
     Game.songId = res.top;
@@ -543,6 +603,9 @@
     });
     $('h-prompt').addEventListener('click', () => {
       if (Game.prompt && Game.prompt.action) Game.prompt.action();
+    });
+    on('b-lens', () => {
+      if (Game.state === 'explore') CH.Player.lensPress = 'cycle';
     });
   };
 

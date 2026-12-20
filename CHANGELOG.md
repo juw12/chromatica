@@ -2,6 +2,17 @@
 
 Generated from versions.json by scripts/make_changelog.py. Do not edit by hand.
 
+## 3.0.0 (2026-12-20): The MVP story: Lenses, companions and the people in the shadows
+
+- Three Lenses (Ember: dares, Cerulean: structure, Rose: bonds): the bridge you choose in the prologue gives the first, every story road gives the ones its puzzle needs. Q, 1 2 3, LB or the eye button
+- Strain: moving through a Lens that is not one of your three strongest colours tires the eyes; standing still holds it, closing the Lens rests it, and a trusted friend of that colour makes it free
+- A two-Lens puzzle on every story road: one Lens shows what is hidden on an old tower (the jammed valve, the archivist's record, the moved boundary stone), another shows the ledges up to it
+- Bara, Tirta and Kasih join you after you meet them and walk beside you; walking together, the puzzles and the Camp move their trust
+- Resonance encounters replace the plain wake at the three story shrines: Captain Varr, the Chief Measurer and Grandmother Melati. Look closer through a Lens, answer what they need with your colours, a friend's colour, a stretch, or a blend (Resolve, Candour)
+- The Camp: after two story roads, two companions disagree on the Prism island and you choose a side, or both
+- The finale at the Prism opens once the three story spirits are awake; the other nine regions are optional. The Light names who you listened to, then your Aura
+- Time you choose to spend in a Lens counts a little in your reading (up to 30 seconds per Lens), and the Mirror shows it
+
 ## 2.1.0 (2026-12-20): The story begins: your choices show your colours
 
 - A new journey opens at the Prism: the Light asks which colour you think you are, then three first choices

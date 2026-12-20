@@ -1,6 +1,7 @@
-# CHROMATICA: MVP Game Design Document v0.1
+# CHROMATICA: MVP Game Design Document v0.2
 
-Date: 20 December 2026. Follows `docs/CONCEPT.md`. Labels as there: [CONFIRMED], [BUILT], [PROVISIONAL], [PROPOSED].
+Date: 20 December 2026, updated the same day with what M1 to M4 built (game 3.0.0; decisions D10 to D17 and section 11).
+Follows `docs/CONCEPT.md`. Labels as there: [CONFIRMED], [BUILT], [PROVISIONAL], [PROPOSED].
 Juwen asked me to decide everything open, so the decisions in section 1 are made. Each can still be reversed.
 
 ---
@@ -18,6 +19,14 @@ Juwen asked me to decide everything open, so the decisions in section 1 are made
 | D7 | **Ray and Citrine are kept apart** (the open D-08): Ray is amber and sunrise, Citrine is lemon, lime and noon, and each has its own glyph. | Closes the confirmed open decision with what the game already does. |
 | D8 | **Names**: the player is the Unhued; the grey is the Murk; the factions are the Pure and the Blend. The companions are Bara (Indonesian for embers), Tirta (water) and Kasih (love), names that work in both languages. | They read as fantasy names in English and carry meaning in Indonesian. |
 | D9 | **Not in the MVP**: combat, inventory, economy, voice acting, online features, System.GPT and monetisation. | Scope. Each comes back only if the MVP proves the core. |
+| D10 | **Lenses arrive with the story.** The bridge you choose in the prologue gives the first Lens; the first stone of each story road gives every Lens that road's puzzle needs (Emberfall: Ember and Cerulean; Cerulean Spires: Cerulean and Rose; Rose Hearth: Rose and Cerulean). | Every road's puzzle can be solved on that road, in any order. All three puzzles need Cerulean, so a fixed set of starting Lenses would have locked some orders out. |
+| D11 | **Trust thresholds scaled to what the MVP can give:** a companion walks with you at 20, shares their Lens free at 40, and can blend with you at 55 (section 4.3 said 20 / 60 / 80). | The 18 moments move one companion by at most +26 to +30. With the puzzle (+10), the Camp (+15 or +8) and walking together (+1 a minute, up to +8), 40 is reachable by caring about someone and 55 by investing in them; 60 and 80 were out of reach. |
+| D12 | **Strain costs 5 per second, and only while you move** through a Lens that is not free; standing still holds it, a closed Lens recovers 12 per second, and at 100 the Lens closes until Strain is back to 50. | A calm game: climbing a puzzle tower with pauses must not fail on a timer. Personality still matters: your three strongest colours, or a trusted friend of that colour, make a Lens free. |
+| D13 | **The Lens picker is a cycle** (Q, or 1 2 3; LB on a gamepad; the eye button on touch; or tap the Lens in the HUD), not a hold-and-release ring. | One press on every device, no aiming on a phone. The ring can come back after the M4 playtest if testers miss it. |
+| D14 | **Encounters can always be won.** Any need you have seen can be answered as a stretch (+20 Strain) even if it is not one of your colours; your four strongest colours and a trusted friend's colour (trust 40) are free; blends are once per encounter (Resolve loosens any one knot, Candour two). Losing costs a retry, and needs you saw stay seen. The forced, muddy blend is not built. | No player can be locked out of the finale by their own personality; looking closer is rewarded with a way to answer. |
+| D15 | **The finale needs the three story spirits, not all twelve.** The other nine regions stay as optional exploration (motes, spirits, their questions). | The MVP is the three roads (D4); waking all twelve is still there for those who want it. |
+| D16 | **A story spirit stirs only when its road is walked and its puzzle solved.** | The Investigate beat cannot be skipped, so every player meets the two-Lens mechanic. |
+| D17 | **Lens time counts only away from unsolved puzzles,** as small acts of half a point: every 10 seconds, up to 3 per Lens. | A puzzle forces a Lens, so it is not a choice; the cap stops Lens time from outweighing the moments. |
 
 ---
 
@@ -67,7 +76,7 @@ Each region follows the same beats:
 
 Each system below covers what it does, why it exists, how players use it, what it connects to and how to build it.
 
-### 4.1 The personality engine [PROPOSED; built in M0]
+### 4.1 The personality engine [BUILT in M0, shared by the game since 2.1.0]
 
 **What it does.** It turns acts into a colour reading.
 
@@ -113,7 +122,7 @@ Each system below covers what it does, why it exists, how players use it, what i
 
 **It connects to:** Lens cost (4.2), companion reactions and trust (4.3), blends (4.4), encounter options (4.5) and the Aura card.
 
-### 4.2 Lenses [PROPOSED]
+### 4.2 Lenses [BUILT in 3.0.0; changed by D10, D12, D13]
 
 **What it does.** You see the world through a colour, and each colour reveals its layer.
 
@@ -149,7 +158,7 @@ Each system below covers what it does, why it exists, how players use it, what i
 - Dialogue lines carry an optional `lens` id.
 - One state value holds the current Lens.
 
-### 4.3 Bonds and trust [PROPOSED]
+### 4.3 Bonds and trust [BUILT in 3.0.0; thresholds in D11]
 
 **What it does.** Each companion has trust from 0 to 100.
 
@@ -170,7 +179,7 @@ Each system below covers what it does, why it exists, how players use it, what i
 
 **What makes it interesting.** Companions react to your *Shown* palette, not your words: Bara warms to Ember choices but respects Stone; Tirta trusts Cerulean and Indigo; Kasih trusts Rose and Jade. Opposites start lower but give the biggest Growth, and that is the tension of the game.
 
-### 4.4 Blends: light, not paint [PROPOSED]
+### 4.4 Blends: light, not paint [BUILT in 3.0.0, simplified by D14]
 
 **What it does.** Your colour and a companion's combine into a one-off ability, used in puzzles and encounters.
 
@@ -181,7 +190,7 @@ Each system below covers what it does, why it exists, how players use it, what i
 
 **Forcing a blend.** You can blend at trust 50 to 79, but the result is muddy: the effect works half the time and costs trust. That is the lesson of light and paint, felt rather than told.
 
-### 4.5 Resonance encounters [PROPOSED]
+### 4.5 Resonance encounters [BUILT in 3.0.0; D14]
 
 **What it does.** A turn-based confrontation of 3 to 5 turns with someone caught in a colour's shadow.
 
@@ -198,7 +207,7 @@ Each system below covers what it does, why it exists, how players use it, what i
 - Encounter data: `{ knots: [{ colour, hidden }], shadow, patience, lines }`.
 - The interface reuses the dialogue panel.
 
-### 4.6 Dialogue, acts and quests [PROPOSED]
+### 4.6 Dialogue, acts and quests [PARTLY BUILT: content is data in `src/` with a validator, not JSON files yet]
 
 - **Content lives in JSON.** One file per region.
 - Nodes look like `{ id, speaker, text: {en, id}, lens?, options?: [{ text, tags, trust?, set?, goto }], if?: condition }`.
@@ -284,10 +293,10 @@ Results come back as the "copy my result" text, so no server and no tracking are
 | | Contents | Done when |
 |---|---|---|
 | M0 | Text prototype of the colour system | **built**: twelve colours reachable, random spread 6-12 %, a full run in both languages; waiting on testers |
-| M1 | Engine and content pipeline in the game: act data, validator, Mirror screen, trust | the 21 moments play inside the 3D game and the Mirror matches M0 for the same choices |
-| M2 | Emberfall in grey boxes: Lenses, Strain, one two-Lens puzzle, Bara | M2 playtest passes |
-| M3 | Cerulean Spires, Rose Hearth, Camp, three encounters, two blends, finale | the MVP plays start to finish |
-| M4 | Polish and playtest | the success criteria are met, or we know why not |
+| M1 | Engine and content pipeline in the game: act data, validator, Mirror screen, trust | **built in 2.1.0**: the 21 moments play inside the 3D game and the Mirror matches M0 for the same choices (a test) |
+| M2 | Emberfall in grey boxes: Lenses, Strain, one two-Lens puzzle, Bara | **built in 3.0.0** (beyond grey boxes); the M2 playtest is waiting on testers |
+| M3 | Cerulean Spires, Rose Hearth, Camp, three encounters, two blends, finale | **built in 3.0.0**: the MVP plays start to finish in the test suite |
+| M4 | Polish and playtest | **polish pass built in 3.0.0**; the playtest with 5 to 10 people is next, against the three success criteria |
 
 ---
 
@@ -300,3 +309,30 @@ Results come back as the "copy my result" text, so no server and no tracking are
 | The spread is too even, so everyone looks average | M0 shows 0 to 100 affinities, not only shares; if testers say "meh", lower the prior and sharpen the tags |
 | Writing load in two languages | content as JSON with a validator; Indonesian written alongside, not afterwards |
 | Scope creep beyond three regions | nothing new enters before M4 is done |
+
+---
+
+## 11. What 3.0.0 built, and what it did not
+
+**Built** (code in `src/09c-quest.js`, wired into the game flow):
+
+- **Lenses and Strain** as in 4.2 with D10, D12 and D13: a colour grade in the final pass, a HUD pill with the
+  Lens, the reason it is free or the Strain bar, and an eye button on touch.
+- **Three two-Lens puzzles**, one tower per road about 20 units off the road: Emberfall's jammed valve (seen through
+  Cerulean, reached by Ember ledges), Cerulean Spires' hidden record (seen through Rose, Cerulean ledges) and Rose
+  Hearth's moved boundary stone (seen through Cerulean, Rose ledges). Seven ledges, 2 units apart, exist and carry
+  you only while their Lens is open; a full climb costs about 35 Strain when the Lens is not free. Solving one gives its companion +10 trust.
+- **Companions** Bara, Tirta and Kasih: luminous figures (a hammer, a scroll-staff, a lantern) who join after their
+  meeting moment and walk beside you.
+- **Three Resonance encounters** with knots, patience 5, look closer, shadow colours that cost two patience, stretch
+  answers, friend colours and the two blends (D14).
+- **The Camp** after the first two roads, with a different argument for each pair (act or test, facts or feelings,
+  blunt or careful), and **the finale** (D15): the Light names the companions you trusted, says whether your
+  choices agreed with the colour you picked, then shows the Aura.
+- **Lens time** as behaviour acts (D17), shown in the Mirror.
+- **Tests:** 18 new checks drive all of it in Chrome (see `tests/run_tests.py`, the story-systems section), including a
+  climb of every tower with the real jump physics.
+
+**Not built yet:** the side quests, the Journal screen, Lens lines in dialogue, the Murk spreading after a lost
+encounter, a music layer per Lens, a personal scene for companions at high trust, and the content as JSON files.
+None of them blocks the M4 playtest.

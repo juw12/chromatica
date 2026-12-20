@@ -16,7 +16,9 @@
   Story.done = (i) => Story.acts().some((a) => a.i === i);
   Story.next = (ch) => K.CHAPTERS[ch].find((i) => !Story.done(i));
   Story.chapterDone = (ch) => Story.next(ch) === undefined;
-  Story.reading = () => K.reading(Story.acts(), CH.Save.data.declared);
+  /* a story spirit stirs when its road is walked and the road's hidden thing is found and solved */
+  Story.ready = (ch) => Story.chapterDone(ch) && (!CH.Quest || CH.Quest.solved(ch));
+  Story.reading = () => K.reading(Story.acts(), CH.Save.data.declared, { lens: CH.Save.data.lensTime });
 
   /* ---------- standing stones along each story road ---------- */
   Story.build = (group) => {
@@ -78,7 +80,10 @@
     const q = $('rf-question');
     const ans = $('rf-answers');
     el.textContent = '';
-    q.textContent = o.question || '';
+    $('rf-note').textContent = o.note || CH.t('reflectNote');
+    if (o.status) q.innerHTML = o.status;
+    else q.textContent = o.question || '';
+    q.classList.toggle('status', !!o.status);
     q.classList.remove('on');
     ans.innerHTML = '';
     ans.className = 'answers' + (o.grid ? ' grid' : '');
@@ -94,6 +99,8 @@
         b.className = 'btn';
         b.innerHTML = (c.dot ? '<i class="dot" style="background:' + c.dot + '"></i>' : '') + '<span></span>';
         b.querySelector('span').textContent = c.text;
+        const key = c.value && typeof c.value === 'object' ? c.value.key : c.value;
+        if (key !== undefined && key !== null) b.dataset.v = String(key);
         b.addEventListener('click', (e) => {
           e.stopPropagation();
           CH.Audio.ui('select');
@@ -220,7 +227,7 @@
       box.innerHTML = '<p class="note">' + esc(CH.t('forming')) + '</p><p class="kicker">' + CH.t('bonds') + '</p>' + bonds;
       CH.UI.setAccent('#e9e6ff');
     } else {
-      const R = K.reading(acts, d.declared);
+      const R = K.reading(acts, d.declared, { lens: d.lensTime });
       const P = K.C[R.primary];
       const S2 = K.C[R.secondary];
       CH.UI.setAccent(CH.realmById(R.primary).ui);
@@ -241,7 +248,7 @@
         '<p class="kicker">' + CH.t('shadows') + '</p><p>' + esc(tx(P.shadow)) + '</p>' +
         '<p class="kicker">' + CH.t('blind') + '</p><p>' + R.blind.map((c) => K.C[c].name).join(', ') + '</p>' +
         '<p class="kicker">' + CH.t('lean') + '</p><ul>' + leans + '</ul>' +
-        '<p class="kicker">' + CH.t('mirrorSelf') + '</p><p>' + esc(self) + '</p>' +
+        '<p class="kicker">' + CH.t('mirrorSelf') + '</p><p>' + esc(self) + '</p>' + (CH.Quest ? CH.Quest.mirrorHtml() : '') +
         '<p class="kicker">' + CH.t('bonds') + '</p><p class="dim">' + esc(CH.t('compNote')) + '</p>' + comps;
       wheel($('mirror-wheel'), R.comp);
       box.dataset.primary = R.primary;

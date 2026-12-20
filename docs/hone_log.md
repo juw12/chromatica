@@ -90,3 +90,31 @@ space (the `deleted` and `fseventsd` processes), so the absolute number depends 
 
 stop: done for this request; not reached: 8.5. Judge notes not acted on: walking animation (the Wanderer floats),
 more to do in each region than collecting motes, a playtest by people for pacing.
+
+## Run 3 (20 Dec 2026): the MVP design, M0 to M4
+
+Juwen asked for a game concept and design, then to decide everything open, then "go do all till finish dont keep
+asking me". Done in steps, each committed: the concept (`docs/CONCEPT.md`); the MVP design (`docs/GDD-MVP.md`,
+decisions D1 to D9) with M0, the colour test (`lab/m0.html`); M1 (2.1.0): the story, the Mirror and trust in the game;
+M2 to M4 (3.0.0): Lenses, Strain, the three two-Lens puzzles, companions, three Resonance encounters, the Camp and
+the finale, with decisions D10 to D17 written into the design document.
+
+- [x] M0 text prototype of the colour system, with its checks (every colour reachable, random spread 6 to 12 %)
+- [x] M1 the 21 moments in the game, the Mirror, trust (2.1.0)
+- [x] M2 Lenses, Strain, the Emberfall puzzle, Bara; M3 the other two roads, Camp, encounters, blends, finale (3.0.0)
+- [x] M4 polish pass: message queue behind the title card (hints that are no longer true are dropped), Strain that
+      holds while you stand, companions beside you rather than in front of the camera, encounter notes, phone layout
+      of the Lens pill and eye button, ledges widened after a climb simulation (three ways of jumping on all three
+      towers: 9 of 9 reach the top; before, gliding missed a ledge on Cerulean)
+- [ ] M4 playtest with 5 to 10 people (needs people; the colour test file is ready to send)
+
+| Round | Change | Gates | Score | Kept? |
+|---|---|---|---|---|
+| v4 | 2.1.0 (M1): prologue, 18 moments at standing stones, the Mirror, trust | 50/51 (G5 under load) | not scored at the time | yes |
+| v5 | 3.0.0 (M2 to M4): `src/09c-quest.js` and its wiring; 18 new checks | see the final run below | 7.8, self-judged (C1 7.5, C2 7, C3 8.5, C4 8, C5 9) | yes |
+
+C3 rises because each road now has the GDD's beats (arrive, moments, investigate with two Lenses, a companion, an
+encounter, the colour returning) and the ending is earned; C2 stays at 7 because there is still no music layer per
+Lens and no walking animation. Self-judged, so the number is a guide, not a verdict; the playtest is the judge.
+
+stop: done for this request (M0 to M4 built and tested); not reached: the M4 playtest, which needs people.

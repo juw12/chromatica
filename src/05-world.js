@@ -195,6 +195,7 @@
     const list = World.colliders.get(key(Math.floor(p.x / CELL), Math.floor(p.z / CELL)));
     if (!list) return;
     for (const c of list) {
+      if (p.y >= c.top - 0.05) continue;
       const dx = p.x - c.x;
       const dz = p.z - c.z;
       const min = c.r + radius;
@@ -205,6 +206,30 @@
         p.z = c.z + (dz / d) * min;
       }
     }
+  };
+
+  /* is a circle clear of every collider? (used to place the puzzle towers) */
+  World.free = (x, z, r) => {
+    for (let cx = Math.floor((x - r - CELL) / CELL); cx <= Math.floor((x + r + CELL) / CELL); cx++) {
+      for (let cz = Math.floor((z - r - CELL) / CELL); cz <= Math.floor((z + r + CELL) / CELL); cz++) {
+        const list = World.colliders.get(key(cx, cz));
+        if (list && list.some((c) => Math.hypot(c.x - x, c.z - z) < c.r + r)) return false;
+      }
+    }
+    return true;
+  };
+
+  /* platforms you can stand on: the tops of the puzzle towers, and ledges that exist only through a Lens */
+  World.platforms = [];
+  World.platformTop = (x, z, y) => {
+    let best = -Infinity;
+    for (const p of World.platforms) {
+      if (!p.on || p.top <= best || y < p.top - 0.45) continue;
+      const dx = x - p.x;
+      const dz = z - p.z;
+      if (dx * dx + dz * dz < p.r * p.r) best = p.top;
+    }
+    return best;
   };
 
   /* ---------- shaders ---------- */
