@@ -34,6 +34,7 @@
       if ((e.code === 'KeyF' || e.code === 'KeyC') && !e.repeat) P.chimePressed = true;
       if (e.code === 'KeyM' && !e.repeat) P.mapPressed = true;
       if (e.code === 'KeyQ' && !e.repeat) P.lensPress = 'cycle';
+      if (e.code === 'KeyJ' && !e.repeat) P.journalPressed = true;
       if (/^Digit[123]$/.test(e.code) && !e.repeat) P.lensPress = ['ember', 'cerulean', 'rose'][Number(e.code.slice(5)) - 1];
     });
     window.addEventListener('keyup', (e) => keys.delete(e.code));

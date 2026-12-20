@@ -2,8 +2,8 @@
 (() => {
   'use strict';
   const CH = window.CH = window.CH || {};
-  CH.VERSION = '3.0.0';
-  CH.BUILD = 4;
+  CH.VERSION = '3.1.0';
+  CH.BUILD = 5;
 
   const U = CH.U = {
     clamp: (v, a, b) => (v < a ? a : v > b ? b : v),
@@ -106,6 +106,11 @@
     encSeen: {},
     storyOrder: [],
     camp: null,
+    side: {},
+    small: {},
+    lensSeen: [],
+    scenes: {},
+    murk: {},
   });
 
   const Save = (CH.Save = {

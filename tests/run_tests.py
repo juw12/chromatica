@@ -560,6 +560,188 @@ def browser_checks(quick, shots):
         check("G1 no errors in the story systems", not qerrors, qerrors[:5])
         ctx.close()
 
+        # ---------- the rest of the MVP: Lens lines, Lens music, side stories, a heart-to-heart, the Murk, the Journal
+        ctx = browser.new_context(viewport={"width": 1280, "height": 800}, device_scale_factor=1)
+        page = ctx.new_page()
+        serrors = []
+        page.on("console", lambda m: serrors.append(m.text) if m.type == "error" else None)
+        page.on("pageerror", lambda e: serrors.append(str(e)))
+        page.goto(base + "?test&mute")
+        page.wait_for_timeout(800)
+        page.click("#b-begin")
+        page.wait_for_timeout(400)
+        page.evaluate("(() => { CH.Save.reset(); CH.debug.skipPrologue(); CH.Save.data.declared = 'dusk'; ['ember', 'cerulean', 'rose'].forEach(l => CH.debug.grant(l)); CH.Game.start(false); })()")
+        wait_for(page, "CH.Game.state === 'explore'", 10000)
+        page.evaluate("CH.Game.tut = null; CH.UI.tutorial(null)")
+        bad_text = page.evaluate("CH.Side.validate()")
+        check("G8 the story systems' texts (18 Lens lines, side stories, heart-to-hearts, encounters) exist in both languages", not bad_text, bad_text[:5])
+
+        def go(x, z, yaw=0):
+            page.evaluate(f"CH.debug.teleport({x}, {z}, {yaw})")
+
+        def prompt_has(word, timeout=5000):
+            return wait_for(page, f"!!(CH.Game.prompt && CH.Game.prompt.action && CH.Game.prompt.text.indexOf({word!r}) >= 0)", timeout)
+
+        def open_panel():
+            page.keyboard.press("KeyE")
+            wait_for(page, "CH.UI.current === 's-reflect'", 5000)
+            page.click("#s-reflect .speech")
+            wait_for(page, "document.querySelectorAll('#rf-answers button').length > 0", 3000)
+
+        page.keyboard.press("KeyQ")
+        page.wait_for_timeout(300)
+        layer_on = page.evaluate("CH.Audio.lensState")
+        for _ in range(3):
+            page.keyboard.press("KeyQ")
+            page.wait_for_timeout(150)
+        page.wait_for_timeout(200)
+        check("AU1 each Lens adds its own layer to the music, and it stops when the Lens closes", layer_on == "ember" and page.evaluate("CH.Audio.lensState") is None, layer_on)
+
+        stone = page.evaluate("(() => { const s = CH.Story.stones.find(x => x.mi === 3); return [s.x, s.z]; })()")
+        go(stone[0] + 2, stone[1])
+        prompt_has("Ember")
+        open_panel()
+        chip = page.locator("#rf-answers button[data-v='lens']").count() == 1
+        page.click("#rf-answers button[data-v='lens']")
+        page.wait_for_timeout(250)
+        line = page.inner_text("#rf-question")
+        unanswered = not page.evaluate("CH.Story.done(3)") and page.locator("#rf-answers button[data-v='lens']").count() == 0
+        page.click("#rf-answers button >> nth=0")
+        wait_for(page, "CH.Game.state === 'explore'", 5000)
+        check("LL1 a story moment offers the thing only a Lens shows; looking does not answer for you", chip and "Rose Lens" in line and unanswered and page.evaluate("CH.Story.done(3) && CH.Save.data.lensSeen.includes(3)"), {"line": line[:90]})
+
+        # The Unfinished Map
+        sena = page.evaluate("CH.debug.person('sena')")
+        ray0 = page.evaluate("CH.Quest.read().aff.ray")
+        go(sena["x"] + 3, sena["z"])
+        ok = prompt_has("Sena")
+        open_panel()
+        page.click("#rf-answers button[data-v='yes']")
+        wait_for(page, "CH.Game.state === 'explore'", 5000)
+        for x, z in page.evaluate("CH.Side.marks.map(m => [m.x, m.z])"):
+            go(x + 1, z)
+            page.wait_for_timeout(400)
+        go(sena["x"] + 3, sena["z"])
+        ok2 = prompt_has("map")
+        open_panel()
+        page.click("#rf-answers button >> nth=0")
+        wait_for(page, "CH.Game.state === 'explore'", 5000)
+        side = page.evaluate("CH.debug.side()")
+        check("SQ1 The Unfinished Map: three blank places, back to Sena, and helping counts a little for Ray",
+              ok and ok2 and side["side"]["map"].get("done") == "ray" and side["small"].get("ray") == 1 and page.evaluate("CH.Quest.read().aff.ray") > ray0, side["side"].get("map"))
+
+        # Two True Stories
+        arka = page.evaluate("CH.debug.person('arka')")
+        laras = page.evaluate("CH.debug.person('laras')")
+        go(arka["x"] + 2.5, arka["z"])
+        ok = prompt_has("Arka")
+        open_panel()
+        page.click("#rf-answers button[data-v='lens']")
+        page.wait_for_timeout(250)
+        arka_truth = page.inner_text("#rf-question")
+        page.click("#rf-answers button[data-v='ok']")
+        wait_for(page, "CH.Game.state === 'explore'", 5000)
+        go(laras["x"] + 2.5, laras["z"])
+        ok2 = prompt_has("Laras")
+        open_panel()
+        page.click("#rf-answers button[data-v='ok']")
+        wait_for(page, "CH.Game.state === 'explore'", 5000)
+        ok3 = prompt_has("record")
+        open_panel()
+        page.click("#rf-answers button[data-v='teal']")
+        finish_panels(page, limit=1, pick=0)
+        wait_for(page, "CH.Game.state === 'explore'", 5000)
+        side = page.evaluate("CH.debug.side()")
+        check("SQ2 Two True Stories: hear both, see a truth through a Lens, and choose what the record keeps",
+              ok and ok2 and ok3 and "Cerulean Lens" in arka_truth and side["side"]["stories"].get("done") == "teal" and side["small"].get("teal") == 1, side["side"].get("stories"))
+
+        # The Quiet Bell
+        keeper = page.evaluate("CH.debug.person('keeper')")
+        go(keeper["x"] + 2.5, keeper["z"] + 1)
+        ok = prompt_has("bell keeper")
+        open_panel()
+        page.click("#rf-answers button[data-v='yes']")
+        wait_for(page, "CH.Game.state === 'explore'", 5000)
+        grave = page.evaluate("[CH.Side.grave.x, CH.Side.grave.z]")
+        page.evaluate("CH.Quest.setLens(null)")
+        go(grave[0] + 12, grave[1])
+        page.wait_for_timeout(1500)
+        hidden_first = not page.evaluate("CH.Side.grave.g.visible") and page.evaluate("CH.debug.side().side.bell.step") == 1
+        page.keyboard.press("Digit3")
+        ok2 = wait_for(page, "CH.debug.side().side.bell.step === 2", 3000)
+        page.keyboard.press("Digit3")
+        bell = page.evaluate("[CH.Side.bell.x, CH.Side.bell.z]")
+        go(bell[0] + 3, bell[1])
+        ok3 = prompt_has("Ring")
+        open_panel()
+        page.click("#rf-answers button >> nth=0")
+        wait_for(page, "CH.Game.state === 'explore'", 5000)
+        side = page.evaluate("CH.debug.side()")
+        check("SQ3 The Quiet Bell: only the Rose Lens shows the forgotten grave; ringing the bell ends it, a little Dusk",
+              ok and hidden_first and ok2 and ok3 and side["side"]["bell"].get("done") == "dusk" and side["small"].get("dusk") == 1, side["side"].get("bell"))
+
+        # a heart-to-heart with Bara, once her road is walked and she trusts you
+        page.evaluate("[4, 5, 6, 7, 8].forEach(m => CH.debug.answer(m, 0)); CH.Save.data.trust.bara = 60")
+        page.evaluate("CH.debug.teleport(Math.sin(CH.REALMS[2].angle) * 118, Math.cos(CH.REALMS[2].angle) * 118, CH.REALMS[2].angle)")
+        ok = prompt_has("Bara", 8000)
+        open_panel()
+        page.click("#rf-answers button[data-v='2']")
+        finish_panels(page, limit=1, pick=0)
+        wait_for(page, "CH.Game.state === 'explore'", 5000)
+        d = page.evaluate("({ scene: CH.Save.data.scenes.bara, trust: CH.Save.data.trust.bara })")
+        check("CS1 a companion who trusts you (55) asks for a heart-to-heart once their road is walked", ok and d["scene"] == 3 and d["trust"] in (66, 67), d)
+
+        # the Murk: a lost encounter darkens its road until the spirit wakes
+        page.evaluate("CH.Save.data.puzzles.ember = { found: true, solved: true }")
+        wait_for(page, "CH.Spirits.list[2].state === 'stirring'", 4000)
+        page.evaluate("CH.debug.toShrine(2)")
+        prompt_has("Varr")
+        page.keyboard.press("KeyE")
+        lost = False
+        for _ in range(8):
+            wait_for(page, "CH.UI.current === 's-reflect'", 4000)
+            page.click("#s-reflect .speech")
+            wait_for(page, "document.querySelectorAll('#rf-answers button').length > 0", 3000)
+            if page.locator("#rf-answers button[data-v='leave']").count():
+                lost = True
+                break
+            miss = page.evaluate("""(() => { const vs = Array.from(document.querySelectorAll('#rf-answers button')).map(b => b.dataset.v || '');
+                return vs.find(v => v.startsWith('c:') && !['dusk', 'stone', 'jade'].includes(v.slice(2))) || null; })()""")
+            if not miss:
+                break
+            page.click(f"#rf-answers button[data-v='{miss}']")
+            page.wait_for_timeout(200)
+        lost_text = page.inner_text("#rf-speech")
+        if lost:
+            page.click("#rf-answers button[data-v='leave']")
+        wait_for(page, "CH.Game.state === 'explore'", 5000)
+        page.wait_for_timeout(2200)
+        murk = page.evaluate("[CH.Save.data.murk.ember, CH.World.murk, CH.G.uFogDensity.value]")
+        check("MU1 losing an encounter costs only a retry and a little Murk on that road (thicker, darker fog), with a hint",
+              lost and murk[0] == 1 and murk[1] > 0.1 and murk[2] > 0.0043 and "hidden" in lost_text.lower(), {"murk": murk, "text": lost_text[-120:]})
+        page.evaluate("CH.Game.prompt && CH.Game.prompt.action && CH.Game.prompt.action()")
+        wait_for(page, "CH.UI.current === 's-reflect'", 5000)
+        page.evaluate("CH.debug.winEncounter()")
+        finish_panels(page, limit=3, pick=0)
+        ok = wait_for(page, "CH.Game.state === 'explore' && CH.Spirits.list[2].state === 'awake'", 15000)
+        page.wait_for_timeout(1500)
+        after = page.evaluate("[CH.Save.data.murk.ember, CH.World.murk]")
+        check("MU2 reaching them clears the Murk", ok and after[0] == 0 and after[1] < murk[1], after)
+
+        # the Journal
+        page.keyboard.press("KeyJ")
+        ok = wait_for(page, "CH.UI.current === 's-journal'", 3000)
+        journal = page.inner_text("#journal-body")
+        if shots:
+            page.screenshot(path=str(Path(shots) / "desktop-journal.jpg"), type="jpeg", quality=80)
+        page.keyboard.press("KeyJ")
+        closed = wait_for(page, "CH.Game.state === 'explore'", 3000)
+        page.wait_for_timeout(400)
+        check("J1 J opens the Journal (roads, side stories, companions, Lens lines) and J closes it",
+              ok and closed and page.evaluate("CH.Game.state") == "explore" and "The Quiet Bell" in journal and "heart-to-heart" in journal and "Emberfall" in journal, journal[:200])
+        check("G1 no errors in the side stories", not serrors, serrors[:5])
+        ctx.close()
+
         # ---------- phone: touch walking, layout, sharpness
         ctx = browser.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=3, is_mobile=True, has_touch=True,
                                   user_agent="Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1")
@@ -595,6 +777,11 @@ def browser_checks(quick, shots):
         page.wait_for_timeout(300)
         audits["map"] = layout_audit()
         page.evaluate("CH.Game.resume()")
+        page.wait_for_timeout(200)
+        page.evaluate("CH.Game.openJournal('explore')")
+        page.wait_for_timeout(300)
+        audits["journal"] = layout_audit()
+        page.evaluate("CH.Game.closeJournal()")
         problems = {k: v for k, v in audits.items() if v["overflow"] or v["small"] or v["tiny"]}
         check("G7 phone screens: no overflow, tap targets 44 px, no text under 12 px", not problems, problems)
         st = page.evaluate("CH.debug.state()")

@@ -92,6 +92,7 @@
     CH.Spirits.build(CH.World.group);
     CH.Story.build(CH.World.group);
     CH.Quest.build(CH.World.group);
+    CH.Side.build(CH.World.group);
     CH.Player.init();
     CH.Player.initInput();
     CH.R.resize();
@@ -135,6 +136,8 @@
         quest: () => CH.Quest.debugState(),
         tower: (id) => CH.Quest.debugTower(id),
         winEncounter: () => CH.Quest.debugWin(),
+        side: () => CH.Side.debugState(),
+        person: (id) => ({ x: CH.Side.people[id].x, z: CH.Side.people[id].z }),
         grant: (l) => CH.Quest.grant(l, true),
         answer: (mi, k) => {
           const d = CH.Save.data;

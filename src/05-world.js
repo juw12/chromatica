@@ -536,9 +536,12 @@
     const k = 1 - Math.exp(-dt * 2.5);
     const top = blendCol('top', ia, ib, t, res).lerp(new THREE.Color(0.004, 0.004, 0.012), center * 0.6);
     sk.uTop.value.lerp(top, k);
-    const hor = blendCol('hor', ia, ib, t, res).multiplyScalar(0.55).lerp(new THREE.Color(0.03, 0.03, 0.06), center * 0.5);
+    /* the Murk after a lost encounter: a darker horizon and a thicker fog on that road */
+    const murk = World.murk || 0;
+    G.uFogDensity.value = 0.0042 * (1 + 0.6 * murk);
+    const hor = blendCol('hor', ia, ib, t, res).multiplyScalar(0.55 * (1 - 0.45 * murk)).lerp(new THREE.Color(0.03, 0.03, 0.06), center * 0.5);
     sk.uHor.value.lerp(hor, k);
-    const fog = blendCol('fog', ia, ib, t, res).multiplyScalar(0.8);
+    const fog = blendCol('fog', ia, ib, t, res).multiplyScalar(0.8 * (1 - 0.55 * murk));
     sk.uBot.value.lerp(fog, k);
     G.uFogColor.value.lerp(fog, k);
     const sunA = SUNS[CH.REALMS[ia].sun];

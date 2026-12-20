@@ -55,6 +55,12 @@ eye, waves, drop, leaf, stone, moon), so colour is never the only cue.
   dot, its name in words and the colour's name (a hidden need is a dashed chip). Loosened needs are struck through.
 - Long messages (a new Lens, a found thing) are a calm card under the compass, in sentence case, and wait for the
   region's title card to finish.
+- What a Lens shows in a story moment is a quote under the question with a 3 px bar in the Lens colour; the choice
+  that opens it has a dashed border, so it never reads as an answer.
+- People in side stories are the same luminous figures as the companions, in their own colour, with one object
+  each (a map roll, a ledger, a staff); one stands with a bowed head.
+- The Journal is a panel like the Mirror: small-caps kickers, then a row per road, side story and companion, a
+  dot in the region colour on the rows that are finished.
 
 ## Voice
 Plain, calm, second person. The archetypes speak in short sentences. No hype words, no emoji,

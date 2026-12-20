@@ -2,6 +2,16 @@
 
 Generated from versions.json by scripts/make_changelog.py. Do not edit by hand.
 
+## 3.1.0 (2026-12-20): Everything in the MVP design: side stories, the Journal, Lens music
+
+- Every one of the 18 road moments hides one thing only a Lens shows (a worker who is the foreman's son, a crack that will not hold, a letter rewritten many times): look before you choose
+- Each Lens adds its own layer to the music in the key of the region; loosening a knot in an encounter resolves a chord
+- Three side stories, one per road: The Unfinished Map (Emberfall), Two True Stories (Cerulean Spires) and The Quiet Bell (Rose Hearth). Helping counts a little for a colour, and the Mirror shows it
+- A heart-to-heart with Bara, Tirta and Kasih once their road is walked and they trust you
+- Losing an encounter lets the Murk thicken on that road until its spirit wakes, with a hint about what was still hidden
+- The Journal (J, the book button or the pause menu): the three roads, the side stories, your companions, the Camp and how many Lens lines you have seen
+- M and J now close the map and the Journal instead of opening them again
+
 ## 3.0.0 (2026-12-20): The MVP story: Lenses, companions and the people in the shadows
 
 - Three Lenses (Ember: dares, Cerulean: structure, Rose: bonds): the bridge you choose in the prologue gives the first, every story road gives the ones its puzzle needs. Q, 1 2 3, LB or the eye button

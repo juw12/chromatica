@@ -211,11 +211,12 @@ function affinity(acts, extra) {
     const tags = m.o[k].tags;
     Object.keys(tags).forEach((c) => (got[c] += tags[c] / 2));
   });
-  /* a small act tags its colour 1 (half a point), and counts as a chance for that colour only */
+  /* a small act tags its colour 1 (half a point), and counts as a chance for that colour only:
+     Lens time (every 10 seconds, up to 3) and side stories you help with (up to 2 per colour) */
   const lens = (extra && extra.lens) || {};
-  Object.keys(lens).forEach((c) => {
-    if (!C[c]) return;
-    const n = Math.min(LENS_ACTS, Math.floor((lens[c] || 0) / 10));
+  const small = (extra && extra.small) || {};
+  IDS.forEach((c) => {
+    const n = Math.min(LENS_ACTS, Math.floor((lens[c] || 0) / 10)) + Math.min(2, small[c] || 0);
     got[c] += n / 2;
     could[c] += n / 2;
   });

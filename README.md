@@ -39,6 +39,12 @@ The phone, Windows, Mac and Android apps need the web version online first; it i
   blend (Resolve, Candour), and avoid their own shadow colour. Win and the region's spirit wakes.
 - **The Camp** after two roads: two companions disagree and you take a side, or both. **The finale** at the Prism
   names who you listened to, then shows your Aura card.
+- **Look before you choose:** every road moment hides one thing that only one Lens shows. Each Lens also adds its
+  own layer to the music.
+- **Side stories,** one per road and all optional: The Unfinished Map (Emberfall), Two True Stories (Cerulean
+  Spires) and The Quiet Bell (Rose Hearth). A companion who trusts you asks for a heart-to-heart once their road is
+  walked. Lose an encounter and the Murk thickens on that road until you reach them.
+- **The Journal** (J) keeps the roads, the side stories, your companions and what you have seen through a Lens.
 
 ![Through the Ember Lens: ledges up the old forge tower, the jammed valve on top, Bara beside you](docs/media/lens-puzzle.jpg)
 
@@ -69,6 +75,7 @@ The phone, Windows, Mac and Android apps need the web version online first; it i
 | Jump, glide | Space; hold it in the air | the arrow button; hold it | A; hold it |
 | Chime | F | the bell button | X |
 | Lens: next, or one by number | Q, or 1 2 3 (or click the Lens in the HUD) | the eye button | LB |
+| Journal | J | the book button | from the pause menu |
 | Listen, speak, solve, wake, enter the Prism | E | tap the prompt | A |
 | Map of the Wheel | M | the map button | Y |
 | Pause | Esc or P | the pause button | Start |
@@ -124,21 +131,23 @@ saving across a reload, the Prism and the Aura card, touch walking on a phone vi
 tap targets and text sizes, and the GPU cost the world adds to a frame. The story systems are played through in a
 journey of their own: the first Lens, the grade, Strain, Lens time in the reading, the Lenses a road gives, Bara
 joining and following, the two-Lens puzzle (hidden, found, ledges that hold you only through their Lens, solved),
-Captain Varr's encounter played to the end, the shadow colour, a blend, the Camp and the finale.
+Captain Varr's encounter played to the end, the shadow colour, a blend, the Camp, the finale and a climb of every
+tower with the real jump physics. A third journey plays the rest: a Lens line in a moment, the Lens layer in the
+music, all three side stories, a heart-to-heart with Bara, the Murk after a lost encounter, and the Journal.
 
 ## Files
 
 | Path | What |
 |---|---|
 | `index.html`, `css/style.css` | the page and the interface |
-| `src/00-core.js` ... `src/11-main.js` | the game, in load order: helpers and saves, text (EN/ID), regions, the colour engine and story moments (`02b-colours.js`, shared with the colour test), audio, rendering and bloom, the island, effects and weather, spirits and motes, the walker and input, interface, the story and the Mirror (`09b-story.js`), Lenses, puzzles, companions, encounters, the Camp and the finale (`09c-quest.js`), game flow, boot |
+| `src/00-core.js` ... `src/11-main.js` | the game, in load order: helpers and saves, text (EN/ID), regions, the colour engine and story moments (`02b-colours.js`, shared with the colour test), audio, rendering and bloom, the island, effects and weather, spirits and motes, the walker and input, interface, the story and the Mirror (`09b-story.js`), Lenses, puzzles, companions, encounters, the Camp and the finale (`09c-quest.js`), Lens lines, side stories, heart-to-hearts, the Murk and the Journal (`09d-side.js`), game flow, boot |
 | `vendor/three.min.js` | three.js r149 (MIT) |
 | `fonts/` | Unbounded and Figtree (SIL Open Font License 1.1) |
 | `sw.js`, `manifest.webmanifest`, `icons/` | offline worker and app install |
 | `versions.json` | the version history shown in the game; `CHANGELOG.md` is generated from it |
 | `build.py` | builds `Chromatica.html`, everything in one file |
 | `design.md` | colours, type and voice |
-| `docs/CONCEPT.md`, `docs/GDD-MVP.md` | the concept and the MVP design, with every decision (D1 to D17) |
+| `docs/CONCEPT.md`, `docs/GDD-MVP.md` | the concept and the MVP design, with every decision (D1 to D21) |
 | `lab/m0.html`, `lab/chromatica-colour-test.html` | the text prototype of the colour system; the second is one file to send to testers |
 | `tests/run_tests.py` | the test suite |
 

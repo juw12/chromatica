@@ -118,3 +118,35 @@ encounter, the colour returning) and the ending is earned; C2 stays at 7 because
 Lens and no walking animation. Self-judged, so the number is a guide, not a verdict; the playtest is the judge.
 
 stop: done for this request (M0 to M4 built and tested); not reached: the M4 playtest, which needs people.
+
+### Run 3, part 2 (20 Dec 2026): "continue till finish"
+
+Queue (everything the design document still listed as not built, then shipping):
+
+- [x] A thing only a Lens shows in each of the 18 road moments, counted in the Journal
+- [x] A music layer per Lens in the region's key; a resolving chord when a knot loosens
+- [x] The Murk after a lost encounter (visual only) and a hint when needs were still hidden
+- [x] Three side stories: The Unfinished Map, Two True Stories, The Quiet Bell (small acts, D19)
+- [x] A heart-to-heart with each companion at trust 55 (D20)
+- [x] The Journal (J, HUD, pause menu)
+- [x] Content stays in data modules with validators (D18); a validator check for every story text in both languages
+- [x] Found while testing: M closed the map and the same key opened it again (the walker's key handler ran after
+      the game's); the same for J. Fixed for both
+- [x] Found while testing: on the Prism island a companion's heart-to-heart took the prompt before the finale; the
+      finale now comes first and heart-to-hearts happen on the roads
+- [x] Tests (11 new, 80 in all), docs (D18 to D21), version 3.1.0, one-file build, push
+- [ ] Public web version, the four versions (Windows, Mac, Android, iPhone), the findable gate, profile and portfolio:
+      they need the repository public (see Assumptions)
+
+Assumed: Chromatica stays private, as in every earlier run. Its twelve archetypes are the first form of Orbis Aura,
+whose guide is marked confidential, so whether they may be public is Juwen's call; everything that needs a public
+page waits for that word.
+
+| Round | Change | Gates | Score | Kept? |
+|---|---|---|---|---|
+| v6 | 3.1.0: `src/09d-side.js`, the Lens layer in the music, the Murk, the Journal, two key-handling fixes | 80/80 quick | 8.0, self-judged (C1 7.5, C2 7.5, C3 9, C4 8, C5 9) | yes |
+
+C2 rises with the Lens layer and the resolving chord; C3 with optional stories on every road and a reason to look
+through a Lens in every conversation. Still self-judged.
+
+stop: done for this request; the only open items need the repository public.

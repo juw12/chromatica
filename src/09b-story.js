@@ -18,7 +18,7 @@
   Story.chapterDone = (ch) => Story.next(ch) === undefined;
   /* a story spirit stirs when its road is walked and the road's hidden thing is found and solved */
   Story.ready = (ch) => Story.chapterDone(ch) && (!CH.Quest || CH.Quest.solved(ch));
-  Story.reading = () => K.reading(Story.acts(), CH.Save.data.declared, { lens: CH.Save.data.lensTime });
+  Story.reading = () => K.reading(Story.acts(), CH.Save.data.declared, { lens: CH.Save.data.lensTime, small: CH.Save.data.small });
 
   /* ---------- standing stones along each story road ---------- */
   Story.build = (group) => {
@@ -96,7 +96,7 @@
       if (ans.childElementCount) return;
       o.choices.forEach((c) => {
         const b = document.createElement('button');
-        b.className = 'btn';
+        b.className = 'btn' + (c.cls ? ' ' + c.cls : '');
         b.innerHTML = (c.dot ? '<i class="dot" style="background:' + c.dot + '"></i>' : '') + '<span></span>';
         b.querySelector('span').textContent = c.text;
         const key = c.value && typeof c.value === 'object' ? c.value.key : c.value;
@@ -111,6 +111,13 @@
       if (!CH.flags.touch) setTimeout(() => ans.firstChild && ans.firstChild.focus(), 30);
     };
     clearInterval(CH.UI.typeTimer);
+    $('s-reflect').onclick = (e) => {
+      if (!e.target.closest('button')) showChoices();
+    };
+    if (o.instant) {
+      showChoices();
+      return;
+    }
     CH.UI.typeTimer = setInterval(() => {
       if (i >= words.length) {
         clearInterval(CH.UI.typeTimer);
@@ -133,12 +140,21 @@
     const realm = CH.realmById(ch);
     const place = tx(m.at);
     const order = shuffled(m.o.length, mi + 3);
-    CH.UI.panel({
+    const seen = CH.Side ? CH.Side.lensLine(mi) : null;
+    const open = (status) => CH.UI.panel({
       glyph: realm ? realm.id : null,
       speaker: CH.t('momentOf', { place, n: list.indexOf(mi) + 1, m: list.length }),
       text: tx(m.q),
-      choices: order.map((k) => ({ text: tx(m.o[k].t), value: k })),
+      status,
+      instant: !!status,
+      choices: order.map((k) => ({ text: tx(m.o[k].t), value: k }))
+        .concat(seen && !status ? [{ text: CH.t('lookThrough', { lens: seen.name }), value: 'lens', dot: seen.hex, cls: 'lens-choice' }] : []),
       onChoose: (k) => {
+        if (k === 'lens') {
+          CH.Side.sawLine(mi);
+          open(CH.Side.lensHtml(seen.lens, seen.text));
+          return;
+        }
         const d = CH.Save.data;
         d.acts = d.acts.filter((a) => a.i !== mi).concat([{ i: mi, k, at: Math.round(d.seconds) }]);
         const tr = K.TRUST[mi] && K.TRUST[mi][k];
@@ -147,6 +163,7 @@
         onDone(k);
       },
     });
+    open(null);
   };
 
   /* the prologue: the Light asks who you think you are, then three moments */
@@ -227,7 +244,7 @@
       box.innerHTML = '<p class="note">' + esc(CH.t('forming')) + '</p><p class="kicker">' + CH.t('bonds') + '</p>' + bonds;
       CH.UI.setAccent('#e9e6ff');
     } else {
-      const R = K.reading(acts, d.declared, { lens: d.lensTime });
+      const R = K.reading(acts, d.declared, { lens: d.lensTime, small: d.small });
       const P = K.C[R.primary];
       const S2 = K.C[R.secondary];
       CH.UI.setAccent(CH.realmById(R.primary).ui);
@@ -248,7 +265,7 @@
         '<p class="kicker">' + CH.t('shadows') + '</p><p>' + esc(tx(P.shadow)) + '</p>' +
         '<p class="kicker">' + CH.t('blind') + '</p><p>' + R.blind.map((c) => K.C[c].name).join(', ') + '</p>' +
         '<p class="kicker">' + CH.t('lean') + '</p><ul>' + leans + '</ul>' +
-        '<p class="kicker">' + CH.t('mirrorSelf') + '</p><p>' + esc(self) + '</p>' + (CH.Quest ? CH.Quest.mirrorHtml() : '') +
+        '<p class="kicker">' + CH.t('mirrorSelf') + '</p><p>' + esc(self) + '</p>' + (CH.Quest ? CH.Quest.mirrorHtml() + CH.Quest.helpedHtml() : '') +
         '<p class="kicker">' + CH.t('bonds') + '</p><p class="dim">' + esc(CH.t('compNote')) + '</p>' + comps;
       wheel($('mirror-wheel'), R.comp);
       box.dataset.primary = R.primary;

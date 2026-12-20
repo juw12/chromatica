@@ -27,6 +27,10 @@ Juwen asked me to decide everything open, so the decisions in section 1 are made
 | D15 | **The finale needs the three story spirits, not all twelve.** The other nine regions stay as optional exploration (motes, spirits, their questions). | The MVP is the three roads (D4); waking all twelve is still there for those who want it. |
 | D16 | **A story spirit stirs only when its road is walked and its puzzle solved.** | The Investigate beat cannot be skipped, so every player meets the two-Lens mechanic. |
 | D17 | **Lens time counts only away from unsolved puzzles,** as small acts of half a point: every 10 seconds, up to 3 per Lens. | A puzzle forces a Lens, so it is not a choice; the cap stops Lens time from outweighing the moments. |
+| D18 | **Content stays in JavaScript data modules, not JSON files** (`src/02b-colours.js`, `src/09c-quest.js`, `src/09d-side.js`), each with a validator for both languages. | The one-file build `Chromatica.html` must open by double-click, from `file://`, where a browser blocks loading JSON files. The data is still plain objects that could be moved to JSON later. |
+| D19 | **Side stories are optional and count as small acts** (half a point each, at most 2 per colour): the map for Ray, the bell for Dusk, and the two stories for the colour you choose (Teal, Cerulean or Rose). | Helping when nobody asks is behaviour (4.1); keeping it small stops optional content from steering the reading. |
+| D20 | **A heart-to-heart with each companion** at trust 55, once their road is walked; it moves trust (+3 to +6) but carries no colour tags. | The 21 moments stay the only big acts, so the game and the colour test keep reading choices the same way. |
+| D21 | **The Murk is visual only:** each lost encounter thickens and darkens the fog on that road (up to three steps) until its spirit wakes, and the panel says when some needs were still hidden. | Losing should teach, not punish. |
 
 ---
 
@@ -207,7 +211,7 @@ Each system below covers what it does, why it exists, how players use it, what i
 - Encounter data: `{ knots: [{ colour, hidden }], shadow, patience, lines }`.
 - The interface reuses the dialogue panel.
 
-### 4.6 Dialogue, acts and quests [PARTLY BUILT: content is data in `src/` with a validator, not JSON files yet]
+### 4.6 Dialogue, acts and quests [BUILT in 3.1.0 as data modules with validators; D18]
 
 - **Content lives in JSON.** One file per region.
 - Nodes look like `{ id, speaker, text: {en, id}, lens?, options?: [{ text, tags, trust?, set?, goto }], if?: condition }`.
@@ -296,7 +300,7 @@ Results come back as the "copy my result" text, so no server and no tracking are
 | M1 | Engine and content pipeline in the game: act data, validator, Mirror screen, trust | **built in 2.1.0**: the 21 moments play inside the 3D game and the Mirror matches M0 for the same choices (a test) |
 | M2 | Emberfall in grey boxes: Lenses, Strain, one two-Lens puzzle, Bara | **built in 3.0.0** (beyond grey boxes); the M2 playtest is waiting on testers |
 | M3 | Cerulean Spires, Rose Hearth, Camp, three encounters, two blends, finale | **built in 3.0.0**: the MVP plays start to finish in the test suite |
-| M4 | Polish and playtest | **polish pass built in 3.0.0**; the playtest with 5 to 10 people is next, against the three success criteria |
+| M4 | Polish and playtest | **built in 3.0.0 and 3.1.0**: everything in this design is in the game; the playtest with 5 to 10 people is next, against the three success criteria |
 
 ---
 
@@ -333,6 +337,18 @@ Results come back as the "copy my result" text, so no server and no tracking are
 - **Tests:** 18 new checks drive all of it in Chrome (see `tests/run_tests.py`, the story-systems section), including a
   climb of every tower with the real jump physics.
 
-**Not built yet:** the side quests, the Journal screen, Lens lines in dialogue, the Murk spreading after a lost
-encounter, a music layer per Lens, a personal scene for companions at high trust, and the content as JSON files.
-None of them blocks the M4 playtest.
+**Added in 3.1.0** (`src/09d-side.js` and a Lens layer in `src/03-audio.js`):
+
+- **Lens lines:** each of the 18 road moments hides one thing that only one Lens shows (4.2); looking does not
+  answer for you, and the Journal counts what you have seen.
+- **Sound:** each Lens adds a held, filtered chord in the key of the region (Ember a pulsing saw, Cerulean clear
+  sines, Rose a soft triangle); loosening a knot plays a suspended chord that resolves (section 7).
+- **Side stories** (section 5, D19): The Unfinished Map (Sena, three blank places in Emberfall), Two True Stories (Arka and
+  Laras in Cerulean Spires, each truth seen through a different Lens), The Quiet Bell (a grave only the Rose Lens
+  shows, then the bell in Rose Hearth).
+- **Heart-to-hearts** with Bara, Tirta and Kasih (D20), **the Murk** (D21) and **the Journal** (section 6): the
+  roads, the side stories, the companions, the Camp and the Lens lines, from J, a HUD button or the pause menu.
+- **Tests:** 11 more checks, 80 in all.
+
+**Not built, by D9 or by choice:** combat, inventory, economy, voice, online features; a hold-and-release Lens ring
+(D13). The next step is the M4 playtest with people.

@@ -432,6 +432,85 @@
     tone(t, 55, 2.6, { type: 'sine', gain: 0.25, attack: 0.6, dest: A.sfx, rev: 0.3 });
     A.chordTones(8).forEach((m, i) => bell(t + 0.5 + i * 0.11, m + 12, 0.85, 'bell'));
   };
+  /* a Lens adds its own layer to the music: a held chord in the region's key, filtered to the Lens's colour */
+  const LENS_VOICE = {
+    ember: { type: 'sawtooth', cut: 900, q: 3, trem: 5.5, oct: 3 },
+    cerulean: { type: 'sine', cut: 5000, q: 0.7, trem: 0, oct: 5 },
+    rose: { type: 'triangle', cut: 1700, q: 1, trem: 1.4, oct: 4 },
+  };
+  A.lensState = null;
+  A.lensLayer = (id) => {
+    A.lensState = id;
+    if (!A.ctx) return;
+    const ctx = A.ctx;
+    const t = ctx.currentTime;
+    const old = A.lensNodes;
+    if (old) {
+      old.gain.gain.cancelScheduledValues(t);
+      old.gain.gain.setTargetAtTime(0.0001, t, 0.25);
+      old.oscs.forEach((o) => o.stop(t + 1.5));
+      A.lensNodes = null;
+    }
+    if (!id) return;
+    const v = LENS_VOICE[id];
+    const realm = A.song ? A.song.realm : { key: 0, mode: 'ionian' };
+    const mode = CH.MODES[realm.mode] || CH.MODES.ionian;
+    const root = 12 * (v.oct + 1) + realm.key;
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(0.0001, t);
+    gain.gain.setTargetAtTime(0.07, t, 0.45);
+    const f = ctx.createBiquadFilter();
+    f.type = 'lowpass';
+    f.frequency.value = v.cut;
+    f.Q.value = v.q;
+    f.connect(gain);
+    gain.connect(A.music);
+    send(gain, A.reverbIn, 0.5);
+    const oscs = [root, root + mode[2], root + mode[4], root + 12].map((m, i) => {
+      const o = ctx.createOscillator();
+      o.type = v.type;
+      o.frequency.value = mtof(m);
+      o.detune.value = i % 2 ? 6 : -6;
+      const g = ctx.createGain();
+      g.gain.value = i === 3 ? 0.14 : 0.28;
+      o.connect(g);
+      g.connect(f);
+      o.start(t);
+      return o;
+    });
+    if (v.trem) {
+      const lfo = ctx.createOscillator();
+      lfo.frequency.value = v.trem;
+      const depth = ctx.createGain();
+      depth.gain.value = 0.025;
+      lfo.connect(depth);
+      depth.connect(gain.gain);
+      lfo.start(t);
+      oscs.push(lfo);
+    }
+    A.lensNodes = { gain, oscs };
+  };
+  /* loosening a knot: a suspended chord that resolves to the region's home chord */
+  A.resolve = () => {
+    if (!A.ctx) return;
+    const t = A.ctx.currentTime;
+    const realm = A.song ? A.song.realm : { key: 0, mode: 'ionian' };
+    const mode = CH.MODES[realm.mode] || CH.MODES.ionian;
+    const root = 72 + realm.key;
+    [root, root + mode[3], root + 7].forEach((m, i) => bell(t + i * 0.05, m, 0.5, 'bell'));
+    [root, root + mode[2], root + 7, root + 12].forEach((m, i) => bell(t + 0.42 + i * 0.07, m, 0.75, 'glass'));
+    tone(t + 0.42, mtof(root - 36), 1.8, { type: 'sine', gain: 0.16, attack: 0.05, dest: A.sfx, rev: 0.3 });
+  };
+  /* the Quiet Bell: three low strokes */
+  A.toll = () => {
+    if (!A.ctx) return;
+    const t = A.ctx.currentTime;
+    const key = A.song ? A.song.realm.key : 0;
+    [0, 1.3, 2.6].forEach((dt) => {
+      bell(t + dt, 48 + key, 1, 'bell');
+      tone(t + dt, mtof(36 + key), 2.4, { type: 'sine', gain: 0.2, attack: 0.01, dest: A.sfx, rev: 0.6 });
+    });
+  };
   A.ui = (kind) => {
     if (!A.ctx) return;
     const t = A.ctx.currentTime;

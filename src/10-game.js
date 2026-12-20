@@ -55,6 +55,7 @@
       });
     }
     CH.Quest.reset();
+    CH.Side.reset();
     UI().fade(true);
     setTimeout(() => {
       d.started = true;
@@ -118,6 +119,7 @@
     CH.Spirits.update(dt, P.pos);
     CH.FX.update(dt, A.now(), P.pos, CH.R.camera);
     CH.Quest.update(dt, exploring);
+    CH.Side.update(dt, exploring);
     if (!exploring) return;
     CH.Save.data.seconds += dt;
 
@@ -172,6 +174,7 @@
     const Q = CH.Quest;
     const sp = CH.Spirits.list.find((s) => Math.hypot(s.sh.x - P.pos.x, s.sh.z - P.pos.z) < 16);
     const puzzle = Q.near(P.pos);
+    let sideStory = null;
     if (sp) {
       const sid = sp.realm.id;
       const story = CH.Story.isStory(sid);
@@ -187,6 +190,9 @@
       Game.prompt = { text: Q.solveText(puzzle.ch), action: () => Q.solve(puzzle.ch) };
     } else if (Math.hypot(P.pos.x, P.pos.z) < 16 && Q.finaleReady()) {
       Game.prompt = { text: CH.t('enterPrism'), action: () => Game.scene(() => Q.finale()) };
+    } else if ((sideStory = CH.Side.near())) {
+      const run = sideStory.run;
+      Game.prompt = { text: sideStory.text, action: () => Game.scene(run) };
     }
     /* back on the Prism island after two story roads: the Camp */
     if (Q.campDue() && Math.hypot(P.pos.x, P.pos.z) < CH.WORLD.prismR - 2) {
@@ -209,6 +215,11 @@
       Game.openMap();
       return;
     }
+    if (P.journalPressed) {
+      P.journalPressed = false;
+      Game.openJournal('explore');
+      return;
+    }
 
     /* compass: the shrine of this region, revealed motes, the Prism */
     const marks = [];
@@ -224,6 +235,7 @@
       if (next) marks.push({ angle: ang(next.x, next.z), cls: 'goal', color: realm.ui });
       const tw = Q.towers[id];
       if (tw && !Q.solved(id) && (Q.found(id) || CH.Story.chapterDone(id))) marks.push({ angle: ang(tw.x, tw.z), cls: 'goal', color: CH.realmById(tw.P.see).ui });
+      CH.Side.compass(id, ang).forEach((m) => marks.push(m));
     }
     if (!realm) {
       /* on the island and the lake: the three story roads that are still asleep */
@@ -346,6 +358,23 @@
     document.body.classList.remove('playing');
     UI().mirror();
   };
+  /* the Journal: roads, side stories, companions */
+  Game.openJournal = (from) => {
+    if (Game.state !== 'explore' && Game.state !== 'paused') return;
+    Game.journalFrom = from || (Game.state === 'paused' ? 'pause' : 'explore');
+    Game.state = 'journal';
+    CH.Player.enabled = false;
+    document.body.classList.remove('playing');
+    $('journal-body').innerHTML = CH.Side.journalHtml();
+    UI().show('s-journal');
+    $('journal-body').scrollTop = 0;
+  };
+  Game.closeJournal = () => {
+    if (Game.journalFrom === 'pause') {
+      Game.state = 'paused';
+      UI().show('s-pause', { keep: ['s-hud'] });
+    } else Game.resume(true);
+  };
   Game.closeMirror = () => {
     if (Game.mirrorFrom === 'pause') {
       Game.state = 'paused';
@@ -438,6 +467,7 @@
     if (cur === 's-settings') return Game.closeSettings();
     if (cur === 's-pause' || cur === 's-map') return Game.resume();
     if (Game.state === 'mirror') return Game.closeMirror();
+    if (Game.state === 'journal') return Game.closeJournal();
     if (cur === 's-about' || cur === 's-versions') return Game.title();
     if (cur === 's-aura') return Game.leaveAura();
     if (cur === 's-mirror') return Game.closeMirror();
@@ -451,8 +481,14 @@
       Game.pause();
       e.preventDefault();
     } else if (e.code === 'KeyM' && Game.state === 'map') {
+      /* the walker's own key handler comes after this one: stop it, or the same key would open the map again */
       Game.resume();
       e.preventDefault();
+      e.stopImmediatePropagation();
+    } else if (e.code === 'KeyJ' && Game.state === 'journal') {
+      Game.closeJournal();
+      e.preventDefault();
+      e.stopImmediatePropagation();
     }
   });
 
@@ -571,6 +607,9 @@
     on('b-pz-mirror', () => Game.openMirror('pause'));
     on('b-mirror', () => Game.openMirror('explore'));
     on('b-mirror-back', Game.closeMirror);
+    on('b-journal', () => Game.openJournal('explore'));
+    on('b-pz-journal', () => Game.openJournal('pause'));
+    on('b-journal-back', Game.closeJournal);
     on('b-declare', () => {
       CH.UI.panel({
         speaker: CH.t('lightSpeaks'),

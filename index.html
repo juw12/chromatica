@@ -54,6 +54,7 @@
       <button class="lens-pill" id="b-lens" hidden aria-label="Lens"><i class="ldot"></i><span class="lname" id="h-lens-name"></span><span class="lsub"><span id="h-lens-sub"></span><b class="lbar"><i id="h-strain"></i></b></span></button>
     </div>
     <div class="hud-tr">
+      <button class="btn ghost small" id="b-journal" aria-label="Journal"><svg viewBox="0 0 24 24"><path d="M6 4h10a2 2 0 0 1 2 2v14H8a2 2 0 0 1-2-2z"/><path d="M6 18a2 2 0 0 1 2-2h10M10 8h5M10 11h5"/></svg></button>
       <button class="btn ghost small" id="b-mirror" aria-label="Mirror"><svg viewBox="0 0 24 24"><circle cx="12" cy="10" r="6"/><path d="M12 16v5M9 21h6"/></svg></button>
       <button class="btn ghost small" id="b-map" aria-label="Map"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17M3.5 12h17"/></svg></button>
       <button class="btn ghost small" id="b-pause" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
@@ -114,6 +115,15 @@
     </div>
   </section>
 
+  <!-- The Journal: roads, side stories, companions -->
+  <section class="screen" id="s-journal">
+    <div class="panel journal">
+      <h2 data-t="journal">Journal</h2>
+      <div id="journal-body"></div>
+      <div class="row"><button class="btn primary" id="b-journal-back"><span data-t="back">Back</span></button></div>
+    </div>
+  </section>
+
   <section class="screen" id="s-pause">
     <div class="panel narrow">
       <p class="kicker" id="pz-region"></p>
@@ -121,6 +131,7 @@
       <nav class="menu">
         <button class="btn" id="b-resume"><span data-t="resume">Resume</span></button>
         <button class="btn" id="b-pz-mirror"><span data-t="mirror">Mirror</span></button>
+        <button class="btn" id="b-pz-journal"><span data-t="journal">Journal</span></button>
         <button class="btn" id="b-pz-map"><span data-t="theWheel">The Wheel</span></button>
         <button class="btn" id="b-pz-settings"><span data-t="settings">Settings</span></button>
         <button class="btn" id="b-quit"><span data-t="toTitle">Save and quit to title</span></button>
@@ -193,6 +204,7 @@
 <script src="src/09-ui.js"></script>
 <script src="src/09b-story.js"></script>
 <script src="src/09c-quest.js"></script>
+<script src="src/09d-side.js"></script>
 <script src="src/10-game.js"></script>
 <script src="src/11-main.js"></script>
 </body>

@@ -143,8 +143,8 @@
   let cache = { key: null, R: null };
   Q.read = () => {
     const d = D();
-    const key = d.acts.length + ':' + d.acts.reduce((s, a) => s + a.i * 5 + a.k, 0) + ':' + d.declared + ':' + LENSES.map((l) => Math.floor((d.lensTime[l] || 0) / 10)).join(',');
-    if (key !== cache.key) cache = { key, R: K.reading(d.acts, d.declared, { lens: d.lensTime }) };
+    const key = d.acts.length + ':' + d.acts.reduce((s, a) => s + a.i * 5 + a.k, 0) + ':' + d.declared + ':' + LENSES.map((l) => Math.floor((d.lensTime[l] || 0) / 10)).join(',') + ':' + JSON.stringify(d.small);
+    if (key !== cache.key) cache = { key, R: K.reading(d.acts, d.declared, { lens: d.lensTime, small: d.small }) };
     return cache.R;
   };
   Q.top = (n) => Q.read().order.slice(0, n);
@@ -220,6 +220,8 @@
 
   const lensCol = new THREE.Color();
   const COL = {};
+  let audioLens = null;
+  let audioSong = '';
   const updateLens = (dt, exploring) => {
     const d = D();
     const st = CH.Game.state;
@@ -267,6 +269,13 @@
     u.uLensAmt.value = Math.min(1, tot);
     u.uLensCol.value.copy(lensCol);
     if (Q.lens && d.strain > 60) CH.FX.caAmt = Math.max(CH.FX.caAmt, ((d.strain - 60) / 40) * 0.006);
+    /* the music: each Lens adds its own layer, in the key of the region you are in */
+    const song = CH.Audio.song ? CH.Audio.song.realm.id : '';
+    if (Q.lens !== audioLens || (Q.lens && song !== audioSong)) {
+      audioLens = Q.lens;
+      audioSong = song;
+      CH.Audio.lensLayer(Q.lens);
+    }
 
     /* time you choose to spend in a Lens counts a little, away from the puzzles that need it */
     if (exploring && Q.lens) {
@@ -553,6 +562,8 @@
   /* back to the title, or a new journey: nothing of the last walk stays on screen */
   Q.reset = () => {
     Q.lens = null;
+    audioLens = null;
+    CH.Audio.lensLayer(null);
     Q.locked = false;
     LENSES.forEach((l) => (Q.vis[l] = 0));
     Q.notes = [];
@@ -670,7 +681,7 @@
   const speakerOf = (st) => tx(st.E.who) + ' · ' + place(st.ch);
   const sound = (kind, st) => {
     const A = CH.Audio;
-    if (kind === 'loose') A.mote(st.knots.filter((k) => k.loose).length + 1);
+    if (kind === 'loose') A.resolve();
     else if (kind === 'look') A.chime();
     else A.ui('back');
     if (kind === 'tight') CH.FX.flash(0.12);
@@ -696,6 +707,7 @@
   };
   const win = (st, line) => {
     D().enc[st.ch] = 'won';
+    D().murk[st.ch] = 0;
     CH.Save.save();
     Q.enc = null;
     CH.Audio.stir();
@@ -710,10 +722,15 @@
   };
   const lose = (st, line) => {
     Q.enc = null;
+    /* the Murk spreads a little on this road: a visual cost only, gone when the spirit wakes */
+    const d = D();
+    d.murk[st.ch] = Math.min(3, (d.murk[st.ch] || 0) + 1);
+    CH.Save.save();
+    const hidden = st.knots.some((k) => k.hidden);
     CH.UI.panel({
       glyph: st.ch,
       speaker: speakerOf(st),
-      text: line + ' ' + CH.t('lost'),
+      text: line + ' ' + CH.t('lost') + (hidden ? ' ' + CH.t('lostHidden') : ''),
       status: knotsHtml(st),
       choices: [{ text: CH.t('tryAgain'), value: 'again' }, { text: CH.t('leave'), value: 'leave' }],
       onChoose: (v) => (v === 'again' ? Q.encounter(st.ch, st.onWin, st.onLeave) : st.onLeave()),
@@ -796,6 +813,13 @@
     if (!used.length) return '';
     const mmss = (s) => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
     return '<p class="kicker">' + esc(CH.t('lensTime')) + '</p><p>' + used.map((l) => esc(lensName(l)) + ' ' + mmss(d.lensTime[l])).join(' · ') + '</p><p class="dim">' + esc(CH.t('lensTimeNote')) + '</p>';
+  };
+  Q.helpedHtml = () => {
+    const d = D();
+    const done = CH.Side ? Object.keys(CH.Side.SIDE).filter((id) => d.side[id] && d.side[id].done) : [];
+    if (!done.length) return '';
+    const colourOf = (id) => (typeof d.side[id].done === 'string' ? d.side[id].done : CH.Side.SIDE[id].colour);
+    return '<p class="kicker">' + esc(CH.t('helped')) + '</p><p>' + done.map((id) => esc(tx(CH.Side.SIDE[id].title)) + ' (' + colName(colourOf(id)) + ')').join(' · ') + '</p><p class="dim">' + esc(CH.t('helpedNote')) + '</p>';
   };
 
   /* ---------- test hooks ---------- */
