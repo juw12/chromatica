@@ -73,6 +73,14 @@ Auto quality starts at Balanced on integrated and phone GPUs and at High elsewhe
 It never draws below one pixel per CSS pixel on a computer or 1.5 on a phone, and multisample antialiasing stays on at
 every level. The whole island is one height field, about 1,100 instanced set pieces and a bloom pass.
 
+## Design and the next version
+
+The game is being developed further as a narrative exploration RPG (see `docs/CONCEPT.md` and `docs/GDD-MVP.md`):
+the player's colours come from their choices, every colour is a way of seeing (Lenses), and companions' colours
+combine. The first step is `lab/m0.html`: a one-file text prototype of the colour system with 21 moments in English
+and Bahasa Indonesia, a reading of the colours your choices showed, and a "copy my result" button so testers can
+send their results back. Open it in any browser; it needs no server and nothing leaves the device.
+
 ## Tests
 
 ```
@@ -80,7 +88,8 @@ pip install playwright
 python tests/run_tests.py          # wakes all twelve; add --quick for four
 ```
 
-Static checks (offline shell, manifest, text in both languages, versions) and the game driven in Chrome: the world
+Static checks (offline shell, manifest, text in both languages, versions), the M0 colour system (every colour can
+come out on top, random answers spread out, a full run in Indonesian) and the game driven in Chrome: the world
 (twelve spirits, sixty motes on dry land, a dry bridge to every region, the twelve palette colours), walking, jumping,
 chiming, collecting motes, waking spirits, the map, pause and settings, saving across a reload, the Prism and the
 Aura card, touch walking on a phone viewport, the pixel-ratio rule, phone tap targets and text sizes, and the GPU

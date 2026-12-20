@@ -324,6 +324,30 @@ def browser_checks(quick, shots):
             page.screenshot(path=str(Path(shots) / "phone-explore.jpg"), type="jpeg", quality=80)
         check("G1 no errors on the phone", not perrors, perrors[:5])
         ctx.close()
+
+        # ---------- M0: the text prototype of the colour system (lab/m0.html)
+        ctx = browser.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2, is_mobile=True, has_touch=True)
+        page = ctx.new_page()
+        merrors = []
+        page.on("console", lambda m: merrors.append(m.text) if m.type == "error" else None)
+        page.on("pageerror", lambda e: merrors.append(str(e)))
+        page.goto(base.replace("index.html", "lab/m0.html"))
+        page.wait_for_timeout(300)
+        check("M0 data: every moment has 3 or 4 options, every tag is one of the twelve, English and Indonesian complete", page.evaluate("M0.validate()") == [], page.evaluate("M0.validate()"))
+        reach = page.evaluate("M0.reachable()")
+        check("M0 every one of the twelve colours can come out on top", all(r["c"] == r["primary"] for r in reach), reach)
+        sim = page.evaluate("M0.simulate(4000, 11)")
+        check("M0 random answers spread out: no colour is on top for more than 20 percent", max(sim.values()) < 0.2 and min(sim.values()) > 0.02, sim)
+        page.click("#l-id")
+        page.click("#go")
+        page.click("#skip")
+        for i in range(21):
+            page.click(".opts button >> nth=%d" % (i % 4 if i % 4 < 3 else 0))
+        page.wait_for_timeout(300)
+        check("M0 a full run in Bahasa Indonesia ends in a reading with a wheel and three companions",
+              page.is_visible("#wheel") and page.locator("#app .card").count() >= 8 and "pilihanmu" in page.inner_text("#app").lower())
+        check("M0 no errors", not merrors, merrors[:5])
+        ctx.close()
         browser.close()
     httpd.shutdown()
 
