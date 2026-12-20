@@ -18,7 +18,7 @@
 #endif
 
 [Setup]
-AppId={{1082FD0F-48C8-5E80-BCE4-155BC5E811A6}
+AppId={{1B09565A-6E41-5839-9ACA-389E1E1C78C6}
 AppName=Chromatica
 AppVersion={#AppVersion}
 AppVerName=Chromatica {#AppVersion}
