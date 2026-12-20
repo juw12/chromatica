@@ -41,6 +41,14 @@ def main():
     out.write_text(page, encoding="utf-8", newline="\n")
     print(f"{out}  {out.stat().st_size / 1024:.0f} KB, {inlined} scripts inlined")
 
+    # the colour test as one file to send to people
+    test = (ROOT / "lab" / "m0.html").read_text(encoding="utf-8")
+    engine = (ROOT / "src" / "02b-colours.js").read_text(encoding="utf-8")
+    test = test.replace('<script src="../src/02b-colours.js"></script>', "<script>\n" + engine + "\n</script>")
+    share = ROOT / "lab" / "chromatica-colour-test.html"
+    share.write_text(test, encoding="utf-8", newline="\n")
+    print(f"{share}  {share.stat().st_size / 1024:.0f} KB")
+
 
 if __name__ == "__main__":
     main()

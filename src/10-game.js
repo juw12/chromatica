@@ -63,17 +63,25 @@
       CH.Player.camInit = false;
       CH.Player.refreshScarf();
       CH.World.lightLamps();
-      CH.Player.enabled = true;
       CH.Player.show(true);
-      Game.state = 'explore';
       Game.region = undefined;
-      UI().resetHud();
-      UI().show('s-hud', { noFocus: true });
-      document.body.classList.add('playing');
-      Game.tut = CH.Save.data.tutorialSeen ? null : { step: 0, t: 0 };
       CH.Save.save();
       CH.R.precompile();
       UI().fade(false);
+      const explore = () => {
+        CH.Player.enabled = true;
+        Game.state = 'explore';
+        UI().resetHud();
+        UI().show('s-hud', { noFocus: true });
+        document.body.classList.add('playing');
+        Game.tut = CH.Save.data.tutorialSeen ? null : { step: 0, t: 0 };
+      };
+      if (CH.Save.data.prologue) explore();
+      else {
+        Game.state = 'story';
+        CH.Player.enabled = false;
+        CH.Story.prologue(explore);
+      }
     }, 450);
   };
   Game.saveNow = () => {
@@ -121,7 +129,8 @@
       }
     }
     const songId = id || 'prism';
-    const intensity = realm ? (CH.Save.data.restored[id] ? 3 : Math.min(3, Math.floor(CH.Save.moteCount(id) / 2) + (CH.Save.moteCount(id) > 0 ? 1 : 0))) : 1;
+    const progress = realm && CH.Story.isStory(id) ? CH.Story.acts().filter((a) => CH.Colours.CHAPTERS[id].includes(a.i)).length : realm ? CH.Save.moteCount(id) : 0;
+    const intensity = realm ? (CH.Save.data.restored[id] ? 3 : Math.min(3, Math.floor(progress / 2) + (progress > 0 ? 1 : 0))) : 1;
     if (songId !== Game.songId) {
       Game.songId = songId;
       A.playSong(realm || PRISM_SONG, { intensity });
@@ -144,12 +153,25 @@
       }
     });
 
+    /* story regions: a finished road wakes the spirit */
+    CH.Story.STORY_REGIONS.forEach((ch) => {
+      const s = CH.Spirits.list[CH.realmById(ch).index];
+      if (s.state === 'asleep' && CH.Story.chapterDone(ch)) {
+        s.state = 'stirring';
+        UI().toast(CH.t('stirsStory', { name: s.realm.name }));
+        A.stir();
+      }
+    });
+    const stone = CH.Story.update(dt, P.pos);
+
     /* what you can do here */
     Game.prompt = null;
     const sp = CH.Spirits.list.find((s) => Math.hypot(s.sh.x - P.pos.x, s.sh.z - P.pos.z) < 16);
     if (sp) {
       if (sp.state === 'stirring') Game.prompt = { text: CH.t('wake', { name: sp.realm.name }), action: () => Game.wake(sp) };
-      else if (sp.state === 'asleep') Game.prompt = { text: CH.t('asleep', { name: sp.realm.name }) };
+      else if (sp.state === 'asleep') Game.prompt = { text: CH.t(CH.Story.isStory(sp.realm.id) ? 'asleepStory' : 'asleep', { name: sp.realm.name }) };
+    } else if (stone) {
+      Game.prompt = { text: CH.t('listen') + ' · ' + stone.realm.name, action: () => Game.moment(stone) };
     } else if (Math.hypot(P.pos.x, P.pos.z) < 16 && CH.Spirits.allAwake()) {
       Game.prompt = { text: CH.t('enterPrism'), action: () => Game.finale() };
     }
@@ -179,6 +201,10 @@
     CH.Spirits.motes.forEach((m) => {
       if (!m.found && m.revealed > 0) marks.push({ angle: ang(m.mesh.position.x, m.mesh.position.z), cls: '', color: '#ffffff' });
     });
+    if (realm && CH.Story.isStory(id)) {
+      const next = CH.Story.stones.find((s) => s.mi === CH.Story.next(id));
+      if (next) marks.push({ angle: ang(next.x, next.z), cls: 'goal', color: realm.ui });
+    }
     marks.push({ angle: ang(0, 0), cls: 'mark', label: '&#9671;', color: '#ffffff' });
     UI().hud({
       region: id, motes: id ? CH.Save.moteCount(id) : 0, awake: CH.Save.restoredCount(), prompt: Game.prompt, yaw: P.yaw, marks,
@@ -220,14 +246,59 @@
       Game.songId = null;
       Game.saveNow();
     };
-    UI().reflect(sp.realm, (k) => {
-      CH.Save.data.answers[sp.realm.id] = k;
-      finish();
+    if (CH.Story.isStory(sp.realm.id)) CH.Story.spiritSpeaks(sp.realm, finish);
+    else {
+      UI().reflect(sp.realm, (k) => {
+        CH.Save.data.answers[sp.realm.id] = k;
+        finish();
+      });
+    }
+  };
+
+  /* a story moment on the road */
+  Game.moment = (stone) => {
+    if (Game.state !== 'explore') return;
+    Game.prompt = null;
+    Game.state = 'story';
+    CH.Player.enabled = false;
+    CH.Player.vel.set(0, 0, 0);
+    document.body.classList.remove('playing');
+    A.setIntensity(1);
+    CH.Story.play(stone.mi, () => {
+      CH.FX.burst(stone.mesh.position, CH.col(stone.realm.glow), 60, 10, 0.7, 1.2, null, true);
+      A.mote(stone.n);
+      Game.state = 'explore';
+      CH.Player.enabled = true;
+      document.body.classList.add('playing');
+      UI().resetHud();
+      UI().show('s-hud', { noFocus: true });
+      Game.songId = null;
+      Game.saveNow();
     });
+  };
+
+  /* the Mirror: your reading, any time */
+  Game.openMirror = (from) => {
+    if (Game.state !== 'explore' && Game.state !== 'paused') return;
+    Game.mirrorFrom = from || (Game.state === 'paused' ? 'pause' : 'explore');
+    Game.state = 'mirror';
+    CH.Player.enabled = false;
+    document.body.classList.remove('playing');
+    UI().mirror();
+  };
+  Game.closeMirror = () => {
+    if (Game.mirrorFrom === 'pause') {
+      Game.state = 'paused';
+      UI().show('s-pause', { keep: ['s-hud'] });
+    } else Game.resume(true);
   };
 
   /* ---------- the Prism and the Aura ---------- */
   Game.computeAura = () => {
+    if (CH.Story.acts().length >= 6) {
+      const R = CH.Story.reading();
+      return { top: R.primary, second: R.secondary, score: R.aff };
+    }
     const score = {};
     CH.REALMS.forEach((r) => (score[r.id] = 0));
     Object.keys(CH.Save.data.answers).forEach((id) => {
@@ -306,8 +377,10 @@
     if (Game.state === 'explore') return Game.pause();
     if (cur === 's-settings') return Game.closeSettings();
     if (cur === 's-pause' || cur === 's-map') return Game.resume();
+    if (Game.state === 'mirror') return Game.closeMirror();
     if (cur === 's-about' || cur === 's-versions') return Game.title();
     if (cur === 's-aura') return Game.leaveAura();
+    if (cur === 's-mirror') return Game.closeMirror();
     if (cur === 's-confirm') return UI().closeConfirm();
   };
   document.addEventListener('visibilitychange', () => {
@@ -435,6 +508,23 @@
     on('b-map-back', () => Game.resume());
     on('b-resume', () => Game.resume());
     on('b-pz-map', Game.openMap);
+    on('b-pz-mirror', () => Game.openMirror('pause'));
+    on('b-mirror', () => Game.openMirror('explore'));
+    on('b-mirror-back', Game.closeMirror);
+    on('b-declare', () => {
+      CH.UI.panel({
+        speaker: CH.t('lightSpeaks'),
+        text: CH.t('declareQ'),
+        question: CH.t('declareNote'),
+        grid: true,
+        choices: CH.Colours.COLOURS.map((c) => ({ text: c.name, value: c.id, dot: c.hex })).concat([{ text: CH.t('unsure'), value: null }]),
+        onChoose: (v) => {
+          CH.Save.data.declared = v;
+          CH.Save.save();
+          UI().mirror();
+        },
+      });
+    });
     on('b-pz-settings', () => Game.openSettings('pause'));
     on('b-quit', () => {
       A.pause(false);

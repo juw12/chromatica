@@ -1,0 +1,253 @@
+/* Chromatica story (M1 in docs/GDD-MVP.md): the prologue at the Prism, the 18 story moments on the roads of
+   Emberfall, Cerulean Spires and Rose Hearth, trust with Bara, Tirta and Kasih, and the Mirror (your reading). */
+(() => {
+  'use strict';
+  const CH = window.CH;
+  const U = CH.U;
+  const K = CH.Colours;
+  const $ = (id) => document.getElementById(id);
+  const tx = (o) => (o && o[CH.lang()] !== undefined ? o[CH.lang()] : o);
+  const esc = (s) => String(s).replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
+  const STORY_REGIONS = ['ember', 'cerulean', 'rose'];
+
+  const Story = (CH.Story = { stones: [], STORY_REGIONS });
+  Story.isStory = (id) => STORY_REGIONS.includes(id);
+  Story.acts = () => CH.Save.data.acts || [];
+  Story.done = (i) => Story.acts().some((a) => a.i === i);
+  Story.next = (ch) => K.CHAPTERS[ch].find((i) => !Story.done(i));
+  Story.chapterDone = (ch) => Story.next(ch) === undefined;
+  Story.reading = () => K.reading(Story.acts(), CH.Save.data.declared);
+
+  /* ---------- standing stones along each story road ---------- */
+  Story.build = (group) => {
+    const M = CH.Mat;
+    STORY_REGIONS.forEach((ch) => {
+      const realm = CH.realmById(ch);
+      K.CHAPTERS[ch].forEach((mi, n) => {
+        const r = 150 + n * 30;
+        const side = n % 2 ? 1 : -1;
+        const a = realm.angle + side * Math.atan(7 / r);
+        const x = Math.sin(a) * r;
+        const z = Math.cos(a) * r;
+        const y = CH.World.height(x, z);
+        const mesh = new THREE.Mesh(M.bary(new THREE.OctahedronGeometry(1, 0)), M.edge({ color: realm.glow, glow: 2.2, fres: 1, fill: '#0a0a12' }));
+        mesh.scale.set(0.9, 2.6, 0.9);
+        mesh.position.set(x, y + 2.8, z);
+        const ring = new THREE.Mesh(M.bary(new THREE.TorusGeometry(2.2, 0.05, 4, 40)), M.edge({ color: realm.glow, glow: 2 }));
+        ring.rotation.x = Math.PI / 2;
+        ring.position.set(x, y + 0.2, z);
+        group.add(mesh, ring);
+        Story.stones.push({ mi, ch, n, x, y, z, mesh, ring, realm });
+      });
+    });
+  };
+  Story.update = (dt, pos) => {
+    const t = CH.G.uTime.value;
+    let near = null;
+    Story.stones.forEach((s) => {
+      const done = Story.done(s.mi);
+      const active = !done && Story.next(s.ch) === s.mi;
+      const u = s.mesh.material.uniforms;
+      u.uGlow.value = done ? 0.9 : active ? 2.4 + Math.sin(t * 3) * 0.6 : 0.5;
+      u.uFres.value = active ? 1.4 : 0.5;
+      s.mesh.rotation.y += dt * (active ? 1.2 : 0.2);
+      s.ring.visible = active;
+      s.ring.scale.setScalar(1 + (active ? Math.sin(t * 2) * 0.08 : 0));
+      if (active && Math.hypot(s.x - pos.x, s.z - pos.z) < 6) near = s;
+    });
+    return near;
+  };
+
+  /* ---------- dialogue panel for story moments ---------- */
+  function shuffled(n, seed) {
+    const a = Array.from({ length: n }, (_, i) => i);
+    let s = seed * 9301 + 49297;
+    for (let i = n - 1; i > 0; i--) {
+      s = (s * 9301 + 49297) % 233280;
+      const j = Math.floor((s / 233280) * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+  /* one panel for every voice: speaker, words typed in, then choices */
+  CH.UI.panel = (o) => {
+    CH.UI.show('s-reflect', { noFocus: true });
+    $('rf-glyph').innerHTML = o.glyph ? CH.glyph(o.glyph) : '';
+    $('rf-name').textContent = o.speaker;
+    const el = $('rf-speech');
+    const q = $('rf-question');
+    const ans = $('rf-answers');
+    el.textContent = '';
+    q.textContent = o.question || '';
+    q.classList.remove('on');
+    ans.innerHTML = '';
+    ans.className = 'answers' + (o.grid ? ' grid' : '');
+    const words = o.text.split(' ');
+    let i = 0;
+    const showChoices = () => {
+      clearInterval(CH.UI.typeTimer);
+      el.textContent = o.text;
+      q.classList.add('on');
+      if (ans.childElementCount) return;
+      o.choices.forEach((c) => {
+        const b = document.createElement('button');
+        b.className = 'btn';
+        b.innerHTML = (c.dot ? '<i class="dot" style="background:' + c.dot + '"></i>' : '') + '<span></span>';
+        b.querySelector('span').textContent = c.text;
+        b.addEventListener('click', (e) => {
+          e.stopPropagation();
+          CH.Audio.ui('select');
+          o.onChoose(c.value);
+        });
+        ans.appendChild(b);
+      });
+      if (!CH.flags.touch) setTimeout(() => ans.firstChild && ans.firstChild.focus(), 30);
+    };
+    clearInterval(CH.UI.typeTimer);
+    CH.UI.typeTimer = setInterval(() => {
+      if (i >= words.length) {
+        clearInterval(CH.UI.typeTimer);
+        setTimeout(showChoices, 350);
+        return;
+      }
+      el.textContent += (i ? ' ' : '') + words[i++];
+      CH.Audio.word();
+    }, CH.flags.speed > 1 ? 10 : 70);
+    $('s-reflect').onclick = (e) => {
+      if (!e.target.closest('button')) showChoices();
+    };
+  };
+
+  /* play one moment: record the act and any trust, then continue */
+  Story.play = (mi, onDone) => {
+    const m = K.MOMENTS[mi];
+    const ch = Object.keys(K.CHAPTERS).find((k) => K.CHAPTERS[k].includes(mi));
+    const list = K.CHAPTERS[ch];
+    const realm = CH.realmById(ch);
+    const place = tx(m.at);
+    const order = shuffled(m.o.length, mi + 3);
+    CH.UI.panel({
+      glyph: realm ? realm.id : null,
+      speaker: CH.t('momentOf', { place, n: list.indexOf(mi) + 1, m: list.length }),
+      text: tx(m.q),
+      choices: order.map((k) => ({ text: tx(m.o[k].t), value: k })),
+      onChoose: (k) => {
+        const d = CH.Save.data;
+        d.acts = d.acts.filter((a) => a.i !== mi).concat([{ i: mi, k, at: Math.round(d.seconds) }]);
+        const tr = K.TRUST[mi] && K.TRUST[mi][k];
+        if (tr) Object.keys(tr).forEach((c) => (d.trust[c] = U.clamp((d.trust[c] || 0) + tr[c], 0, 100)));
+        CH.Save.save();
+        onDone(k);
+      },
+    });
+  };
+
+  /* the prologue: the Light asks who you think you are, then three moments */
+  Story.prologue = (onDone) => {
+    const declare = () =>
+      CH.UI.panel({
+        speaker: CH.t('lightSpeaks'),
+        text: CH.t('declareQ'),
+        question: CH.t('declareNote'),
+        grid: true,
+        choices: K.COLOURS.map((c) => ({ text: c.name, value: c.id, dot: c.hex })).concat([{ text: CH.t('unsure'), value: null }]),
+        onChoose: (v) => {
+          CH.Save.data.declared = v;
+          CH.Save.save();
+          step(0);
+        },
+      });
+    const step = (n) => {
+      const list = K.CHAPTERS.prism;
+      if (n >= list.length) {
+        CH.Save.data.prologue = true;
+        CH.Save.save();
+        onDone();
+        return;
+      }
+      Story.play(list[n], () => step(n + 1));
+    };
+    if (CH.Save.data.declared === null && !Story.acts().length) declare();
+    else step(K.CHAPTERS.prism.findIndex((i) => !Story.done(i)));
+  };
+
+  /* a spirit of a story region speaks once, then wakes */
+  Story.spiritSpeaks = (realm, onDone) => {
+    CH.UI.panel({
+      glyph: realm.id,
+      speaker: realm.name + ' · ' + CH.lore(realm.id, 'epithet'),
+      text: CH.lore(realm.id, 'speech'),
+      choices: [{ text: CH.t('spiritThanks'), value: 0 }],
+      onChoose: () => onDone(),
+    });
+  };
+
+  /* ---------- the Mirror ---------- */
+  function wheel(canvas, comp) {
+    const ctx = canvas.getContext('2d');
+    const W = (canvas.width = 720);
+    canvas.height = 720;
+    const c = W / 2;
+    const max = Math.max(...K.IDS.map((k) => comp[k]));
+    const ring = ['ember', 'ray', 'citrine', 'jade', 'teal', 'cerulean', 'stone', 'indigo', 'dusk', 'violet', 'bloom', 'rose'];
+    ctx.clearRect(0, 0, W, W);
+    ring.forEach((id, i) => {
+      const a0 = -Math.PI / 2 + (i / 12) * Math.PI * 2 + 0.02;
+      const a1 = a0 + (Math.PI * 2) / 12 - 0.04;
+      ctx.beginPath();
+      ctx.moveTo(c, c);
+      ctx.arc(c, c, 70 + (comp[id] / max) * 250, a0, a1);
+      ctx.closePath();
+      ctx.fillStyle = K.C[id].hex;
+      ctx.fill();
+      const am = (a0 + a1) / 2;
+      ctx.fillStyle = '#f3f0ea';
+      ctx.font = '600 22px Figtree, system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(K.C[id].name, c + Math.cos(am) * 316, c + Math.sin(am) * 316 + 8);
+    });
+    ctx.beginPath();
+    ctx.arc(c, c, 60, 0, Math.PI * 2);
+    ctx.fillStyle = '#07070c';
+    ctx.fill();
+  }
+  CH.UI.mirror = () => {
+    const box = $('mirror-body');
+    const acts = Story.acts().filter((a) => K.CHAPTERS.prism.includes(a.i) || STORY_REGIONS.some((r) => K.CHAPTERS[r].includes(a.i)));
+    const d = CH.Save.data;
+    const bonds = K.COMPANIONS.map((cp) => '<div class="bond"><b>' + cp.name + '</b><span class="dim"> · ' + esc(tx(cp.from)) + '</span><div class="meter"><span>' + CH.t('trust') + '</span><i><b style="width:' + (d.trust[cp.id] || 0) + '%"></b></i><em>' + (d.trust[cp.id] || 0) + '</em></div></div>').join('');
+    if (acts.length < 3) {
+      box.innerHTML = '<p class="note">' + esc(CH.t('forming')) + '</p><p class="kicker">' + CH.t('bonds') + '</p>' + bonds;
+      CH.UI.setAccent('#e9e6ff');
+    } else {
+      const R = K.reading(acts, d.declared);
+      const P = K.C[R.primary];
+      const S2 = K.C[R.secondary];
+      CH.UI.setAccent(CH.realmById(R.primary).ui);
+      const dec = d.declared ? K.C[d.declared].name : null;
+      const self = !dec ? CH.t('none') : dec === P.name ? CH.t('same', { d: dec }) : CH.t('diff', { d: dec, p: P.name });
+      const ev = R.evidence.map((e) => '<li>' + esc(tx(K.MOMENTS[e.i].o[e.k].t)) + '</li>').join('');
+      const leans = R.leans.map((l) => (Math.abs(l.d) < 0.06 ? CH.t('balanced', { a: tx(l.la), b: tx(l.lb) }) : CH.t('leanLine', { a: tx(l.la), b: tx(l.lb), side: tx(l.d > 0 ? l.la : l.lb) }))).map((s) => '<li>' + esc(s) + '</li>').join('');
+      const comps = R.comps.map((cp) => '<div class="bond"><b>' + cp.name + '</b><span class="dim"> · ' + esc(tx(cp.about)) + '</span>' +
+        '<div class="meter"><span>' + CH.t('trust') + '</span><i><b style="width:' + (d.trust[cp.id] || 0) + '%"></b></i><em>' + (d.trust[cp.id] || 0) + '</em></div>' +
+        '<div class="meter"><span>' + CH.t('ease') + '</span><i><b style="width:' + cp.ease + '%"></b></i><em>' + cp.ease + '</em></div>' +
+        '<div class="meter"><span>' + CH.t('growth') + '</span><i><b style="width:' + cp.growth + '%"></b></i><em>' + cp.growth + '</em></div></div>').join('');
+      box.innerHTML = '<p class="kicker">' + CH.t('shown') + '</p><p class="mirror-name" style="color:' + CH.realmById(R.primary).ui + '">' + P.name + '</p><p>' + esc(CH.t('thread', { name: S2.name })) + '</p>' +
+        '<p class="mirror-line">' + esc(tx(P.line)) + '</p>' +
+        '<canvas id="mirror-wheel" aria-label="' + CH.t('composition') + '"></canvas>' +
+        '<p class="dim center">' + R.order.slice(0, 4).map((c) => K.C[c].name + ' ' + Math.round(R.aff[c] * 100)).join(' · ') + '<br>' + esc(CH.t('scoreNote')) + '</p>' +
+        '<p class="kicker">' + CH.t('because') + '</p><ul>' + ev + '</ul>' +
+        '<p class="kicker">' + CH.t('gifts') + '</p><p>' + P.name + ': ' + esc(tx(P.gift)) + '<br>' + S2.name + ': ' + esc(tx(S2.gift)) + '</p>' +
+        '<p class="kicker">' + CH.t('shadows') + '</p><p>' + esc(tx(P.shadow)) + '</p>' +
+        '<p class="kicker">' + CH.t('blind') + '</p><p>' + R.blind.map((c) => K.C[c].name).join(', ') + '</p>' +
+        '<p class="kicker">' + CH.t('lean') + '</p><ul>' + leans + '</ul>' +
+        '<p class="kicker">' + CH.t('mirrorSelf') + '</p><p>' + esc(self) + '</p>' +
+        '<p class="kicker">' + CH.t('bonds') + '</p><p class="dim">' + esc(CH.t('compNote')) + '</p>' + comps;
+      wheel($('mirror-wheel'), R.comp);
+      box.dataset.primary = R.primary;
+    }
+    box.insertAdjacentHTML('beforeend', '<p class="dim">' + esc(CH.t('disclaimer')) + '</p>');
+    CH.UI.show('s-mirror');
+    box.scrollTop = 0;
+  };
+})();

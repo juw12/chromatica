@@ -53,6 +53,7 @@
       <div class="motes" id="h-motes"></div>
     </div>
     <div class="hud-tr">
+      <button class="btn ghost small" id="b-mirror" aria-label="Mirror"><svg viewBox="0 0 24 24"><circle cx="12" cy="10" r="6"/><path d="M12 16v5M9 21h6"/></svg></button>
       <button class="btn ghost small" id="b-map" aria-label="Map"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17M3.5 12h17"/></svg></button>
       <button class="btn ghost small" id="b-pause" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
     </div>
@@ -102,12 +103,22 @@
     </div>
   </section>
 
+  <!-- The Mirror: what your choices show -->
+  <section class="screen" id="s-mirror">
+    <div class="panel mirror">
+      <h2 data-t="mirror">Mirror</h2>
+      <div id="mirror-body"></div>
+      <div class="row"><button class="btn primary" id="b-mirror-back"><span data-t="back">Back</span></button><button class="btn" id="b-declare"><span data-t="changeDeclared">Change the colour you picked</span></button></div>
+    </div>
+  </section>
+
   <section class="screen" id="s-pause">
     <div class="panel narrow">
       <p class="kicker" id="pz-region"></p>
       <h2 data-t="paused">Paused</h2>
       <nav class="menu">
         <button class="btn" id="b-resume"><span data-t="resume">Resume</span></button>
+        <button class="btn" id="b-pz-mirror"><span data-t="mirror">Mirror</span></button>
         <button class="btn" id="b-pz-map"><span data-t="theWheel">The Wheel</span></button>
         <button class="btn" id="b-pz-settings"><span data-t="settings">Settings</span></button>
         <button class="btn" id="b-quit"><span data-t="toTitle">Save and quit to title</span></button>
@@ -170,6 +181,7 @@
 <script src="src/00-core.js"></script>
 <script src="src/01-text.js"></script>
 <script src="src/02-realms.js"></script>
+<script src="src/02b-colours.js"></script>
 <script src="src/03-audio.js"></script>
 <script src="src/04-render.js"></script>
 <script src="src/05-world.js"></script>
@@ -177,6 +189,7 @@
 <script src="src/07-spirits.js"></script>
 <script src="src/08-player.js"></script>
 <script src="src/09-ui.js"></script>
+<script src="src/09b-story.js"></script>
 <script src="src/10-game.js"></script>
 <script src="src/11-main.js"></script>
 </body>

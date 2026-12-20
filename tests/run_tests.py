@@ -97,6 +97,19 @@ def wait_for(page, expr, timeout):
         return False
 
 
+def finish_panels(page, limit=8, pick=0):
+    """Answer every dialogue panel in a row (the prologue, a moment, a spirit), always the same option."""
+    n = 0
+    while n < limit and wait_for(page, "CH.UI.current === 's-reflect'", 1500):
+        page.click("#s-reflect .speech")
+        wait_for(page, "document.querySelectorAll('#rf-answers button').length > 0", 3000)
+        count = page.locator("#rf-answers button").count()
+        page.click(f"#rf-answers button >> nth={min(pick, count - 1)}")
+        page.wait_for_timeout(250)
+        n += 1
+    return n
+
+
 def launch(p):
     args = ["--enable-gpu", "--use-angle=metal", "--ignore-gpu-blocklist", "--autoplay-policy=no-user-gesture-required"]
     try:
@@ -145,8 +158,14 @@ def browser_checks(quick, shots):
         check("G2 the twelve colours are the Chromatica palette", not world["colours"], world["colours"])
 
         page.click("#b-new")
+        ok = wait_for(page, "CH.UI.current === 's-reflect'", 10000)
+        page.click("#s-reflect .speech")
+        page.click("#rf-answers button:has-text('Jade')")
+        check("S1 a new journey opens with the Light asking which colour you think you are", ok and page.evaluate("CH.Save.data.declared") == "jade")
+        done = finish_panels(page, pick=1)
         ok = wait_for(page, "CH.Game.state === 'explore'", 10000)
-        check("G1 a new journey starts on the Prism island", ok and page.is_visible("#s-hud"))
+        acts = page.evaluate("CH.Save.data.acts.map(a => a.i)")
+        check("S1 the prologue plays three moments, then you stand on the Prism island", ok and page.is_visible("#s-hud") and sorted(acts) == [0, 1, 2], {"panels": done, "acts": acts})
         page.evaluate("CH.Game.tut = null; CH.UI.tutorial(null)")
         start = page.evaluate("CH.Player.pos.toArray()")
         page.keyboard.down("KeyW")
@@ -182,6 +201,24 @@ def browser_checks(quick, shots):
         page.evaluate("CH.Save.settings.quality = 'auto'")
         if shots:
             page.screenshot(path=str(Path(shots) / "desktop-explore.jpg"), type="jpeg", quality=80)
+
+        # a story moment on the Emberfall road, then the Mirror
+        page.evaluate("(() => { const s = CH.Story.stones.find(x => x.mi === CH.Story.next('ember')); CH.debug.teleport(s.x + 2, s.z, 0); })()")
+        ok = wait_for(page, "!!(CH.Game.prompt && CH.Game.prompt.action && CH.Game.prompt.text.indexOf('Ember') >= 0)", 5000)
+        page.keyboard.press("KeyE")
+        played = finish_panels(page, limit=1, pick=0)
+        wait_for(page, "CH.Game.state === 'explore'", 5000)
+        check("S2 a standing stone on the Emberfall road plays its moment and records the choice", ok and played == 1 and page.evaluate("CH.Story.done(3)"))
+        page.evaluate("CH.debug.answer(4, 0)")
+        trust = page.evaluate("CH.Save.data.trust")
+        page.click("#b-mirror")
+        ok = wait_for(page, "CH.UI.current === 's-mirror'", 3000)
+        shown = page.evaluate("document.getElementById('mirror-body').dataset.primary")
+        expect = page.evaluate("CH.Colours.reading(CH.Save.data.acts, CH.Save.data.declared).primary")
+        game_acts = page.evaluate("CH.Save.data.acts")
+        check("S3 the Mirror shows the reading of your choices, with the colour you picked beside it", ok and shown == expect and "Jade" in page.inner_text("#mirror-body"), {"shown": shown, "expect": expect})
+        page.click("#b-mirror-back")
+        wait_for(page, "CH.Game.state === 'explore'", 3000)
 
         # chime, motes, waking Ray
         page.evaluate("(() => { const m = CH.Spirits.motes.find(x => x.i === 0 && !x.found); CH.debug.teleport(m.mesh.position.x + 30, m.mesh.position.z, 0); })()")
@@ -246,8 +283,9 @@ def browser_checks(quick, shots):
                 bad.append((i, "no dialogue"))
                 continue
             page.click("#s-reflect .speech")
-            wait_for(page, "document.querySelectorAll('#rf-answers button').length === 3", 5000)
-            page.click(f"#rf-answers button >> nth={i % 3}")
+            wait_for(page, "document.querySelectorAll('#rf-answers button').length > 0", 5000)
+            count = page.locator("#rf-answers button").count()
+            page.click(f"#rf-answers button >> nth={min(i % 3, count - 1)}")
             if not wait_for(page, f"CH.Game.state === 'explore' && CH.Spirits.list[{i}].state === 'awake'", 15000):
                 bad.append((i, "not awake"))
         check(f"G2 {len(realms)} more regions wake through their spirits", not bad, bad)
@@ -298,6 +336,9 @@ def browser_checks(quick, shots):
         audits["settings"] = layout_audit()
         page.evaluate("CH.Game.title()")
         page.tap("#b-new")
+        wait_for(page, "CH.UI.current === 's-reflect'", 10000)
+        audits["story panel"] = layout_audit()
+        finish_panels(page)
         wait_for(page, "CH.Game.state === 'explore'", 10000)
         page.evaluate("CH.Game.tut = null; CH.UI.tutorial(null); CH.Player.device = 'touch'")
         page.wait_for_timeout(300)
@@ -346,6 +387,8 @@ def browser_checks(quick, shots):
         page.wait_for_timeout(300)
         check("M0 a full run in Bahasa Indonesia ends in a reading with a wheel and three companions",
               page.is_visible("#wheel") and page.locator("#app .card").count() >= 8 and "pilihanmu" in page.inner_text("#app").lower())
+        same = page.evaluate("(acts) => M0.reading(acts).primary", game_acts) == expect
+        check("S3 the colour test and the game read the same choices the same way", same, {"game": expect})
         check("M0 no errors", not merrors, merrors[:5])
         ctx.close()
         browser.close()

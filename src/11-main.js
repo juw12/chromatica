@@ -90,6 +90,7 @@
     CH.FX.init();
     CH.World.build();
     CH.Spirits.build(CH.World.group);
+    CH.Story.build(CH.World.group);
     CH.Player.init();
     CH.Player.initInput();
     CH.R.resize();
@@ -118,7 +119,30 @@
           const s = CH.World.SHRINES[i];
           CH.Player.place(s.x - Math.sin(CH.REALMS[i].angle) * 8, s.z - Math.cos(CH.REALMS[i].angle) * 8, CH.REALMS[i].angle);
         },
-        collect: (i) => CH.Spirits.motes.filter((x) => x.i === i && !x.found).forEach((x) => CH.Spirits.collect(x)),
+        collect: (i) => {
+          CH.Spirits.motes.filter((x) => x.i === i && !x.found).forEach((x) => CH.Spirits.collect(x));
+          const id = CH.REALMS[i].id;
+          if (CH.Story.isStory(id)) {
+            const d = CH.Save.data;
+            CH.Colours.CHAPTERS[id].forEach((mi) => {
+              if (!CH.Story.done(mi)) d.acts.push({ i: mi, k: 0, at: 0 });
+            });
+            CH.Save.save();
+          }
+        },
+        answer: (mi, k) => {
+          const d = CH.Save.data;
+          d.acts = d.acts.filter((a) => a.i !== mi).concat([{ i: mi, k, at: 0 }]);
+          CH.Save.save();
+        },
+        skipPrologue: () => {
+          const d = CH.Save.data;
+          CH.Colours.CHAPTERS.prism.forEach((mi) => {
+            if (!CH.Story.done(mi)) d.acts.push({ i: mi, k: 0, at: 0 });
+          });
+          d.prologue = true;
+          CH.Save.save();
+        },
         frames: () => perf.frames.slice(),
         bench: (n) => {
           const gl = CH.R.renderer.getContext();

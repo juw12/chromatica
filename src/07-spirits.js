@@ -78,7 +78,9 @@
       beam.position.set(sh.x, sh.y + 210, sh.z);
       beam.frustumCulled = false;
       group.add(beam);
-      const state = CH.Save.data.restored[realm.id] ? 'awake' : CH.Save.moteCount(realm.id) >= 5 ? 'stirring' : 'asleep';
+      const story = CH.Story && CH.Story.isStory(realm.id);
+      const ready = story ? CH.Story.chapterDone(realm.id) : CH.Save.moteCount(realm.id) >= 5;
+      const state = CH.Save.data.restored[realm.id] ? 'awake' : ready ? 'stirring' : 'asleep';
       S.list.push({ realm, i, sh, core, segs, beam, color, state, t: Math.random() * 10 });
       if (state === 'awake') CH.World.restoreU[i].value = 1;
 
@@ -163,7 +165,7 @@
     CH.Save.save();
     const n = CH.Save.moteCount(m.realm.id);
     const sp = S.list[m.i];
-    if (n >= 5 && sp.state === 'asleep') sp.state = 'stirring';
+    if (n >= 5 && sp.state === 'asleep' && !(CH.Story && CH.Story.isStory(m.realm.id))) sp.state = 'stirring';
     return n;
   };
   S.awaken = (i) => {
