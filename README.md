@@ -11,6 +11,9 @@ There is nothing to fight and nothing to lose. Plain HTML and JavaScript on thre
 live in the browser with Web Audio, so there are no audio files. No account, no server, no tracking; the journey
 is saved on the device. Works offline.
 
+**Play it now: [juw12.github.io/chromatica](https://juw12.github.io/chromatica/)** (any browser, phone or computer;
+best with headphones).
+
 ## Get it on your device
 
 - **Windows:** [`Chromatica-Windows-Setup.exe`](https://github.com/juw12/chromatica/releases/download/desktop/Chromatica-Windows-Setup.exe) (no admin needed; if Windows says it protected your PC, choose *More info → Run anyway*), or without installing [`Chromatica-Windows-Portable.zip`](https://github.com/juw12/chromatica/releases/download/desktop/Chromatica-Windows-Portable.zip).
@@ -24,10 +27,9 @@ The Windows, Mac and Android apps are the web app in its own window ([`desktop/`
 
 | How | What to do |
 |---|---|
+| In the browser | [juw12.github.io/chromatica](https://juw12.github.io/chromatica/): installable as an app from Chrome, Edge or Safari, and offline after the first visit. |
 | One file, any computer | Open `Chromatica.html` (built by `python build.py`). Double-click works; no server needed. |
 | From this folder | `python3 -m http.server` in this folder, then open `http://localhost:8000/`. Installable as an app from Chrome or Edge, and offline after the first visit. |
-
-The phone, Windows, Mac and Android apps need the web version online first; it is not published yet.
 
 ## The story (3.0.0, the MVP in `docs/GDD-MVP.md`)
 

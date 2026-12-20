@@ -135,10 +135,17 @@ Queue (everything the design document still listed as not built, then shipping):
 - [x] Found while testing: on the Prism island a companion's heart-to-heart took the prompt before the finale; the
       finale now comes first and heart-to-hearts happen on the roads
 - [x] Tests (11 new, 80 in all), docs (D18 to D21), version 3.1.0, one-file build, push
-- [ ] Public web version, the four versions (Windows, Mac, Android, iPhone), the findable gate, profile and portfolio:
-      they need the repository public (see Assumptions)
+- [x] Public (Juwen: "sure public"): repository public with secret scanning, push protection, private vulnerability
+      reporting and a protected main; SECURITY.md; the web version on GitHub Pages
+- [x] The four versions (Windows, Mac, Android, iPhone): `platforms.py` GATE PASS (pull request #1, the desktop and
+      Android shells, opened on GitHub's machines before they were published)
+- [x] Findable: `findable.py` 1 of 1 page (the sitemap from ReachPilot's Search run, IndexNow told)
+- [x] Profile (a Games card) and portfolio (juw12/projects#181, card art); Obsidian and Cairn notes
+- [ ] Featured gate: `featured.py --check` fails for reasons that are not Chromatica's (Goalie and Millennium Digest
+      outscore Glow and Twin); left alone, it changes other projects. Pins need a signed-in browser
+- [ ] Landing page juw12.github.io/p/chromatica/: its engine (project-landing) lives on the ASUS; handed over
 
-Assumed: Chromatica stays private, as in every earlier run. Its twelve archetypes are the first form of Orbis Aura,
+Assumed (until Juwen said "sure public"): Chromatica stays private, as in every earlier run. Its twelve archetypes are the first form of Orbis Aura,
 whose guide is marked confidential, so whether they may be public is Juwen's call; everything that needs a public
 page waits for that word.
 
