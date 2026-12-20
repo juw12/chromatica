@@ -290,6 +290,12 @@ The moments are written and tagged in `lab/m0.html`: 3 in the prologue and 6 in 
 
 Results come back as the "copy my result" text, so no server and no tracking are needed.
 
+For the first full walk, avoid steering the player toward a particular bridge or colour. Note the last thing they
+saw before they asked for help, whether they switched Lenses without a second hint, and whether the tower's
+landing felt like their own jump. Keep voluntary restarts separate from continuing the same save. Include
+unfinished sessions and skipped fit ratings in the denominator notes; do not rate them on the player's behalf.
+
+
 ---
 
 ## 9. Milestones

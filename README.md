@@ -19,7 +19,8 @@ best with headphones).
 Choose whichever bridge sounds right. Walk straight ahead to the first stone, then listen with **E** or tap its
 prompt. The arrow on the trail turns with you; **R** faces the next step. **M** opens the Wheel. Choose any bridge
 to start at its foot, or go home to the Prism. Story roads count six stones each, not motes. When the trail asks
-you to look, use the named Lens; the climb may need a different one. Your declared colour is a guess, not a class.
+you to look, use the named Lens; the climb may need a different one. When the trail says **Jump**, release the
+stick and jump once per step. You can steer away to leave the guided arc. Your declared colour is a guess, not a class.
 
 **Echoes are optional.** Wake any of the other nine spirits with five motes, then walk beyond the shrine. Listen,
 carry the note, and walk to the diamond or the ring. Interacting there decides which story remains. The Wheel now
@@ -155,6 +156,7 @@ first-time player. A measured frame time is specific to that machine, resolution
 ```
 pip install playwright
 python tests/run_tests.py          # wakes all twelve; add --quick for four
+python tests/walk_story.py --first rose  # optional full control-only walk; also accepts ember or cerulean
 ```
 
 Static checks (offline shell, manifest, text in both languages, versions), the M0 colour system (every colour can
@@ -184,6 +186,7 @@ music, all three side stories, a heart-to-heart with Bara, the Murk after a lost
 | `docs/CONCEPT.md`, `docs/GDD-MVP.md` | the concept and the MVP design, with every decision (D1 to D21) |
 | `lab/m0.html`, `lab/chromatica-colour-test.html` | the text prototype of the colour system; the second is one file to send to testers |
 | `tests/run_tests.py` | the test suite |
+| `tests/walk_story.py` | a fresh offline journey using only the player controls, with no grants or debug travel |
 
 Version 1.0.0 was a rhythm rail shooter; 2.0.0 replaced it with this exploration game. The shooter is in the git
 history.

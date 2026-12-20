@@ -403,6 +403,38 @@ def exploration_checks(browser, base, shots):
       return warned && note.hidden;
     }""")
     check("X7 a failed browser save shows a warning until the next successful save", blocked)
+    cycle = page.evaluate("""() => {
+      const P = CH.Player;
+      const Q = CH.Quest;
+      for (const id of ['ember', 'cerulean', 'rose']) CH.debug.grant(id);
+      Q.setLens(null);
+      const count = CH.Save.data.lensSwitches || 0;
+      for (let i = 0; i < 4; i++) {
+        window.dispatchEvent(new KeyboardEvent('keydown', {code:'KeyQ',key:'q',bubbles:true,cancelable:true}));
+        window.dispatchEvent(new KeyboardEvent('keyup', {code:'KeyQ',key:'q',bubbles:true}));
+      }
+      CH.Game.update(1 / 60);
+      return { taps: (CH.Save.data.lensSwitches || 0) - count, lens: Q.lens, layer: CH.Audio.lensState };
+    }""")
+    check("X9 four Lens taps in one frame open three Lenses and stop the music", cycle == {"taps": 3, "lens": None, "layer": None}, cycle)
+    fade = page.evaluate("""() => {
+      const {Quest: Q, Side: S, Player: P, Game: G} = CH;
+      CH.Save.data.side.bell = {step: 1};
+      G.landAt('rose');
+      Q.setLens('rose');
+      for (let i = 0; i < 30; i++) G.update(1 / 60);
+      Q.setLens(null);
+      P.place(S.grave.x + 12, S.grave.z);
+      G.update(1 / 60);
+      const hidden = !S.grave.g.visible && CH.Save.data.side.bell.step === 1;
+      Q.setLens('rose');
+      for (let i = 0; i < 30; i++) G.update(1 / 60);
+      const found = CH.Save.data.side.bell.step === 2;
+      Q.setLens(null);
+      G.update(1 / 60);
+      return {hidden, found, remembered: S.grave.g.visible};
+    }""")
+    check("X9 a fading Lens cannot reveal a new grave; a remembered grave stays visible", all(fade.values()), fade)
     check("X7 navigation and signals have no uncaught errors", not errors, errors[:3])
     ctx.close()
 
@@ -984,7 +1016,9 @@ def browser_checks(quick, shots):
         wait_for(page, "CH.Game.state === 'explore'", 5000)
         side = page.evaluate("CH.debug.side()")
         check("SQ3 The Quiet Bell: only the Rose Lens shows the forgotten grave; ringing the bell ends it, a little Dusk",
-              ok and hidden_first and ok2 and ok3 and side["side"]["bell"].get("done") == "dusk" and side["small"].get("dusk") == 1, side["side"].get("bell"))
+              ok and hidden_first and ok2 and ok3 and side["side"]["bell"].get("done") == "dusk" and side["small"].get("dusk") == 1,
+              {"talk": ok, "hidden before Lens": hidden_first, "found with Lens": ok2, "ring prompt": ok3,
+               "story": side["side"].get("bell"), "small act": side["small"].get("dusk")})
 
         # a heart-to-heart with Bara, once her road is walked and she trusts you
         page.evaluate("[4, 5, 6, 7, 8].forEach(m => CH.debug.answer(m, 0)); CH.Save.data.trust.bara = 60")

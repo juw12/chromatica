@@ -759,10 +759,13 @@
 
     /* the grave: through the Rose Lens, then for good once found */
     const bell = side('bell');
-    const gv = bell.step >= 2 ? 1 : Q.vis.rose;
+    // The tint may linger when a Lens closes; it is not permission to
+    // discover a new clue. A remembered grave stays present without a Lens.
+    const looking = Q.lens === 'rose';
+    const gv = bell.step >= 2 ? 1 : looking ? Q.vis.rose : 0;
     S.grave.g.visible = gv > 0.01;
     S.grave.mat.uniforms.uOpacity.value = Math.min(1, gv);
-    if (exploring && bell.step === 1 && Q.vis.rose > 0.6 && Math.hypot(P.pos.x - S.grave.x, P.pos.z - S.grave.z) < 45) {
+    if (exploring && looking && bell.step === 1 && Q.vis.rose > 0.6 && Math.hypot(P.pos.x - S.grave.x, P.pos.z - S.grave.z) < 45) {
       bell.step = 2;
       CH.Save.save();
       CH.Audio.mote(3);

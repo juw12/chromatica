@@ -33,10 +33,10 @@
       if (e.code === 'KeyE' && !e.repeat) P.interactPressed = true;
       if ((e.code === 'KeyF' || e.code === 'KeyC') && !e.repeat) P.chimePressed = true;
       if (e.code === 'KeyM' && !e.repeat) P.mapPressed = true;
-      if (e.code === 'KeyQ' && !e.repeat) P.lensPress = 'cycle';
+      if (e.code === 'KeyQ' && !e.repeat) CH.Quest.useLens('cycle');
       if (e.code === 'KeyR' && !e.repeat) CH.Game.orient();
       if (e.code === 'KeyJ' && !e.repeat) P.journalPressed = true;
-      if (/^Digit[123]$/.test(e.code) && !e.repeat) P.lensPress = ['ember', 'cerulean', 'rose'][Number(e.code.slice(5)) - 1];
+      if (/^Digit[123]$/.test(e.code) && !e.repeat) CH.Quest.useLens(['ember', 'cerulean', 'rose'][Number(e.code.slice(5)) - 1]);
     });
     window.addEventListener('keyup', (e) => keys.delete(e.code));
     window.addEventListener('blur', () => keys.clear());
@@ -110,7 +110,7 @@
       P.touchJump = true;
     }, () => (P.touchJump = false));
     tb('b-t-chime', () => (P.chimePressed = true));
-    tb('b-t-lens', () => (P.lensPress = 'cycle'));
+    tb('b-t-lens', () => CH.Quest.useLens('cycle'));
   };
 
   P.pollPad = () => {
@@ -157,7 +157,7 @@
       P.padJump = b[0];
       if (edge(2)) P.chimePressed = true;
       if (edge(3)) P.mapPressed = true;
-      if (edge(4)) P.lensPress = 'cycle';
+      if (edge(4)) CH.Quest.useLens('cycle');
       if (edge(5)) CH.Game.orient();
     }
     P.padPrev = b;
@@ -232,6 +232,7 @@
     P.pos.set(x, ground + 0.05, z);
     P.grounded = true;
     P.gliding = false;
+    P.landing = null;
     P.airTime = 0;
     P.vel.set(0, 0, 0);
     if (yaw !== undefined) P.yaw = P.facing = yaw;
@@ -260,7 +261,7 @@
   P.release = () => {
     keys.clear();
     P.mapPressed = P.interactPressed = P.chimePressed = P.journalPressed = false;
-    P.touchMove = P.padMove = P.lensPress = null;
+    P.touchMove = P.padMove = null;
     P.padJump = P.touchJump = P.jumpPress = false;
     stick = null;
     drag = null;
@@ -316,6 +317,7 @@
     const holding = keys.has('Space') || P.touchJump || P.padJump || (CH.flags.autoplay && P.airTime < 0.6);
     if (P.jumpPress && active) {
       if (P.grounded) {
+        P.landing = CH.Quest.foothold(P.pos);
         P.vel.y = JUMP;
         P.grounded = false;
         CH.Audio.jump();
@@ -333,6 +335,25 @@
       }
     }
     CH.Audio.glide(P.gliding ? 0.5 + Math.hypot(P.vel.x, P.vel.z) / 20 : 0);
+
+    if (P.landing) {
+      const { id, goal, lens } = P.landing;
+      const dx = goal.x - P.pos.x;
+      const dz = goal.z - P.pos.z;
+      const distance = Math.hypot(dx, dz);
+      const away = distance > 0.35 && want.x * dx + want.z * dz < -2 * distance;
+      if (away || CH.Quest.lens !== lens || CH.Quest.solved(id) || goal.on === false) {
+        P.landing = null;
+      } else {
+        // Aim the horizontal part of the arc for the descending crossing of
+        // the next ledge. Gravity, height checks and collision stay physical.
+        const disc = P.vel.y * P.vel.y + 2 * GRAVITY * (P.pos.y - goal.top);
+        const remaining = (P.vel.y + Math.sqrt(Math.max(0, disc))) / GRAVITY;
+        const duration = Math.max(dt, remaining, distance / RUN);
+        P.vel.x = dx / duration;
+        P.vel.z = dz / duration;
+      }
+    }
 
     /* move, keep out of deep water and inside the colliders */
     const ox = P.pos.x;
@@ -360,6 +381,11 @@
         P.landHard = Math.min(1, -P.vel.y / 18);
       }
       P.pos.y = ground;
+      if (P.landing) {
+        P.landing = null;
+        P.vel.x = 0;
+        P.vel.z = 0;
+      }
       P.vel.y = 0;
       P.grounded = true;
       P.airTime = 0;

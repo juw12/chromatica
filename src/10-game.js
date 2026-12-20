@@ -181,6 +181,14 @@
         const lens = seen ? tw.P.climb : tw.P.see;
         const name = CH.realmById(lens).name;
         if (!seen || Q.lens !== lens) return goal(tw, CH.t(seen ? 'routeSolve' : 'routeSee', { name }));
+        const step = CH.Player.landing || (CH.Player.grounded && Q.foothold(pos));
+        if (step && step.id === id) {
+          if (!Q.hinted.steps) {
+            Q.hinted.steps = true;
+            Q.say(CH.t('routeLeapHint'), 4200, () => Q.solved(id));
+          }
+          return goal(step.goal, CH.t('routeLeap', { n: step.n, m: step.total }));
+        }
         const index = tw.ledges.findIndex((l) => l.top > pos.y + 0.2);
         if (index >= 0) return goal(tw.ledges[index], CH.t('routeJump', { n: index + 1 }));
         return goal(tw, Q.solveText(id));
@@ -801,7 +809,7 @@
       if (Game.state === 'explore' && Game.prompt && Game.prompt.action) Game.prompt.action();
     });
     on('b-lens', () => {
-      if (Game.state === 'explore') CH.Player.lensPress = 'cycle';
+      CH.Quest.useLens('cycle');
     });
   };
 

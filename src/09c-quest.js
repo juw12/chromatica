@@ -216,6 +216,14 @@
     Q.setLens(i < 0 ? own[0] : own[i + 1] || null);
   };
 
+  // Discrete input belongs to the event which produced it. Do not coalesce
+  // two taps while a slow frame is still drawing. Visuals blend on update.
+  Q.useLens = (action) => {
+    if (CH.Game.state !== 'explore' || !CH.Player.enabled) return;
+    if (action === 'cycle') Q.cycle();
+    else Q.toggle(action);
+  };
+
   Q.firstRoad = () => {
     const decision = D().acts.find((a) => a.i === 2);
     const choice = decision && K.MOMENTS[2].o[decision.k];
@@ -257,12 +265,6 @@
     const d = D();
     const st = CH.Game.state;
     const P = CH.Player;
-    if (exploring && P.lensPress) {
-      const v = P.lensPress;
-      if (v === 'cycle') Q.cycle();
-      else Q.toggle(v);
-    }
-    P.lensPress = null;
     // A menu or conversation is not a Lens swap. Freeze the traveller's strain.
     if (exploring && Q.lens) {
       /* only moving through a Lens that is not yours tires the eyes: stand still and they hold */
@@ -373,6 +375,19 @@
 
       /* ledges spiral up the side that faces the road */
       const a0 = Math.atan2(-Math.cos(realm.angle) * P.side, Math.sin(realm.angle) * P.side);
+      // A tower is level, but its approach follows the terrain. Set the
+      // first landing from the ground the traveller is actually standing on,
+      // then share the remaining rise between the following seven jumps.
+      let entry = base;
+      for (const angle of [-0.4, 0, 0.4]) {
+        for (const radius of [5.6, 8.2, 10]) {
+          const x = s.x + Math.sin(a0 + angle) * radius;
+          const z = s.z + Math.cos(a0 + angle) * radius;
+          entry = Math.min(entry, CH.World.height(x, z));
+        }
+      }
+      const firstTop = entry + 1.85;
+      const stepRise = (top - firstTop) / LEDGES;
       const lmat = M.edge({ color: CH.realmById(P.climb).glow, glow: 2.6, fres: 1.2, fill: '#120a0c', transparent: true, opacity: 0, noFog: true });
       const lmesh = new THREE.InstancedMesh(M.bary(new THREE.CylinderGeometry(2.0, 1.4, 0.5, 6), true), lmat, LEDGES);
       const ledges = [];
@@ -380,7 +395,7 @@
         const a = a0 + k * 0.95;
         const x = s.x + Math.sin(a) * 5.6;
         const z = s.z + Math.cos(a) * 5.6;
-        const t = base + 2 + k * 2;
+        const t = firstTop + k * stepRise;
         lmesh.setMatrixAt(k, m4.makeTranslation(x, t - 0.25, z));
         const p = { x, z, r: 1.9, top: t, on: false };
         CH.World.platforms.push(p);
@@ -490,12 +505,12 @@
       const show = solved ? 0 : Q.vis[tw.P.climb];
       tw.lmesh.visible = show > 0.01;
       tw.lmat.uniforms.uOpacity.value = show;
-      const solid = show > 0.35;
+      const solid = Q.lens === tw.P.climb && show > 0.35;
       tw.ledges.forEach((p) => (p.on = solid));
       /* the hidden thing: seen through the other Lens, and remembered once found */
       const dist = Math.hypot(pos.x - tw.x, pos.z - tw.z);
       const vs = Q.vis[tw.P.see];
-      if (exploring && !st.found && vs > 0.6 && dist < 80) {
+      if (exploring && !st.found && Q.lens === tw.P.see && vs > 0.6 && dist < 80) {
         d.puzzles[tw.ch] = { found: true, solved: false };
         CH.Save.save();
         CH.Audio.mote(3);
@@ -515,6 +530,25 @@
       }
     });
   };
+  // Identify a single adjacent step. A small aim assist can catch a jump,
+  // but never reveals the tower, selects a Lens or solves the item for you.
+  Q.foothold = (p) => {
+    if (!Q.lens) return null;
+    for (const tw of Object.values(Q.towers)) {
+      const id = tw.ch;
+      if (tw.P.climb !== Q.lens || !Q.found(id) || Q.solved(id) || !tw.ledges[0].on) continue;
+      if (Math.hypot(p.x - tw.x, p.z - tw.z) > 13) continue;
+      const index = tw.ledges.findIndex((l) => Math.abs(p.y - l.top) < 0.26 && Math.hypot(p.x - l.x, p.z - l.z) <= l.r + 0.06);
+      const goal = tw.ledges[index + 1] || tw;
+      const rise = goal.top - p.y;
+      if (rise < 0.1 || rise > 2.36 || Math.hypot(p.x - goal.x, p.z - goal.z) > 7.4) continue;
+      // Never aim a jump through the body of a tower.
+      if (index === -1 && (p.x - tw.x) * (goal.x - tw.x) + (p.z - tw.z) * (goal.z - tw.z) < 11) continue;
+      return { id, goal, n: index + 2, total: tw.ledges.length + 1, lens: Q.lens };
+    }
+    return null;
+  };
+
   /* the found thing within reach, ready to be solved */
   Q.near = (pos) => Object.values(Q.towers).find((tw) => Q.found(tw.ch) && !Q.solved(tw.ch) && tw.item.position.distanceTo(pos) < 4.8);
   Q.solve = (ch) => {

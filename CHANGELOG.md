@@ -10,6 +10,8 @@ Generated from versions.json by scripts/make_changelog.py. Do not edit by hand.
 - Scrollable dialogue and menus on short screens, more reliable pause and resume, independent music and effect levels, and more efficient glow.
 - Carry earlier settings and interrupted stories forward. Offline updates stay with one build and leave other apps alone.
 - The Aura now pairs a real moment from your walk with a different answer you could try. Blocked device storage shows a warning.
+- Once you uncover a tower, jump one lit step at a time. Aiming assistance catches the landing unless you steer away.
+- Quick Lens taps now register separately. A fading Lens cannot discover hidden things after you close it.
 
 ## 3.7.0 (2026-12-21): A difficulty curve, your colours along the way, footsteps that sound like the ground
 

@@ -242,6 +242,18 @@ Self-judged E1: discovery 8.5 (three paths walked from first choices), consequen
 
 Stop: local candidate kept; public shipping blocked by the write-account preflight. No owner or account changed. Preserve the working local build independently of deployment.
 
+## Control acceptance · build 15
+
+The first end-to-end control walk stalled on tower landings. Keep the puzzles and their Lens requirements; assist only the next adjacent, lit landing after discovery. The player still jumps once per step and can steer away in the air. The approach to the first platform now follows the local slope, including at Rose Hearth.
+
+| Candidate | Result | Decision |
+|---|---|---|
+| Build 13 | Three-road scripted walk reached the Aura, but the full suite was 107/109: rapid Lens cycling and The Quiet Bell failed. The initial foothold on the low Rose approach was also unreliable. | Do not package. |
+| Build 14 | Deterministic isolated before/after: four same-frame taps went from one counted / Ember still playing, to three activations and both Lens and layer off. Entering the grave's radius after closing Rose no longer discovers it, while using Rose still discovers and remembers it. | Keep the Lens fixes; adjust the tower approach. |
+| Build 15 | 111/111 full checks. Fixed Balanced probe: median 15.1 ms; 90th percentile 20.4 ms. Three different opening roads to the Aura using the ordinary controls; 21 main decisions, all eight landings at all three towers and the Camp in each run. No uncaught page errors. | Local release candidate. |
+
+The control driver reads positions, sends keyboard, mouse and dialogue actions and can use the normal Wheel to move bridges. No teleports, state writes, grants or debug commands in these three walks; this is an informed scripted player, not evidence that a person knows where to go. Steering cancellation and Lens eligibility are assertions. The full suite's separate fixture-based checks remain useful for coverage. Do not raise the previous self-review score on the strength of automation. The nine Echoes are still optional and combat-free.
+
 ### Handoff
 
 Done: tested gameplay, offline file, release notes, update patches for the three public surfaces. In progress: time-bounded Mac-only samples of cold starts, first-stone walks, reloading saves and landmark branches. A suspended machine or closed session can leave gaps.
