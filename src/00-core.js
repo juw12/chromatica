@@ -67,7 +67,7 @@
   };
 
   /* Save data: one JSON object in localStorage */
-  const KEY = 'chromatica.save.v2';
+  const SAVE_SLOT = 'chromatica.save.v2'; /* the name of the save in localStorage (not a secret) */
   const defaults = () => ({
     v: 2,
     settings: {
@@ -117,7 +117,7 @@
     data: defaults(),
     load() {
       try {
-        const raw = localStorage.getItem(KEY);
+        const raw = localStorage.getItem(SAVE_SLOT);
         if (raw) {
           const parsed = JSON.parse(raw);
           const base = defaults();
@@ -131,7 +131,7 @@
     },
     save() {
       try {
-        localStorage.setItem(KEY, JSON.stringify(this.data));
+        localStorage.setItem(SAVE_SLOT, JSON.stringify(this.data));
       } catch (err) {
         /* private mode or full storage: the game still plays */
       }
