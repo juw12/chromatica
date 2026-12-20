@@ -1,6 +1,17 @@
 {
   "releases": [
     {
+      "version": "3.4.0",
+      "date": "2026-12-21",
+      "title": "Sound and comfort: each Lens opens with its own sound, two new settings",
+      "changes": [
+        "Opening a Lens has its own sound: Ember crackles, Cerulean rings like glass, Rose hums a warm chord",
+        "A knot that tightens in an encounter clashes (two notes a half step apart); a companion who joins has a rising motif",
+        "Settings: Lens colour (soft, normal, strong) and text speed (normal, fast, instant)",
+        "The Aura screen is checked on a phone too: tap targets, text size and no overflow"
+      ]
+    },
+    {
       "version": "3.3.0",
       "date": "2026-12-20",
       "title": "Set pieces: the finale's three beams, colour returning in encounters, a card that is yours",

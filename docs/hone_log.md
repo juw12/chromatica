@@ -189,3 +189,4 @@ then back to juwpegatron. Each round below is committed and pushed on its own.
 | Round | Change | Gates | Score | Kept? |
 |---|---|---|---|---|
 | v8 | 3.3.0: finale set piece (three beams into the Prism), encounter colour return, other spirits' answers as small acts, a personal Aura card; NaN fix in the Prism rings (black blocks) | 88/88 full, 15.6 ms | 8.8, self-judged (C1 9, C2 8.2, C3 9, C4 8.5, C5 9.3) | yes |
+| v9 | 3.4.0: a sound for each Lens, a clash when a knot tightens, a motif when a companion joins; settings for Lens colour and text speed; the Aura screen in the phone audit | 89/89 quick | 8.9, self-judged (C1 9, C2 8.6, C3 9, C4 9, C5 9.3) | yes |

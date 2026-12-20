@@ -776,6 +776,15 @@ def browser_checks(quick, shots):
         page.wait_for_timeout(400)
         check("J1 J opens the Journal (roads, side stories, companions, Lens lines) and J closes it",
               ok and closed and page.evaluate("CH.Game.state") == "explore" and "The Quiet Bell" in journal and "heart-to-heart" in journal and "Emberfall" in journal, journal[:200])
+        page.evaluate("CH.Save.settings.lensStrength = 0.5; CH.Quest.setLens('cerulean')")
+        page.wait_for_timeout(800)
+        soft = page.evaluate("CH.R.post.comp.uniforms.uLensAmt.value")
+        page.evaluate("CH.Quest.setLens(null); CH.Save.settings.lensStrength = 1; CH.Save.settings.textSpeed = 0")
+        page.evaluate("CH.Game.state = 'story'; CH.UI.panel({ speaker: 'Test', text: 'A line that would take a while to type out word by word.', choices: [{ text: 'Fine', value: 1 }], onChoose: () => { CH.Game.toWorld(); } })")
+        instant = page.evaluate("document.querySelectorAll('#rf-answers button').length") == 1 and "word by word" in page.inner_text("#rf-speech")
+        page.click("#rf-answers button >> nth=0")
+        page.evaluate("CH.Save.settings.textSpeed = 1")
+        check("U1 settings: Lens colour can be softened, and text can appear at once", 0.4 < soft <= 0.5 and instant, {"soft": soft, "instant": instant})
         check("G1 no errors in the side stories", not serrors, serrors[:5])
         ctx.close()
 
@@ -819,6 +828,12 @@ def browser_checks(quick, shots):
         page.wait_for_timeout(300)
         audits["journal"] = layout_audit()
         page.evaluate("CH.Game.closeJournal()")
+        page.wait_for_timeout(200)
+        page.evaluate("CH.Game.wasExploring = true; CH.Game.showAura(null, false)")
+        page.wait_for_timeout(500)
+        audits["aura"] = layout_audit()
+        page.evaluate("CH.Game.leaveAura()")
+        page.wait_for_timeout(300)
         problems = {k: v for k, v in audits.items() if v["overflow"] or v["small"] or v["tiny"]}
         check("G7 phone screens: no overflow, tap targets 44 px, no text under 12 px", not problems, problems)
         st = page.evaluate("CH.debug.state()")

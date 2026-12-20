@@ -196,6 +196,7 @@
     Q.lens = l;
     if (l) {
       const d = D();
+      CH.Audio.lensOpen(l);
       d.lensSwitches = (d.lensSwitches || 0) + 1;
       d.lensUsed = d.lensUsed || {};
       d.lensUsed[l] = 1;
@@ -232,6 +233,7 @@
       if ((d.trust[c] || 0) >= TRUST.follow) {
         d.joined[c] = true;
         CH.Save.save();
+        CH.Audio.joinMotif();
         Q.say(CH.t('joined', { name: compName(c) }), 3200);
       } else if (!Q.hinted['far:' + c]) {
         Q.hinted['far:' + c] = true;
@@ -288,7 +290,7 @@
     });
     if (tot > 0) lensCol.multiplyScalar(1 / tot);
     const u = CH.R.post.comp.uniforms;
-    u.uLensAmt.value = Math.min(1, tot);
+    u.uLensAmt.value = Math.min(1, tot) * (CH.Save.settings.lensStrength || 1);
     u.uLensCol.value.copy(lensCol);
     let strongest = 0;
     LENSES.forEach((l, i) => {
@@ -785,6 +787,7 @@
     const A = CH.Audio;
     if (kind === 'loose') A.resolve();
     else if (kind === 'look') A.chime();
+    else if (kind === 'tight') A.tighten();
     else A.ui('back');
     if (kind === 'tight') CH.FX.flash(0.12);
   };

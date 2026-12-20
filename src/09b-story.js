@@ -115,7 +115,8 @@
     $('s-reflect').onclick = (e) => {
       if (!e.target.closest('button')) showChoices();
     };
-    if (o.instant) {
+    const speed = CH.Save.settings.textSpeed === undefined ? 1 : CH.Save.settings.textSpeed;
+    if (o.instant || speed === 0) {
       showChoices();
       return;
     }
@@ -127,7 +128,7 @@
       }
       el.textContent += (i ? ' ' : '') + words[i++];
       CH.Audio.word();
-    }, CH.flags.speed > 1 ? 10 : 70);
+    }, CH.flags.speed > 1 ? 10 : 70 / speed);
     $('s-reflect').onclick = (e) => {
       if (!e.target.closest('button')) showChoices();
     };

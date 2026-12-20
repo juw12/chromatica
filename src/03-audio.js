@@ -490,6 +490,36 @@
     }
     A.lensNodes = { gain, oscs };
   };
+  /* opening a Lens: Ember crackles, Cerulean rings like glass, Rose hums a warm chord */
+  A.lensOpen = (id) => {
+    if (!A.ctx) return;
+    const t = A.ctx.currentTime;
+    const key = A.song ? A.song.realm.key : 0;
+    if (id === 'ember') {
+      noiseHit(t, 0.35, 'bandpass', 2400, 0.08, A.sfx, 2, 900);
+      tone(t, mtof(48 + key), 0.5, { type: 'sawtooth', gain: 0.05, cutoff: 900, dest: A.sfx });
+    } else if (id === 'cerulean') {
+      [84, 91, 96].forEach((m, i) => bell(t + i * 0.06, m + key, 0.45, 'glass'));
+    } else if (id === 'rose') {
+      [60, 64, 67].forEach((m) => tone(t, mtof(m + key), 0.9, { type: 'triangle', gain: 0.045, attack: 0.08, dest: A.sfx, rev: 0.4 }));
+    }
+  };
+  /* a knot that tightens: two notes a half step apart */
+  A.tighten = () => {
+    if (!A.ctx) return;
+    const t = A.ctx.currentTime;
+    const key = A.song ? A.song.realm.key : 0;
+    tone(t, mtof(52 + key), 0.6, { type: 'sawtooth', gain: 0.05, cutoff: 1200, dest: A.sfx });
+    tone(t, mtof(53 + key), 0.6, { type: 'sawtooth', gain: 0.05, cutoff: 1200, dest: A.sfx });
+  };
+  /* a companion joins: three rising notes of the home chord */
+  A.joinMotif = () => {
+    if (!A.ctx) return;
+    const t = A.ctx.currentTime;
+    const realm = A.song ? A.song.realm : { key: 0, mode: 'ionian' };
+    const mode = CH.MODES[realm.mode] || CH.MODES.ionian;
+    [0, mode[2], 7, 12].forEach((d, i) => bell(t + i * 0.13, 72 + realm.key + d, 0.6, 'bell'));
+  };
   /* loosening a knot: a suspended chord that resolves to the region's home chord */
   A.resolve = () => {
     if (!A.ctx) return;

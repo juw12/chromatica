@@ -2,6 +2,13 @@
 
 Generated from versions.json by scripts/make_changelog.py. Do not edit by hand.
 
+## 3.4.0 (2026-12-21): Sound and comfort: each Lens opens with its own sound, two new settings
+
+- Opening a Lens has its own sound: Ember crackles, Cerulean rings like glass, Rose hums a warm chord
+- A knot that tightens in an encounter clashes (two notes a half step apart); a companion who joins has a rising motif
+- Settings: Lens colour (soft, normal, strong) and text speed (normal, fast, instant)
+- The Aura screen is checked on a phone too: tap targets, text size and no overflow
+
 ## 3.3.0 (2026-12-20): Set pieces: the finale's three beams, colour returning in encounters, a card that is yours
 
 - The finale opens with a short sequence: a beam of colour rises from each road you walked and meets in the Prism, which flares before the Light speaks

@@ -1,5 +1,5 @@
 /* Chromatica offline worker: network first for pages, cache first for everything else. */
-const CACHE = 'chromatica-7';
+const CACHE = 'chromatica-8';
 const SHELL = [
   './',
   'index.html',

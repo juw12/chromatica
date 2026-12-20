@@ -2,8 +2,8 @@
 (() => {
   'use strict';
   const CH = window.CH = window.CH || {};
-  CH.VERSION = '3.3.0';
-  CH.BUILD = 7;
+  CH.VERSION = '3.4.0';
+  CH.BUILD = 8;
 
   const U = CH.U = {
     clamp: (v, a, b) => (v < a ? a : v > b ? b : v),
@@ -80,6 +80,8 @@
       glyphs: true,
       invertY: false,
       lookSpeed: 1,
+      lensStrength: 1,
+      textSpeed: 1,
     },
     started: false,
     tutorialSeen: false,

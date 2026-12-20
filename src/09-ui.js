@@ -267,6 +267,8 @@
     quality: [['auto', () => CH.t('qAuto')], ['high', () => CH.t('qHigh')], ['balanced', () => CH.t('qBalanced')], ['battery', () => CH.t('qBattery')]],
     look: [[0.6, () => '1'], [1, () => '2'], [1.5, () => '3']],
     bool: [[true, () => CH.t('on')], [false, () => CH.t('off')]],
+    lensStrength: [[0.5, () => CH.t('soft')], [1, () => CH.t('normal')], [1.35, () => CH.t('strong')]],
+    textSpeed: [[1, () => CH.t('normal')], [2.5, () => CH.t('fast')], [0, () => CH.t('instant')]],
   };
   const ROWS = [
     { key: 'music', label: 'music', type: 'range' },
@@ -278,6 +280,8 @@
     { key: 'reduceMotion', label: 'reduceMotion', type: 'bool', sub: 'reduceMotionSub' },
     { key: 'reduceFlash', label: 'reduceFlash', type: 'bool', sub: 'reduceFlashSub' },
     { key: 'glyphs', label: 'glyphs', type: 'bool', sub: 'glyphsSub' },
+    { key: 'lensStrength', label: 'lensStrength', type: 'lensStrength', sub: 'lensStrengthSub' },
+    { key: 'textSpeed', label: 'textSpeed', type: 'textSpeed' },
   ];
   UI.buildSettings = () => {
     const grid = $('set-grid');
