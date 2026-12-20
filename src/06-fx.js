@@ -323,7 +323,8 @@
     const c = CH.R.post.comp.uniforms;
     FX.flashAmt = Math.max(0, FX.flashAmt - dt * 2.2);
     FX.hurtAmt = Math.max(0, FX.hurtAmt - dt * 1.4);
-    FX.caAmt = Math.max(0.0015, FX.caAmt - dt * 0.05);
+    /* no colour fringe at rest: it cost two extra texture reads for every pixel of every frame */
+    FX.caAmt = Math.max(0, FX.caAmt - dt * 0.05);
     FX.shakeAmt = Math.max(0, FX.shakeAmt - dt * 3);
     c.uFlash.value = FX.flashAmt * 0.6;
     c.uHurt.value = FX.hurtAmt * 0.6;

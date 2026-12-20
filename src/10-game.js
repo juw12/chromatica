@@ -414,7 +414,7 @@
     document.body.classList.remove('playing');
     if (fresh && CH.Spirits.allAwake()) UI().toast(CH.t('finaleLine'));
     UI().aura(res);
-    A.playSong(CH.realmById(res.top), { intensity: 1 });
+    A.playSong(CH.realmById(res.top), { intensity: fresh ? 3 : 1 });
     Game.songId = res.top;
   };
   Game.leaveAura = () => {
@@ -469,6 +469,7 @@
     if (Game.state === 'mirror') return Game.closeMirror();
     if (Game.state === 'journal') return Game.closeJournal();
     if (cur === 's-about' || cur === 's-versions') return Game.title();
+    if (cur === 's-help') return UI().show('s-pause', { keep: ['s-hud'] });
     if (cur === 's-aura') return Game.leaveAura();
     if (cur === 's-mirror') return Game.closeMirror();
     if (cur === 's-confirm') return UI().closeConfirm();
@@ -518,6 +519,13 @@
     } else if (tu.step === 2) {
       text = tutText('tutChime');
       if (tu.chimed || tu.t > 10) {
+        tu.step = CH.Save.data.lenses.length ? 25 : 3;
+        tu.t = 0;
+      }
+    } else if (tu.step === 25) {
+      /* the first Lens: shown once, at the start */
+      text = tutText('tutLens');
+      if (CH.Quest.lens || tu.t > 14) {
         tu.step = 3;
         tu.t = 0;
       }
@@ -609,6 +617,19 @@
     on('b-mirror-back', Game.closeMirror);
     on('b-journal', () => Game.openJournal('explore'));
     on('b-pz-journal', () => Game.openJournal('pause'));
+    on('b-pz-help', () => {
+      A.ui('select');
+      const dev = CH.Player.device === 'touch' ? 2 : CH.Player.device === 'pad' ? 1 : 0;
+      const rows = [
+        ['ctrlMove', ['WASD', CH.t('ctrlStick'), CH.t('ctrlLeftStick')]], ['ctrlLook', [CH.t('ctrlDrag'), CH.t('ctrlRightStick'), CH.t('ctrlDragTouch')]],
+        ['ctrlJump', ['Space', 'A', CH.t('ctrlArrow')]], ['ctrlAct', ['E', 'A', CH.t('ctrlTap')]], ['ctrlLens', ['Q · 1 2 3', 'LB', CH.t('ctrlEye')]],
+        ['ctrlChime', ['F', 'X', CH.t('ctrlBell')]], ['ctrlMap', ['M', 'Y', CH.t('ctrlMapBtn')]], ['ctrlJournal', ['J', '—', CH.t('ctrlBook')]],
+        ['ctrlAnswer', ['1 – 9', 'A', CH.t('ctrlTap')]], ['ctrlPause', ['Esc · P', 'Start', CH.t('ctrlPauseBtn')]],
+      ];
+      $('help-list').innerHTML = rows.map(([k, v]) => '<dt>' + v[dev] + '</dt><dd>' + CH.t(k) + '</dd>').join('');
+      UI().show('s-help', { keep: ['s-hud'] });
+    });
+    on('b-help-back', () => UI().show('s-pause', { keep: ['s-hud'] }));
     on('b-journal-back', Game.closeJournal);
     on('b-declare', () => {
       CH.UI.panel({

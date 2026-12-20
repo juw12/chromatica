@@ -1,6 +1,17 @@
 {
   "releases": [
     {
+      "version": "3.6.0",
+      "date": "2026-12-21",
+      "title": "Teaching and a Controls page",
+      "changes": [
+        "The first-steps tutorial now teaches the Lens once, right after the chime (Q, the eye button or LB)",
+        "Controls in the pause menu: every action for your keyboard, gamepad or touch screen",
+        "The Aura arrives with the full song of your colour",
+        "Faster frames: no resting colour fringe (two fewer texture reads for every pixel)"
+      ]
+    },
+    {
       "version": "3.5.0",
       "date": "2026-12-21",
       "title": "A landmark for each of the nine other regions",

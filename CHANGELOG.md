@@ -2,6 +2,13 @@
 
 Generated from versions.json by scripts/make_changelog.py. Do not edit by hand.
 
+## 3.6.0 (2026-12-21): Teaching and a Controls page
+
+- The first-steps tutorial now teaches the Lens once, right after the chime (Q, the eye button or LB)
+- Controls in the pause menu: every action for your keyboard, gamepad or touch screen
+- The Aura arrives with the full song of your colour
+- Faster frames: no resting colour fringe (two fewer texture reads for every pixel)
+
 ## 3.5.0 (2026-12-21): A landmark for each of the nine other regions
 
 - Each of the nine other regions has a landmark behind its shrine, grey until its spirit wakes: Ray's Sunrise Gate, Citrine's Honey Spire, Bloom's Great Bloom, Violet's Storm Crystal, Indigo's Watching Ring, Teal's Lantern Jelly, Jade's Crystal Tree, Stone's Long Gate and Dusk's Moon Well
