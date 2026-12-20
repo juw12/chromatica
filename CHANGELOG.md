@@ -2,6 +2,15 @@
 
 Generated from versions.json by scripts/make_changelog.py. Do not edit by hand.
 
+## 3.8.0 (2026-12-21): Echoes of the Wheel
+
+- Walk beyond a restored shrine to meet nine new voices. Choose on foot between a diamond and a ring. Each choice leaves a different story, scarf thread and return path.
+- The opening bridge is now the one you chose. Press R, tap the trail or use RB to face the next step. The map can take you to any bridge.
+- The Wanderer wears a folded mantle and a glowing crest. The map counts stones on story roads and motes elsewhere.
+- Scrollable dialogue and menus on short screens, more reliable pause and resume, independent music and effect levels, and more efficient glow.
+- Carry earlier settings and interrupted stories forward. Offline updates stay with one build and leave other apps alone.
+- The Aura now pairs a real moment from your walk with a different answer you could try. Blocked device storage shows a warning.
+
 ## 3.7.0 (2026-12-21): A difficulty curve, your colours along the way, footsteps that sound like the ground
 
 - The people in the shadows grow less patient as you go: the first you reach has 6 patience, the second 5, the third 4

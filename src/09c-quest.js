@@ -144,6 +144,10 @@
   Q.smallActs = () => {
     const d = D();
     const out = Object.assign({}, d.small);
+    for (const id of Object.keys(d.echoes)) {
+      const note = CH.Side.outcome(id);
+      if (note) out[note.hue] = (out[note.hue] || 0) + 1;
+    }
     Object.keys(d.answers || {}).forEach((id) => {
       const lore = CH.LORE[id];
       const a = lore && lore.answers[d.answers[id]];
@@ -160,7 +164,7 @@
   Q.read = () => {
     const d = D();
     const small = Q.smallActs();
-    const key = d.acts.length + ':' + d.acts.reduce((s, a) => s + a.i * 5 + a.k, 0) + ':' + d.declared + ':' + LENSES.map((l) => Math.floor((d.lensTime[l] || 0) / 10)).join(',') + ':' + JSON.stringify(small);
+    const key = d.acts.map((a) => a.i + '.' + a.k).join(',') + ':' + d.declared + ':' + LENSES.map((l) => Math.floor((d.lensTime[l] || 0) / 10)).join(',') + ':' + JSON.stringify(small);
     if (key !== cache.key) cache = { key, R: K.reading(d.acts, d.declared, { lens: d.lensTime, small }) };
     return cache.R;
   };
@@ -212,6 +216,12 @@
     Q.setLens(i < 0 ? own[0] : own[i + 1] || null);
   };
 
+  Q.firstRoad = () => {
+    const decision = D().acts.find((a) => a.i === 2);
+    const choice = decision && K.MOMENTS[2].o[decision.k];
+    return (choice && LENSES.find((l) => (choice.tags[l] || 0) >= 2)) || 'cerulean';
+  };
+
   /* Lenses arrive with the story: the bridge you chose in the prologue, then every Lens a road's puzzle needs at its first stone */
   let grantSig = null;
   const grants = () => {
@@ -219,11 +229,7 @@
     const sig = d.acts.length + '|' + d.prologue + '|' + FRIENDS.map((c) => d.trust[c]).join(',');
     if (sig === grantSig) return;
     grantSig = sig;
-    if (d.prologue) {
-      const a = d.acts.find((x) => x.i === 2);
-      const first = a && LENSES.find((l) => (K.MOMENTS[2].o[a.k].tags[l] || 0) >= 2);
-      Q.grant(first || 'cerulean');
-    }
+    if (d.prologue) Q.grant(Q.firstRoad());
     STORY.forEach((ch) => {
       if (!K.CHAPTERS[ch].some((mi) => CH.Story.done(mi))) return;
       Q.grant(PUZZLES[ch].climb);
@@ -257,7 +263,7 @@
       else Q.toggle(v);
     }
     P.lensPress = null;
-    if (!exploring && Q.lens && st !== 'paused' && st !== 'map') Q.lens = null;
+    // A menu or conversation is not a Lens swap. Freeze the traveller's strain.
     if (exploring && Q.lens) {
       /* only moving through a Lens that is not yours tires the eyes: stand still and they hold */
       const moving = !P.grounded || Math.hypot(P.vel.x, P.vel.z) > 1;
@@ -272,7 +278,7 @@
         CH.UI.toast(CH.t('strained'), 2600);
         CH.Audio.ui('back');
       }
-    } else if (st !== 'paused' && st !== 'map') d.strain = Math.max(0, d.strain - STRAIN.recover * dt);
+    } else if (exploring) d.strain = Math.max(0, d.strain - STRAIN.recover * dt);
     if (Q.locked && d.strain <= STRAIN.unlock) Q.locked = false;
 
     /* the grade: the world takes the colour of the Lens */

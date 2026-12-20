@@ -143,10 +143,10 @@
     let h = o.h;
     const r = o.r;
     /* bridges over the lake, one to every region, and a dry causeway on to its shrine */
-    if (r > W.prismR - 6 && r < W.shrineR) {
+    if (r > W.prismR - 6 && r < W.shrineR + 74) {
       const off = o.a - Math.round(o.a / SECT) * SECT;
       const d = Math.abs(Math.sin(off)) * r;
-      const k = U.smooth(U.clamp((7 - d) / 2, 0, 1));
+      const k = U.smooth(U.clamp((10 - d) / 3, 0, 1));
       if (k > 0) {
         if (r < W.lakeR + 40) h = Math.max(h, U.lerp(h, 1.4, k * U.smooth(U.clamp((W.lakeR + 40 - r) / 30, 0, 1))));
         if (h < 1.4) h = U.lerp(h, 1.4, k);
@@ -233,20 +233,21 @@
   };
 
   /* ---------- shaders ---------- */
-  const LAND_VERT = `uniform vec3 uCols[12]; uniform vec3 uAccs[12]; uniform float uRes[12];
+  const LAND_VERT = `uniform float uRes[12];
+    attribute vec3 aSector; attribute vec3 aMain; attribute vec3 aAccent;
     varying vec3 vCol; varying vec3 vAcc; varying float vRes; varying vec3 vW; varying vec3 vN; varying float vDepth;
     void main(){ vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; vN = normal;
-      float s = atan(w.x, w.z) / 0.5235988; float i0 = floor(s); float f = s - i0;
-      int ia = int(mod(i0, 12.0)); int ib = int(mod(i0 + 1.0, 12.0)); float bl = smoothstep(0.35, 0.65, f);
-      vCol = mix(uCols[ia], uCols[ib], bl); vAcc = mix(uAccs[ia], uAccs[ib], bl); vRes = mix(uRes[ia], uRes[ib], bl);
+      vCol = aMain; vAcc = aAccent;
+      vRes = mix(uRes[int(aSector.x)], uRes[int(aSector.y)], aSector.z);
       vec4 mv = viewMatrix * w; vDepth = -mv.z; gl_Position = projectionMatrix * mv; }`;
   const LAND_FRAG = `uniform vec3 uSunDir; uniform vec3 uFogColor; uniform float uFogDensity; uniform float uTime; uniform float uPulse;
     varying vec3 vCol; varying vec3 vAcc; varying float vRes; varying vec3 vW; varying vec3 vN; varying float vDepth;
     void main(){ vec3 n = normalize(vN); float lam = max(dot(n, uSunDir), 0.0) * 0.75 + 0.25;
-      float q = vW.y / 2.4; float dq = abs(fract(q + 0.5) - 0.5); float line = 1.0 - smoothstep(0.0, fwidth(q) * 1.4, dq);
-      float major = 1.0 - smoothstep(0.0, fwidth(q / 4.0) * 1.4, abs(fract(q / 4.0 + 0.5) - 0.5));
+      float q = vW.y / 2.4; float band = max(fwidth(q) * 1.4, 0.00001);
+      float line = 1.0 - smoothstep(0.0, band, abs(fract(q + 0.5) - 0.5));
+      float major = 1.0 - smoothstep(0.0, band * 0.25, abs(fract(q * 0.25 + 0.5) - 0.5));
       float slope = 1.0 - n.y;
-      vec2 gp = vW.xz / 12.0; vec2 gg = abs(fract(gp - 0.5) - 0.5) / fwidth(gp); float grid = (1.0 - min(min(gg.x, gg.y), 1.0)) * (1.0 - smoothstep(0.15, 0.4, slope));
+      vec2 gp = vW.xz / 12.0; vec2 gg = abs(fract(gp - 0.5) - 0.5) / max(fwidth(gp), vec2(0.00001)); float grid = (1.0 - min(min(gg.x, gg.y), 1.0)) * (1.0 - smoothstep(0.15, 0.4, slope));
       vec3 base = mix(vCol * 0.05, vAcc * 0.03, smoothstep(0.25, 0.6, slope)) * (lam * 0.7 + 0.3) + vec3(0.008);
       base += vCol * 0.04 * smoothstep(-1.0, 1.2, vW.y) * (1.0 - smoothstep(1.2, 3.0, vW.y));
       float fade = exp(-vDepth * 0.004);
@@ -302,18 +303,58 @@
     geo.computeVertexNormals();
     const cols = CH.REALMS.map((r) => CH.col(r.glow));
     const accs = CH.REALMS.map((r) => CH.col(r.acc));
+    // The terrain does not move: compute sector weights and base tints once,
+    // not per vertex on every frame. Only the twelve restore levels change.
+    const sectors = new THREE.BufferAttribute(new Float32Array(pos.count * 3), 3);
+    const main = new THREE.BufferAttribute(new Float32Array(pos.count * 3), 3);
+    const accent = new THREE.BufferAttribute(new Float32Array(pos.count * 3), 3);
+    const tone = new THREE.Color();
+    for (let i = 0; i < pos.count; i++) {
+      const turn = Math.atan2(pos.getX(i), pos.getZ(i)) / SECT;
+      const left = (Math.floor(turn) + 12) % 12;
+      const right = (left + 1) % 12;
+      const mix = U.smooth(U.clamp((turn - Math.floor(turn) - 0.35) / 0.3, 0, 1));
+      sectors.setXYZ(i, left, right, mix);
+      tone.copy(cols[left]).lerp(cols[right], mix);
+      main.setXYZ(i, tone.r, tone.g, tone.b);
+      tone.copy(accs[left]).lerp(accs[right], mix);
+      accent.setXYZ(i, tone.r, tone.g, tone.b);
+    }
+    geo.setAttribute('aSector', sectors);
+    geo.setAttribute('aMain', main);
+    geo.setAttribute('aAccent', accent);
     World.landMat = new THREE.ShaderMaterial({
       vertexShader: LAND_VERT,
       fragmentShader: LAND_FRAG,
       uniforms: {
-        uCols: { value: cols }, uAccs: { value: accs }, uRes: { value: World.restoreU.map((u) => u.value) },
+        uRes: { value: World.restoreU.map((u) => u.value) },
         uSunDir: { value: new V(0.3, 0.8, 0.4).normalize() }, uFogColor: G.uFogColor, uFogDensity: G.uFogDensity, uTime: G.uTime, uPulse: G.uPulse,
       },
     });
     World.landMat.extensions = { derivatives: true };
-    const land = new THREE.Mesh(geo, World.landMat);
-    land.frustumCulled = false;
-    group.add(land);
+    // Share the vertex buffers across conservatively culled tiles. A camera
+    // looking out to sea shouldn't run every vertex on the far side of land.
+    const tiles = 5;
+    const edge = 190 / tiles;
+    const faces = geo.index.array;
+    for (let row = 0; row < tiles; row++) {
+      for (let col = 0; col < tiles; col++) {
+        const tile = new THREE.BufferGeometry();
+        for (const name of Object.keys(geo.attributes)) tile.setAttribute(name, geo.attributes[name]);
+        const indices = new Uint16Array(edge * edge * 6);
+        const bounds = new THREE.Box3();
+        const v = new V();
+        for (let j = 0; j < edge; j++) {
+          const first = ((row * edge + j) * 190 + col * edge) * 6;
+          indices.set(faces.subarray(first, first + edge * 6), j * edge * 6);
+        }
+        for (const i of indices) bounds.expandByPoint(v.fromBufferAttribute(pos, i));
+        tile.setIndex(new THREE.BufferAttribute(indices, 1));
+        tile.boundingSphere = bounds.getBoundingSphere(new THREE.Sphere());
+        const land = new THREE.Mesh(tile, World.landMat);
+        group.add(land);
+      }
+    }
 
     /* sea and lake */
     World.waterMat = new THREE.ShaderMaterial({
@@ -323,6 +364,7 @@
     });
     const water = new THREE.Mesh(new THREE.PlaneGeometry(4000, 4000, 1, 1).rotateX(-Math.PI / 2), World.waterMat);
     water.position.y = W.sea;
+    water.renderOrder = 30;
     water.frustumCulled = false;
     group.add(water);
 
@@ -339,7 +381,9 @@
     });
     const sky = new THREE.Mesh(new THREE.SphereGeometry(1500, 40, 20), World.skyMat);
     sky.frustumCulled = false;
-    sky.renderOrder = -10;
+    // Depth test the sky after drawing opaque scenery instead of shading it
+    // twice behind the ground. Transparent motes and stars still follow it.
+    sky.renderOrder = 40;
     group.add(sky);
     World.sky = sky;
     buildStars(group);
@@ -400,13 +444,16 @@
     const cb = CH.col(realm.acc);
     let n = 0;
     for (let tries = 0; n < o.count && tries < o.count * 12; tries++) {
-      const p = wedgePoint(rr, realm, o.rMin || 135, o.rMax || 540, o.spread || 0.92);
+      const p = wedgePoint(rr, realm, o.rMin || 135, o.rMax || 540, o.spread || 0.48);
       const h = height(p.x, p.z);
       if (h < W.sea + 1.2 && !o.water) continue;
       if (Math.hypot(p.x - sh.x, p.z - sh.z) < (o.clear || 44)) continue;
-      if (p.r < W.shrineR + 10 && Math.abs(Math.sin(p.a - realm.angle)) * p.r < 9) continue;
+      const axis = p.a - Math.round(p.a / SECT) * SECT;
+      const fromRoad = Math.abs(Math.sin(axis)) * p.r;
+      if (p.r < W.shrineR + 80 && fromRoad < 12) continue;
       const it = { x: p.x, z: p.z, y: h, sx: 1, sy: 1, sz: 1, rx: 0, ry: rr() * 6.28, rz: 0 };
       o.place(rr, it, p);
+      if (it.solid && p.r < W.shrineR + 80 && fromRoad < 10 + it.solid) continue;
       e.set(it.rx, it.ry, it.rz);
       q.setFromEuler(e);
       m4.compose(new V(it.x, it.y, it.z), q, new V(it.sx, it.sy, it.sz));

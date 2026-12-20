@@ -4,7 +4,37 @@ Request (19 Dec 2026): "my chromatica, can u make that into aa grade game". Chro
 name of the colour-archetype idea (twelve archetypes: Ray, Citrine, Ember, Rose, Bloom, Violet, Indigo, Cerulean,
 Teal, Jade, Stone, Dusk; colour archetypes and self-reflection).
 
-## Run queue
+## Run queue · exploration release (continues run 5)
+
+Intent: a player can find a road, make choices there, and see them change the Wheel. No combat, analytics or AI service.
+
+- [x] Navigation, camera, reachable choices on touch and keyboard, stable progress.
+- [x] The quiet regions have playable decisions after waking, with individual consequences.
+- [x] Performance, audio, scoped offline updates and round-trip saves. Keep watching long frames.
+- [x] Source and one-file checks, small-screen and visual review. See the E1 results below.
+- [x] Check existing published Windows, Mac, iPhone, Android links and two discoverable pages (not native execution).
+- [x] Prepare and check compatible page, profile and portfolio patches against their current public files.
+- [ ] Checked public PR and release pages for this build: needs the owner's approved write account.
+- [ ] Observe fresh players, especially at the towers and on interpreting their Aura. No player scores inferred.
+
+### Assumptions
+
+Assumed: keep the three existing story roads central. Optional content must not lengthen the path to a first Aura. All personalities are fiction. Test on the Mac, not the other computer.
+
+### Rubric E1 (frozen separately from the retired shooter and previous self-scores)
+
+Required: keep every previous check including Balanced frame cost, no bypass of a road, no regressions to the saved journey, keyboard and narrow-screen access, EN/ID parity. A failed gate trumps a score. Verify published artifacts separately.
+
+| Weight | Dimension | 4 | 7 | 10 |
+|---|---|---|---|---|
+|30%|Discovery|guess where to go|understand one road|unprompted new players can navigate, revisit and finish|
+|30%|Consequence|pick a label|multiple ways to affect a reading|distinct local and lasting effects the player recognises without help|
+|20%|Presentation|illegible or cut off|readable and consistent|every scene expressive across input types with player evidence|
+|20%|Reliability|progress is lost|resumable, some device issues|offline, smooth and interruption-tested including real target devices|
+
+3.7 baseline: 5 / 7 / 7 / 6, weighted 6.2, self-judged. The first path ignores the chosen bridge; optional landmarks are props; dialogues have two timers and no bounded scroll; a new GPU check also missed the fixed target. This is a different rubric, not an upgrade of the previous estimate.
+
+## Historical queue (early prototype, superseded)
 
 - [x] Build the game: 12 realms, 12 Hollows, live-synthesised score, interface, saves, EN and ID
 - [x] Gate suite `tests/run_tests.py`, every gate passing
@@ -182,9 +212,7 @@ stop: plateau for what one session can add without people; next: the playtest.
 
 ## Run 5 (20 to 21 Dec 2026, overnight): "keep refining till 10/10 till i get back"
 
-Handoff if this run is cut off: work in `/Users/juwenlie/Documents/Vector/2026-12-19_20-43-23/chromatica`, tests with
-`<playwright python> -u tests/run_tests.py [--quick]`, build with `python3 build.py`, push as juw12 (Cairn push-as)
-then back to juwpegatron. Each round below is committed and pushed on its own.
+Rebuild with `python3 build.py`. Tests: `<playwright python> -u tests/run_tests.py`.
 
 | Round | Change | Gates | Score | Kept? |
 |---|---|---|---|---|
@@ -193,3 +221,29 @@ then back to juwpegatron. Each round below is committed and pushed on its own.
 | v10 | 3.5.0: a landmark for each of the nine other regions (grey until its spirit wakes) | 90/90 full, 15.6 ms | 9.0, self-judged (C1 9.3, C2 8.6, C3 9, C4 9, C5 9.3) | yes |
 | v11 | 3.6.0: the tutorial teaches the Lens once; a Controls page; the Aura's full song; no resting colour fringe (frame 15.2 ms) | 92/92 full | 9.1, self-judged (C1 9.3, C2 8.7, C3 9, C4 9.4, C5 9.3) | yes |
 | v12 | 3.7.0: a difficulty curve (patience 6, 5, 4), your colours along the way in the Mirror, footsteps by ground; tests wait on conditions instead of fixed times | 93/94 full (G5 48 ms while the GPU was shared: empty frame 30.8 ms, against 11.1 ms in v11) | 9.2, self-judged (C1 9.3, C2 8.9, C3 9.3, C4 9.4, C5 9.5) | yes |
+
+## Exploration E1 result · Echoes of the Wheel, 3.8.0
+
+The original colour definitions have not been recovered. These stories and psychological metaphors are proposals for the game. An Echo is an optional choice made in the world. It never requires combat or a network connection.
+
+| Round | Change | Gates | Judge | Pairwise | Kept? |
+|---|---|---|---|---|---|
+| E0 | 3.7.0 comparison | 93/94 in prior run; direction, Escape and short dialogues need fixes | 6.2 self | baseline | rollback point |
+| E1 | Trail guidance, scrollable dialogue and mixer | 91/94 quick: glyph, hidden tutorial and GPU time | not scored | not eligible | no |
+| E2 | Echoes, Wanderer, dry routes, cache scope and fixes to the glyph and tutorial | 105/106; 19.6 ms median | not scored | not eligible | no |
+| E3 | Frustum-culled terrain, precomputed colour weights, menu, Aura references, improved inputs | 107/108; 27.9 ms, even empty reference 34.1 ms | not scored | not eligible | not cleared on this run |
+| E4 | Final validation including a new 120-target reachability regression | 109/109, 14.5 ms median in the fixed test; both UI and version checks passed | 8.2 self | winner in both orders | local |
+
+Timing is variable. E4 did not lower the threshold, pixel ratio or antialiasing, and did not change the runtime from E3 to obtain the passing sample. The test takes the best of three medians, not steady frame rate. On this Mac the final Balanced benchmark at 1920 by 1200 reported 14.5 ms median and 36.5 ms at the 90th percentile; intermittent slow frames remain. A cold-start sample is a different measurement.
+
+The automated comparison used the public 3.7.0 and local 3.8.0 single-file builds with the labels withheld from the decision rule. At 680 by 320 it checked forward direction for each bridge, single-Escape return and a bounded scrollable choice list. The 3.8.0 build passed all three checks for all three bridges, the earlier one none. Componentwise dominance picked the same label in both orders. This is functional evidence, not an independent artistic review.
+
+Self-judged E1: discovery 8.5 (three paths walked from first choices), consequence 8.5 (all 18 signal endings; thread, journal and return), presentation 8 (bilingual screens sampled, not physical phones), reliability 7.5 (storage, service-worker, pause and sound verified but variable frame pacing). English and Bahasa Indonesia were each inspected at six viewport sizes. Chrome and WebKit opened the local build. No first-time human response has been measured.
+
+Stop: local candidate kept; public shipping blocked by the write-account preflight. No owner or account changed. Preserve the working local build independently of deployment.
+
+### Handoff
+
+Done: tested gameplay, offline file, release notes, update patches for the three public surfaces. In progress: time-bounded Mac-only samples of cold starts, first-stone walks, reloading saves and landmark branches. A suspended machine or closed session can leave gaps.
+
+Left: re-check the approved GitHub identity, push the checked branch by PR, verify Pages and then update the three public surfaces. The live build at the time of this note is 3.7.0. Retain the target of 5–10 first-time players in the MVP plan. Next local check from the repository root: `python3 tests/run_tests.py` with Playwright and Chrome available.

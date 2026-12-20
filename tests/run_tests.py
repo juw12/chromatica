@@ -161,6 +161,268 @@ def launch(p):
         return p.chromium.launch(headless=True, args=args)
 
 
+def exploration_checks(browser, base, shots):
+    """Regression paths for the traveller, signal gates, dialogue and real worker cache."""
+    ctx = browser.new_context(viewport={"width": 960, "height": 600}, device_scale_factor=1)
+    page = ctx.new_page()
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    page.goto(base + "?test&mute")
+    page.click("#b-begin")
+    # Emulate a save from a build before the newer settings and companion fields.
+    migration = page.evaluate("""() => {
+      localStorage.setItem('chromatica.save.v2', JSON.stringify({
+        settings: { lang: 'en', music: 0.28 }, trust: { bara: 46 }, started: true,
+        acts: [0, 1, 2].map(i => ({ i, k: 0, at: 1 })), declared: 'jade'
+      }));
+      const d = CH.Save.load();
+      return [d.settings.music, typeof d.settings.lookSpeed, d.trust.bara, d.trust.tirta, d.acts.length];
+    }""")
+    check("X1 legacy save keeps settings, acts and trust while filling new defaults",
+          migration == [0.28, "number", 46, 20, 3], migration)
+    page.evaluate("CH.Game.start(false)")
+    ok = wait_for(page, "CH.Game.state === 'explore' && CH.Save.data.prologue", 5500)
+    check("X1 an interruption after the last prologue answer resumes without replay", ok)
+    routes = page.evaluate("""() => {
+      const d = CH.Save.data;
+      const P = CH.Player;
+      const errors = [];
+      for (const [i, id] of ['ember', 'cerulean', 'rose'].entries()) {
+        d.acts[2].k = i;
+        CH.Game.landAt(CH.Quest.firstRoad());
+        const g = CH.Game.target();
+        const realm = CH.realmById(id);
+        if (d.trail !== id || Math.abs(Math.sin(P.yaw - realm.angle)) > 0.00001 || !g.text.includes(realm.name)) errors.push(id);
+        for (let radius = 19; radius < 318; radius++) {
+          const x = Math.sin(P.yaw) * radius;
+          const z = Math.cos(P.yaw) * radius;
+          const y = CH.World.height(x, z);
+          if (y < CH.WORLD.sea || CH.World.blocked(x, z, y + 1)) errors.push(id + '@' + radius);
+        }
+      }
+      for (const m of CH.Spirits.motes) {
+        const point = m.mesh.position;
+        if (CH.WORLD.sector(point.x, point.z) !== m.i) errors.push('mote:' + m.i);
+      }
+      return errors;
+    }""")
+    check("X2 each bridge choice faces the correct clear road, every mote belongs to its sector", not routes, routes)
+    # Sample the avatar's own walkable surface from each bridge. This catches
+    # a dry but isolated mote or a solid prop in front of a story route.
+    connected = page.evaluate("""() => {
+  const { World: W, WORLD, REALMS, Spirits, Story, Quest, Side } = CH;
+  const result = [];
+  for (const r of REALMS) {
+    const start = 110, end = 560, hw = 150, width = 2 * hw + 1;
+    const n = (end - start + 1) * width;
+    const dry = new Uint8Array(n);
+    const stack = new Int32Array(n);
+    const sin = Math.sin(r.angle), cos = Math.cos(r.angle);
+    const ix = (v, u) => (v - start) * width + (u + hw);
+    for (let v = start; v <= end; v++) {
+      const limit = Math.floor(Math.tan(Math.PI / 12) * v) - 1;
+      for (let u = -limit; u <= limit; u++) {
+        const x = v * sin + u * cos;
+        const z = v * cos - u * sin;
+        const h = W.height(x, z);
+        if (h < WORLD.sea || W.blocked(x, z, h + 0.05)) continue;
+        dry[ix(v,u)] = 1;
+      }
+    }
+    let read = 0, count = 1;
+    stack[0] = ix(start, 0);
+    dry[stack[0]] = 2;
+    const dirs = [-1,1,-width,width];
+    while (read < count) {
+      const here = stack[read++];
+      for (const dir of dirs) {
+        const there = here + dir;
+        if (dry[there] === 1) {
+          dry[there] = 2;
+          stack[count++] = there;
+        }
+      }
+    }
+    function reachable(p, radius, name) {
+      const v = Math.round(p.x * sin + p.z * cos);
+      const u = Math.round(p.x * cos - p.z * sin);
+      let min = Infinity;
+      for (let dv = -radius; dv <= radius; dv++) {
+        for (let du = -radius; du <= radius; du++) {
+          const dd = Math.hypot(dv, du);
+          if (dd >= radius || dry[ix(v+dv,u+du)] !== 2) continue;
+          min = Math.min(dd,min);
+        }
+      }
+      if (!Number.isFinite(min)) return { name, v, u };
+      return null;
+    }
+    const checks = Spirits.motes.filter(m => m.i === r.index).map(m => reachable(m.mesh.position,3,'mote'+m.k));
+    for (const s of Story.stones.filter(s=>s.ch === r.id)) checks.push(reachable(s,6,'stone'+s.n));
+    if (Quest.towers[r.id]) checks.push(reachable(Quest.towers[r.id].ledges[0],4,'ledge'));
+    checks.push(reachable(Spirits.list[r.index].sh,14,'shrine'));
+    for (const l of Side.landmarks.filter(l=>l.id===r.id)) {
+      checks.push(reachable(l,6,'signal'));
+      for (const g of l.gates) checks.push(reachable(g,4,'gate'+g.index));
+    }
+    result.push({ name: r.name, areas: count, checks: checks.length, missed: checks.filter(Boolean) });
+  }
+  return result;
+}""")
+    unreachable = {row["name"]: row["missed"] for row in connected if row["missed"]}
+    check("X2 a ground route reaches the approach of all 120 objectives from their bridges",
+          sum(row["checks"] for row in connected) == 120 and not unreachable, unreachable)
+    page.keyboard.down("w")
+    page.wait_for_timeout(520)
+    page.keyboard.press("Escape")
+    here = page.evaluate("CH.Player.pos.toArray()")
+    page.wait_for_timeout(300)
+    still = page.evaluate("CH.Player.pos.toArray()")
+    page.keyboard.up("w")
+    page.keyboard.press("Escape")
+    check("X3 Escape resumes exactly once with no movement during pause",
+          still == here and page.evaluate("CH.Game.state") == "explore")
+    page.keyboard.press("m")
+    page.wait_for_selector("#b-home")
+    page.locator("[data-road=cerulean]").click()
+    check("X4 a map journey is a bridge start, never a solved puzzle or a shrine",
+          page.evaluate("CH.Save.data.trail === 'cerulean' && CH.Player.pos.length() < 24 && !CH.Quest.solved('cerulean')"))
+    # Leave one speech timer pending, replace it with a second voice and verify no stale answer can fire.
+    page.evaluate("""() => {
+      CH.Save.settings.textSpeed = 1;
+      CH.Game.scene(done => {
+        CH.UI.panel({ speaker: 'One', text: 'Short', choices: [{ value: 0, text: 'Next' }],
+          onChoose: () => CH.UI.panel({ speaker: 'Two', text: 'Second voice', instant: true,
+            choices: [{ value: 1, text: 'Stay' }], onChoose: done }) });
+      });
+    }""")
+    page.wait_for_timeout(195)
+    page.keyboard.press("Enter")
+    page.keyboard.press("1")
+    page.wait_for_timeout(550)
+    clean = page.inner_text("#rf-speech") == "Second voice" and page.locator("#rf-answers button").count() == 1
+    page.keyboard.press("1")
+    page.wait_for_timeout(300)
+    check("X5 skipping dialogue cannot overwrite the next speaker or cast a Lens", clean and page.evaluate("CH.Game.state === 'explore' && !CH.Quest.lens"))
+    page.evaluate("CH.Save.settings.textSpeed = 0")
+    # Place fixtures, but use the game's real prompts and handlers. Test each option on a separate save.
+    for side in [0, 1]:
+        coverage = page.evaluate("""side => {
+          const { Side: S, UI, Game, Quest, Player: P, Save, World } = CH;
+          const d = Save.data;
+          d.settings.lang = side ? 'id' : 'en';
+          d.echoes = {};
+          d.listening = {};
+          const errors = [];
+          let complete = 0;
+          const choose = () => document.querySelector('#rf-answers button').click();
+          const move = at => {
+            P.place(at.x, at.z);
+            Game.update(1 / 60);
+            if (!Game.prompt?.action) throw new Error('no prompt at ' + at.x + ' / ' + at.z);
+            Game.prompt.action();
+          };
+          for (const l of S.landmarks) {
+            const { id, gates, event } = l;
+            const gate = gates[side];
+            d.restored[id] = true;
+            const n = Quest.smallActs()[gate.note.hue] || 0;
+            if (!S.echoTarget(id)) errors.push(id + ': missed start');
+            move(l);
+            choose();
+            if (!d.listening[id] || S.outcome(id)) errors.push(id + ': auto-picked');
+            for (let step = 0; step <= 12; step++) {
+              const x = l.x + (gate.x - l.x) * step / 12;
+              const z = l.z + (gate.z - l.z) * step / 12;
+              const y = World.height(x, z);
+              if (y < CH.WORLD.sea || World.blocked(x, z, y + 1)) errors.push(id + ': blocked');
+            }
+            move(gate);
+            const text = document.getElementById('rf-reader').textContent;
+            if (text !== event.notes[side].after[CH.lang()]) errors.push(id + ': wrong consequence');
+            choose();
+            Game.update(1 / 60);
+            if (S.outcome(id) !== gate.note || !gate.ring.visible || gates[1 - side].ring.visible) errors.push(id + ': signal');
+            if ((Quest.smallActs()[gate.note.hue] || 0) !== n + 1 || S.near() || S.echoTarget(id)) errors.push(id + ': repeat');
+            if (!S.journalHtml().includes(event.name)) errors.push(id + ': journal');
+            complete++;
+          }
+          Game.saveNow();
+          return { errors, complete, count: S.echoCount() };
+        }""", side)
+        check(f"X6 all nine {['diamond', 'ring'][side]} choices: reachable, localised, visible, journalled and counted once",
+              not coverage["errors"] and coverage["complete"] == coverage["count"] == 9, coverage)
+    memory = page.evaluate("""() => {
+      const d = CH.Save.data;
+      const { Game, Colours, Story } = CH;
+      for (const i of [3, 4, 5]) d.acts.push({ i, k: 0, at: 2 });
+      d.aura = { top: 'ray', second: 'jade' };
+      Game.wasExploring = true;
+      Game.showAura(null, false);
+      const text = document.getElementById('au-why').textContent;
+      const alternate = document.getElementById('au-try').textContent;
+      const real = d.acts.some(({ i, k }) => {
+        const m = Colours.MOMENTS[i];
+        const answer = m.o[k];
+        return text.includes(answer.t[CH.lang()]) && answer.tags[d.aura.top] &&
+          m.o.some(o => o !== answer && o.t[CH.lang()] === alternate);
+      });
+      const ok = real && d.aura.top === Story.reading().primary;
+      Game.leaveAura();
+      return ok;
+    }""")
+    check("X7 the Aura cites a real decision and an unchosen alternative from the same moment", memory)
+    page.reload()
+    page.click("#b-begin")
+    page.click("#b-continue")
+    ok = wait_for(page, "CH.Game.state === 'explore'", 5200)
+    page.keyboard.press("m")
+    page.locator("[data-road=ray]").click()
+    check("X7 nine Echoes survive reload and unlock a return beyond the shrine", ok and page.evaluate(
+        "CH.Side.echoCount() === 9 && CH.Side.outcome('ray').hue === 'rose' && CH.Player.pos.z > 340"))
+    page.evaluate("""() => {
+      CH.Save.data.settings.lang = 'en';
+      CH.Save.data.echoes = {};
+      CH.Save.data.listening = { ray: true };
+      const l = CH.Side.landmarks[0];
+      CH.Player.place(l.x, l.z, 0);
+      CH.Game.tut = null;
+      CH.UI.tutorial(null);
+    }""")
+    page.wait_for_timeout(800)
+    if shots:
+        page.screenshot(path=str(Path(shots) / "signal-choice.jpg"), type="jpeg", quality=90)
+    blocked = page.evaluate("""() => {
+      const descriptor = Object.getOwnPropertyDescriptor(Storage.prototype, 'setItem');
+      const note = document.getElementById('save-warning');
+      Storage.prototype.setItem = () => { throw new Error('unavailable'); };
+      CH.Save.save();
+      const warned = !note.hidden;
+      Object.defineProperty(Storage.prototype, 'setItem', descriptor);
+      CH.Save.save();
+      return warned && note.hidden;
+    }""")
+    check("X7 a failed browser save shows a warning until the next successful save", blocked)
+    check("X7 navigation and signals have no uncaught errors", not errors, errors[:3])
+    ctx.close()
+
+    # Real first install on localhost with another application's unrelated sentinel cache.
+    ctx = browser.new_context(viewport={"width": 675, "height": 380}, device_scale_factor=1)
+    page = ctx.new_page()
+    page.goto(base + "?test&mute")
+    page.evaluate("async () => { await caches.open('other-app-fixture'); await caches.open('chromatica-0'); }")
+    page.goto(base + "?mute")
+    ready = wait_for(page, "navigator.serviceWorker.controller !== null", 14000)
+    names = page.evaluate("caches.keys()")
+    check("X8 worker updates only its own numbered caches", ready and "other-app-fixture" in names and "chromatica-0" not in names, names)
+    if ready:
+        ctx.set_offline(True)
+        page.goto(base + "?mute&from=wheel")
+        page.click("#b-begin")
+    check("X8 offline cold navigation with a new query can open the title", ready and page.is_visible("#b-new"))
+    ctx.close()
+
+
 def browser_checks(quick, shots):
     from playwright.sync_api import sync_playwright
 
@@ -898,6 +1160,7 @@ def browser_checks(quick, shots):
         check("S3 the colour test and the game read the same choices the same way", same, {"game": expect})
         check("M0 no errors", not merrors, merrors[:5])
         ctx.close()
+        exploration_checks(browser, base, shots)
         browser.close()
     httpd.shutdown()
 

@@ -69,3 +69,12 @@ eye, waves, drop, leaf, stone, moon), so colour is never the only cue.
 ## Voice
 Plain, calm, second person. The archetypes speak in short sentences. No hype words, no emoji,
 no exclamation marks. Nothing to fight, nothing to lose.
+
+
+## Echoes of the Wheel
+
+Traces of choice belong in the landscape. Diamond and ring are silhouettes as well as hues. Use the same two
+names in the prompt and the HUD. Crossing a trigger only offers the action; interaction confirms it. The selected
+shape remains, the other disappears. Restored regions offer return travel only after the branch is complete.
+A folded mantle, pair of gliding panels and open crest replace the old cone silhouette. Light is concentrated on
+wearable edges and the wayfinding signals; keep the centre of the image clear for walking.

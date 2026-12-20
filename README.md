@@ -14,6 +14,20 @@ is saved on the device. Works offline.
 **Play it now: [juw12.github.io/chromatica](https://juw12.github.io/chromatica/)** (any browser, phone or computer;
 best with headphones).
 
+## Your first walk
+
+Choose whichever bridge sounds right. Walk straight ahead to the first stone, then listen with **E** or tap its
+prompt. The arrow on the trail turns with you; **R** faces the next step. **M** opens the Wheel. Choose any bridge
+to start at its foot, or go home to the Prism. Story roads count six stones each, not motes. When the trail asks
+you to look, use the named Lens; the climb may need a different one. Your declared colour is a guess, not a class.
+
+**Echoes are optional.** Wake any of the other nine spirits with five motes, then walk beyond the shrine. Listen,
+carry the note, and walk to the diamond or the ring. Interacting there decides which story remains. The Wheel now
+returns you to this place, a second colour enters your scarf, and your Journal remembers the result. The action can
+count toward your Aura, within the same small-act cap as other side stories. There is no correct personality.
+
+![At Sunrise Gate, the Wanderer can carry a note to a diamond or a ring.](docs/media/echoes.jpg)
+
 ## Get it on your device
 
 - **Windows:** [`Chromatica-Windows-Setup.exe`](https://github.com/juw12/chromatica/releases/download/desktop/Chromatica-Windows-Setup.exe) (no admin needed; if Windows says it protected your PC, choose *More info → Run anyway*), or without installing [`Chromatica-Windows-Portable.zip`](https://github.com/juw12/chromatica/releases/download/desktop/Chromatica-Windows-Portable.zip).
@@ -88,6 +102,7 @@ The Windows, Mac and Android apps are the web app in its own window ([`desktop/`
 | Walk | WASD or the arrow keys (Shift to run) | the stick on the left | left stick |
 | Look | drag with the mouse, wheel to zoom | drag anywhere else | right stick |
 | Jump, glide | Space; hold it in the air | the arrow button; hold it | A; hold it |
+| Face the next step | R | tap the trail above | RB |
 | Chime | F | the bell button | X |
 | Lens: next, or one by number | Q, or 1 2 3 (or click the Lens in the HUD) | the eye button | LB |
 | Journal | J | the book button | from the pause menu |
@@ -132,6 +147,10 @@ design document. `lab/chromatica-colour-test.html` is the colour system on its o
 button so results come back without a server.
 
 ## Tests
+
+The regression paths include all 18 Echo outcomes, continuing a legacy save, map and pause input, and the real
+service worker after an offline reload. Automated coverage uses fixtures and is not a substitute for observing a
+first-time player. A measured frame time is specific to that machine, resolution and workload.
 
 ```
 pip install playwright

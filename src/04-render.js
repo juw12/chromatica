@@ -20,8 +20,8 @@
 
   const LEVELS = {
     high: { bloom: 6, samples: 4, particles: 1, deskDpr: 2, phoneDpr: 2.5 },
-    balanced: { bloom: 5, samples: 2, particles: 0.75, deskDpr: 1.5, phoneDpr: 2 },
-    battery: { bloom: 4, samples: 2, particles: 0.5, deskDpr: 1.25, phoneDpr: 1.5 },
+    balanced: { bloom: 4, samples: 2, particles: 0.75, deskDpr: 1.5, phoneDpr: 2 },
+    battery: { bloom: 3, samples: 2, particles: 0.5, deskDpr: 1.25, phoneDpr: 1.5 },
   };
   R.LEVELS = LEVELS;
   R.cfg = () => LEVELS[R.level];
@@ -44,6 +44,14 @@
     vec3 pre(vec3 c){ float br = max(c.r, max(c.g, c.b)); float soft = clamp(br - uThreshold + uKnee, 0.0, 2.0 * uKnee);
       soft = soft * soft / (4.0 * uKnee + 1e-4); float k = max(soft, br - uThreshold) / max(br, 1e-4); return c * k; }
     void main(){ vec2 h = uTexel;
+      // A 4:1 first pass uses four bilinear footprints; together they cover all
+      // sixteen source pixels, so small lights don't disappear as you move.
+      if (uPrefilter > 1.5) {
+        vec3 taps = texture2D(tSrc, vUv - h).rgb + texture2D(tSrc, vUv + h).rgb;
+        taps += texture2D(tSrc, vUv + vec2(h.x, -h.y)).rgb + texture2D(tSrc, vUv - vec2(h.x, -h.y)).rgb;
+        gl_FragColor = vec4(pre(taps * 0.25), 1.0);
+        return;
+      }
       vec3 s = texture2D(tSrc, vUv).rgb * 4.0;
       s += texture2D(tSrc, vUv - h).rgb; s += texture2D(tSrc, vUv + h).rgb;
       s += texture2D(tSrc, vUv + vec2(h.x, -h.y)).rgb; s += texture2D(tSrc, vUv - vec2(h.x, -h.y)).rgb;
@@ -59,11 +67,14 @@
     uniform float uCA; uniform float uGrain; uniform float uTime; uniform float uFlash; uniform vec3 uFlashColor;
     uniform float uSat; uniform float uFade; uniform float uVignette; uniform float uHurt; uniform vec3 uLensCol; uniform float uLensAmt; uniform float uLensKind; varying vec2 vUv;
     vec3 aces(vec3 x){ return clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14), 0.0, 1.0); }
-    float hash(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+    float hash(vec2 p){
+      // Interleaved grain: a multiply and two fractional parts instead of a sine per pixel.
+      return fract(52.982 * fract(dot(p, vec2(0.06711, 0.00584))));
+    }
     void main(){ vec2 d = vUv - 0.5; vec3 c; vec2 o = vec2(0.0);
       if (uLensKind > 0.5 && uLensKind < 1.5) o = vec2(sin(vUv.y * 70.0 + uTime * 5.0), cos(vUv.x * 55.0 + uTime * 4.0)) * 0.0012 * uLensAmt;
       if (uCA > 0.0001) { c.r = texture2D(tScene, vUv + o - d * uCA).r; c.g = texture2D(tScene, vUv + o).g; c.b = texture2D(tScene, vUv + o + d * uCA).b; }
-      else c = texture2D(tScene, vUv).rgb;
+      else c = texture2D(tScene, vUv + o).rgb;
       c += texture2D(tBloom, vUv).rgb * uBloom;
       c = aces(c * uExposure);
       float l = dot(c, vec3(0.2126, 0.7152, 0.0722)); c = mix(vec3(l), c, uSat);
@@ -72,11 +83,11 @@
         c = mix(c, tint, uLensAmt * 0.6); c += uLensCol * smoothstep(0.5, 1.0, r) * uLensAmt * 0.04;
         if (uLensKind > 1.5 && uLensKind < 2.5) { vec2 f = fract(gl_FragCoord.xy / 30.0); c += uLensCol * min(1.0, step(f.x, 0.035) + step(f.y, 0.035)) * 0.05 * uLensAmt; }
         if (uLensKind > 2.5) c += uLensCol * pow(r, 2.0) * (0.1 + 0.03 * sin(uTime * 2.0)) * uLensAmt; }
-      c *= mix(1.0, smoothstep(0.95, 0.2, r), uVignette);
+      c *= mix(1.0, (1.0 - smoothstep(0.2, 0.95, r)), uVignette);
       c = mix(c, vec3(0.55, 0.0, 0.05), uHurt * smoothstep(0.25, 0.75, r));
       c = mix(c, uFlashColor, uFlash);
-      c = pow(c, vec3(1.0 / 2.2));
-      c += (hash(vUv * 731.0 + fract(uTime)) - 0.5) * uGrain;
+      c = pow(max(c, vec3(0.0)), vec3(1.0 / 2.2));
+      c += (hash(gl_FragCoord.xy + fract(uTime) * 97.0) - 0.5) * uGrain;
       c *= 1.0 - uFade;
       gl_FragColor = vec4(c, 1.0); }`;
 
@@ -172,8 +183,11 @@
     p.w = W;
     p.h = H;
     p.scene.setSize(W, H);
-    let mw = W;
-    let mh = H;
+    // The scene and AA stay full resolution. In the two lighter modes, skip
+    // just the most expensive pair of buffers in the diffuse glow pyramid.
+    const divisor = R.level === 'high' ? 1 : 2;
+    let mw = Math.floor(W / divisor);
+    let mh = Math.floor(H / divisor);
     for (let i = 0; i < 6; i++) {
       mw = Math.max(1, Math.floor(mw / 2));
       mh = Math.max(1, Math.floor(mh / 2));
@@ -225,7 +239,7 @@
     for (let i = 0; i < levels; i++) {
       p.down.uniforms.tSrc.value = src.texture;
       p.down.uniforms.uTexel.value.set(1 / src.width, 1 / src.height);
-      p.down.uniforms.uPrefilter.value = i === 0 ? 1 : 0;
+      p.down.uniforms.uPrefilter.value = i === 0 ? (R.level === 'high' ? 1 : 2) : 0;
       r.setRenderTarget(p.mips[i]);
       r.render(p.quadScene, p.cam);
       src = p.mips[i];
