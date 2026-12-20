@@ -314,7 +314,9 @@
       if (P.stride > 1) {
         P.stride -= 1;
         P.steps = (P.steps || 0) + 1;
-        CH.Audio.step(Math.min(1, hs / RUN));
+        const r = Math.hypot(P.pos.x, P.pos.z);
+        const realm = r > W.lakeR - 10 ? CH.REALMS[W.sector(P.pos.x, P.pos.z)] : null;
+        CH.Audio.step(Math.min(1, hs / RUN), realm ? realm.land : 'bridge');
       }
     }
     /* the camera turns gently behind the walker when you are not steering it */

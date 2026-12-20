@@ -24,6 +24,7 @@
   /* Strain per second through a Lens that is not free, recovery per second, the cost of reaching for a colour
      that is not yours, and the level a tired eye must fall to before a Lens works again */
   const STRAIN = { cost: 5, recover: 12, stretch: 20, unlock: 50 };
+  const E_PATIENCE_START = 6;
   const LENS_TIME_CAP = 60;
 
   /* each story road hides one thing: one Lens shows it, another shows the way up to it */
@@ -690,7 +691,7 @@
 
   /* ---------- Resonance encounters ---------- */
   const knotsHtml = (st) => {
-    const pips = Array.from({ length: st.E.patience }, (_, i) => '<i class="pip' + (i < st.patience ? ' on' : '') + '"></i>').join('');
+    const pips = Array.from({ length: st.max }, (_, i) => '<i class="pip' + (i < st.patience ? ' on' : '') + '"></i>').join('');
     const knots = st.knots.map((k) => (k.hidden
       ? '<span class="knot hid">' + esc(CH.t('hiddenKnot')) + '</span>'
       : '<span class="knot' + (k.loose ? ' done' : '') + '"><i class="dot" style="background:' + K.C[k.c].hex + '"></i>' + esc(tx(k.need)) + ' (' + colName(k.c) + ')</span>')).join('');
@@ -774,11 +775,14 @@
     loosen(st, k);
     return { line: tx(k.line), sound: 'loose' };
   };
+  /* the first encounter you meet is the most patient: 6, then 5, then 4 (each one is winnable by looking closer) */
+  Q.patienceFor = (ch) => Math.max(4, E_PATIENCE_START - STORY.filter((c) => c !== ch && Q.won(c)).length);
   Q.start = (ch) => {
     const E = ENCOUNTERS[ch];
     const seen = D().encSeen[ch] || [];
+    const patience = Q.patienceFor(ch);
     return {
-      ch, E, patience: E.patience, looked: false, used: {}, turns: 0,
+      ch, E, patience, max: patience, looked: false, used: {}, turns: 0,
       knots: E.knots.map((k, i) => ({ c: k.c, need: k.need, line: k.line, i, hidden: k.hidden && !seen.includes(i), loose: false })),
     };
   };

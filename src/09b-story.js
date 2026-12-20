@@ -255,6 +255,24 @@
     ctx.fillStyle = '#07070c';
     ctx.fill();
   }
+  /* how your strongest colour moved: after the prologue, then after each road, in the order you walked them */
+  function journeyHtml(acts) {
+    const sorted = acts.slice().sort((a, b) => (a.at || 0) - (b.at || 0));
+    const marks = [];
+    const prologueDone = K.CHAPTERS.prism.every((mi) => sorted.some((a) => a.i === mi));
+    if (prologueDone) marks.push({ name: CH.t('prologueName'), upto: Math.max(...K.CHAPTERS.prism.map((mi) => sorted.findIndex((a) => a.i === mi))) });
+    STORY_REGIONS.forEach((ch) => {
+      const idx = K.CHAPTERS[ch].map((mi) => sorted.findIndex((a) => a.i === mi));
+      if (idx.every((x) => x >= 0)) marks.push({ name: tx(K.MOMENTS[K.CHAPTERS[ch][0]].at), upto: Math.max(...idx) });
+    });
+    if (marks.length < 2) return '';
+    marks.sort((a, b) => a.upto - b.upto);
+    const steps = marks.map((m) => {
+      const c = K.reading(sorted.slice(0, m.upto + 1)).primary;
+      return '<span class="step"><i class="dot" style="background:' + K.C[c].hex + '"></i><b>' + esc(m.name) + '</b> ' + K.C[c].name + '</span>';
+    });
+    return '<p class="kicker">' + CH.t('journeyKicker') + '</p><p class="journey">' + steps.join('<span class="arrow"> → </span>') + '</p>';
+  }
   CH.UI.mirror = () => {
     const box = $('mirror-body');
     const acts = Story.acts().filter((a) => K.CHAPTERS.prism.includes(a.i) || STORY_REGIONS.some((r) => K.CHAPTERS[r].includes(a.i)));
@@ -285,7 +303,7 @@
         '<p class="kicker">' + CH.t('shadows') + '</p><p>' + esc(tx(P.shadow)) + '</p>' +
         '<p class="kicker">' + CH.t('blind') + '</p><p>' + R.blind.map((c) => K.C[c].name).join(', ') + '</p>' +
         '<p class="kicker">' + CH.t('lean') + '</p><ul>' + leans + '</ul>' +
-        '<p class="kicker">' + CH.t('mirrorSelf') + '</p><p>' + esc(self) + '</p>' + (CH.Quest ? CH.Quest.mirrorHtml() + CH.Quest.helpedHtml() : '') +
+        '<p class="kicker">' + CH.t('mirrorSelf') + '</p><p>' + esc(self) + '</p>' + journeyHtml(acts) + (CH.Quest ? CH.Quest.mirrorHtml() + CH.Quest.helpedHtml() : '') +
         '<p class="kicker">' + CH.t('bonds') + '</p><p class="dim">' + esc(CH.t('compNote')) + '</p>' + comps;
       wheel($('mirror-wheel'), R.comp);
       box.dataset.primary = R.primary;

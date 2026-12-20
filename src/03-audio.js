@@ -370,9 +370,15 @@
   }
 
   /* ---------- sounds of walking the Wheel ---------- */
-  A.step = (vol) => {
+  const GROUND = {
+    dunes: ['lowpass', 1800, 0.09, 0.8], terraces: ['bandpass', 1200, 0.05, 1.2], ridges: ['bandpass', 900, 0.05, 1.6], rolling: ['lowpass', 600, 0.07, 0.7],
+    meadow: ['lowpass', 500, 0.08, 0.6], peaks: ['bandpass', 1500, 0.04, 1.8], craters: ['bandpass', 1100, 0.05, 1.4], coast: ['highpass', 1400, 0.1, 0.7],
+    shallows: ['highpass', 2200, 0.12, 0.6], hills: ['lowpass', 700, 0.06, 0.8], mesa: ['bandpass', 800, 0.04, 2], plain: ['lowpass', 650, 0.06, 0.7],
+  };
+  A.step = (vol, land) => {
     if (!A.ctx) return;
-    noiseHit(A.ctx.currentTime, 0.06, 'lowpass', 700 + Math.random() * 500, 0.045 * (vol || 1), A.sfx, 0.7);
+    const g = GROUND[land] || ['lowpass', 900, 0.06, 0.7];
+    noiseHit(A.ctx.currentTime, g[2], g[0], g[1] * (0.85 + Math.random() * 0.3), 0.045 * (vol || 1), A.sfx, g[3]);
   };
   A.jump = () => {
     if (!A.ctx) return;

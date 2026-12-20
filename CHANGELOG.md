@@ -2,6 +2,12 @@
 
 Generated from versions.json by scripts/make_changelog.py. Do not edit by hand.
 
+## 3.7.0 (2026-12-21): A difficulty curve, your colours along the way, footsteps that sound like the ground
+
+- The people in the shadows grow less patient as you go: the first you reach has 6 patience, the second 5, the third 4
+- The Mirror shows how your strongest colour moved: after the prologue, then after each road, in the order you walked them
+- Footsteps sound like the ground under them: sand, stone, grass, shallow water and the bridges
+
 ## 3.6.0 (2026-12-21): Teaching and a Controls page
 
 - The first-steps tutorial now teaches the Lens once, right after the chime (Q, the eye button or LB)

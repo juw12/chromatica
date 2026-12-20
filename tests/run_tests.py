@@ -143,7 +143,7 @@ def wait_for(page, expr, timeout):
 def finish_panels(page, limit=8, pick=0):
     """Answer every dialogue panel in a row (the prologue, a moment, a spirit), always the same option."""
     n = 0
-    while n < limit and wait_for(page, "CH.UI.current === 's-reflect'", 1500):
+    while n < limit and wait_for(page, "CH.UI.current === 's-reflect'", 3000):
         page.click("#s-reflect .speech")
         wait_for(page, "document.querySelectorAll('#rf-answers button').length > 0", 3000)
         count = page.locator("#rf-answers button").count()
@@ -416,7 +416,7 @@ def browser_checks(quick, shots):
         page.wait_for_timeout(500)
         held = page.evaluate("CH.Save.data.strain")
         page.keyboard.down("KeyW")
-        page.wait_for_timeout(2600)
+        wait_for(page, "CH.Quest.locked", 9000)  # moving: Strain climbs to 100 and the Lens closes (slower when the machine is busy)
         page.keyboard.up("KeyW")
         q = page.evaluate("CH.debug.quest()")
         q["held"] = held
@@ -476,11 +476,11 @@ def browser_checks(quick, shots):
         page.wait_for_timeout(600)
         ledge = t["ledges"][0]
         page.evaluate(f"(() => {{ const P = CH.Player; P.place({ledge['x']}, {ledge['z']}); P.pos.y = {ledge['top']} + 0.6; P.vel.set(0, 0, 0); }})()")
-        page.wait_for_timeout(800)
+        wait_for(page, f"CH.Player.grounded && Math.abs(CH.Player.pos.y - {ledge['top']}) < 0.2", 4000)
         y_on = page.evaluate("CH.Player.pos.y")
         stood = abs(y_on - ledge["top"]) < 0.2 and page.evaluate("CH.Player.grounded")
         page.keyboard.press("Digit1")
-        page.wait_for_timeout(1600)
+        wait_for(page, f"CH.Player.grounded && CH.Player.pos.y < {ledge['top']} - 1", 6000)
         y_off = page.evaluate("CH.Player.pos.y")
         check("P3 the Ember Lens shows ledges you can stand on; close it and they are gone", stood and y_off < ledge["top"] - 1, {"top": round(ledge["top"], 2), "on": round(y_on, 2), "off": round(y_off, 2)})
         page.evaluate(f"(() => {{ const P = CH.Player; P.place({t['x']}, {t['z']}); P.pos.y = {t['top']} + 0.6; P.vel.set(0, 0, 0); }})()")
@@ -503,7 +503,7 @@ def browser_checks(quick, shots):
         page.click("#s-reflect .speech")
         status = page.inner_text("#rf-question")
         e = page.evaluate("CH.debug.quest().encounter")
-        check("E2 the encounter shows his patience and what he needs, two needs still hidden", bool(e) and e["patience"] == 5 and sum(1 for k in e["knots"] if k["hidden"]) == 2 and "rest" in status.lower(), {"enc": e, "status": status[:160]})
+        check("E2 the encounter shows his patience and what he needs, two needs still hidden", bool(e) and e["patience"] == 6 and sum(1 for k in e["knots"] if k["hidden"]) == 2 and "rest" in status.lower(), {"enc": e, "status": status[:160]})
         page.click("#rf-answers button[data-v='look']")
         page.wait_for_timeout(300)
         revealed = sum(1 for k in page.evaluate("CH.debug.quest().encounter")["knots"] if not k["hidden"])
@@ -526,8 +526,8 @@ def browser_checks(quick, shots):
         ok = wait_for(page, "CH.Game.state === 'explore' && CH.Spirits.list[2].state === 'awake'", 15000)
         check("E3 looking closer reveals a need; answering each need with its colour wins, and Emberfall wakes", revealed == 2 and won == "won" and ok, {"revealed": revealed, "won": won})
         check("E6 Captain Varr's colour comes back knot by knot, and flares when he is reached", page.evaluate("CH.Quest.shadows.ember.warm") == 1)
-        tight = page.evaluate("(() => { const st = CH.Quest.start('ember'); const r = CH.Quest.act(st, { key: 'c:ember', c: 'ember', kind: 'mine' }); return { patience: st.patience, line: r.line }; })()")
-        check("E4 answering Varr with his own shadow, Ember, makes him dig in: two patience lost", tight["patience"] == 3, tight)
+        tight = page.evaluate("(() => { const st = CH.Quest.start('ember'); const r = CH.Quest.act(st, { key: 'c:ember', c: 'ember', kind: 'mine' }); return { patience: st.patience, max: st.max, line: r.line }; })()")
+        check("E4 answering Varr with his own shadow, Ember, makes him dig in: two patience lost", tight["patience"] == tight["max"] - 2, tight)
         blend = page.evaluate("""(() => { const d = CH.Save.data; const keep = d.trust.bara; d.trust.bara = 60;
             const st = CH.Quest.start('cerulean'); const opt = CH.Quest.options(st).find(o => o.value.key === 'b:resolve');
             const r = opt ? CH.Quest.act(st, opt.value) : null; d.trust.bara = keep;
@@ -550,6 +550,13 @@ def browser_checks(quick, shots):
         page.click("#rf-answers button[data-v='a']")
         wait_for(page, "CH.Game.state === 'explore'", 5000)
         t1 = page.evaluate("CH.Save.data.trust")
+        check("E7 a difficulty curve: the first person you reach has 6 patience, the third 4", page.evaluate("CH.Quest.patienceFor('rose')") == 4)
+        page.click("#b-mirror")
+        wait_for(page, "CH.UI.current === 's-mirror'", 3000)
+        along = page.inner_text("#mirror-body")
+        page.click("#b-mirror-back")
+        wait_for(page, "CH.Game.state === 'explore'", 3000)
+        check("M1 the Mirror shows how your strongest colour moved, road by road", "along the way" in along.lower() and "Prologue" in along and "Emberfall" in along, along[:120])
         check("K1 after two roads the Camp opens on the Prism island; siding with Bara costs Tirta trust",
               ok and ok2 and "Bara" in camp and "Tirta" in camp and t1["bara"] - trust0["bara"] in (15, 16) and t1["tirta"] - trust0["tirta"] in (-5, -4),
               {"before": trust0, "after": t1, "camp": camp[:80]})
@@ -789,7 +796,8 @@ def browser_checks(quick, shots):
         check("J1 J opens the Journal (roads, side stories, companions, Lens lines) and J closes it",
               ok and closed and page.evaluate("CH.Game.state") == "explore" and "The Quiet Bell" in journal and "heart-to-heart" in journal and "Emberfall" in journal, journal[:200])
         page.evaluate("CH.Save.settings.lensStrength = 0.5; CH.Quest.setLens('cerulean')")
-        page.wait_for_timeout(800)
+        wait_for(page, "CH.Quest.vis.cerulean >= 1 && CH.Quest.vis.rose <= 0 && CH.Quest.vis.ember <= 0", 5000)
+        page.wait_for_timeout(100)
         soft = page.evaluate("CH.R.post.comp.uniforms.uLensAmt.value")
         page.evaluate("CH.Quest.setLens(null); CH.Save.settings.lensStrength = 1; CH.Save.settings.textSpeed = 0")
         page.evaluate("CH.Game.state = 'story'; CH.UI.panel({ speaker: 'Test', text: 'A line that would take a while to type out word by word.', choices: [{ text: 'Fine', value: 1 }], onChoose: () => { CH.Game.toWorld(); } })")

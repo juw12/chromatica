@@ -212,6 +212,11 @@ body.no-glyphs .glyph { display: none; }
 #mirror-body ul { margin: 6px 0 0; padding-left: 18px; }
 #mirror-body li { margin-bottom: 4px; }
 .center { text-align: center; }
+.journey { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 4px; }
+.journey .step { display: inline-flex; align-items: center; gap: 6px; }
+.journey .step b { font-weight: 600; }
+.journey .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+.journey .arrow { color: var(--muted); }
 .bond { border-top: 1px solid var(--line); padding: 10px 0 4px; }
 .meter { display: flex; align-items: center; gap: 10px; margin: 6px 0; }
 .meter span { width: 74px; font-size: 13px; color: var(--muted); }

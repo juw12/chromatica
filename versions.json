@@ -1,6 +1,16 @@
 {
   "releases": [
     {
+      "version": "3.7.0",
+      "date": "2026-12-21",
+      "title": "A difficulty curve, your colours along the way, footsteps that sound like the ground",
+      "changes": [
+        "The people in the shadows grow less patient as you go: the first you reach has 6 patience, the second 5, the third 4",
+        "The Mirror shows how your strongest colour moved: after the prologue, then after each road, in the order you walked them",
+        "Footsteps sound like the ground under them: sand, stone, grass, shallow water and the bridges"
+      ]
+    },
+    {
       "version": "3.6.0",
       "date": "2026-12-21",
       "title": "Teaching and a Controls page",
