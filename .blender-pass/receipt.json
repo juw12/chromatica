@@ -3,9 +3,9 @@
   "inputs": {
     ".blender-pass/manifest.json": "52a5194642d084d5204a5953e101d7b5f792fb02ca4d0cc8b20c80324f7b886a",
     ".blender-pass/source/Suzu.blend": "22ac27880fe1417f7540ab97e960dd9d4bff1918754cf9cb0d7967d536bdbccd",
-    "art/lanternwake/Lanternwake-Props.blend": "325ad94dd1fa6b86eff62d8cf0cefdc460e0002c011805d639a71be11a3b6435",
+    "art/lanternwake/Lanternwake-Props.blend": "eae27d3c8eac46c3a4b04afbd1626f9fd62b02bf864090c9480d20828e1c02cb",
     "art/lanternwake/build_props.py": "050bbf28ad4554572a6c3addadc52e8d177e8b2a09bc2efc9e3d34eaac1d7161",
-    "art/lanternwake/export_props.py": "1b853efebb96656ae0f4f327056148b22f90560238edff3373e7f7492771896e",
+    "art/lanternwake/export_props.py": "70056df2cfb2698626658ca81b87ac246c9a2cff56bab812d9cb9af94298d872",
     "art/nightjar/Chromatica-Nightjar.blend": "0ab46f8674d26f2cf45a0de156fc2484b9ced96f553bdbb24a7349af8fd44a25",
     "art/nightjar/export.py": "9ca2528d186bd78e9c4438c3f564abc43e9d0bb1562c51ed408b7a74d18d21b5",
     "art/nightjar/nightjar.py": "2ae80171543e04b0846897d2b5446567ceb23bb5f395eefda06db77690102cbc",
@@ -23,9 +23,9 @@
     "src/09g-harbours.js": "7d1225fcc765a814a3b848a117c2ecfbe0d2d236382570a66ce49ff12424f43e",
     "src/09h-lanterns.js": "7160e436084c3bd9c75aa1637c569ccb2f0a9bc44c3cccf1d18000dd994c76bd",
     "src/09k-nightjar-data.js": "6aa7eb691789e341b66cae4fd99a4d6f14540978cddf5ed9662761ac5b4af0da",
-    "src/09k-nightjar.js": "20f199a34d7909980750369ced69a6459ce0238dd3cc50c18388fc2e26286c4a",
-    "src/09l-wake.js": "ea8bfd90a45d834710050b4516defc3959035a0b735ddccee9eb172359a17c35",
-    "src/09m-channel.js": "dd60a853be0c8507371227c3b3b31bdb9e2f34dc0790817724825324b37cb0a8"
+    "src/09k-nightjar.js": "0eec82bb00e530045fc172ac503e20cb8000c884f74256adee2e04c4dbf411f1",
+    "src/09l-wake.js": "ac2ae98a969467ce185c4c03c8f6a48650fd88b18608a82e204ddb8adcd78764",
+    "src/09m-channel.js": "eb64b528c09006c2a99cf6d03b66a73a0904acd75a03227fff3ead87610d86e7"
   },
   "opened": {
     ".blender-pass/source/Suzu.blend": {
@@ -34,9 +34,9 @@
       "vertices": 974
     },
     "art/lanternwake/Lanternwake-Props.blend": {
-      "mesh_objects": 36,
-      "triangles": 78292,
-      "vertices": 234093
+      "mesh_objects": 40,
+      "triangles": 71253,
+      "vertices": 212976
     },
     "art/nightjar/Chromatica-Nightjar.blend": {
       "animation": {

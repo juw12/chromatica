@@ -66,6 +66,7 @@
       // Poll input on every frame even when the water is at rest. Keep the
       // last displayed image under Pause; repaint only for a viewport change.
       const phase = $('s-helm').dataset.state;
+      const began = performance.now();
       CH.Wake.tick(dt,pad);
       if (CH.Game.state !== 'helm') return;
       const next = $('s-helm').dataset.state;
@@ -73,6 +74,12 @@
           (next !== 'paused' && ts-lastPortrait>=32)) {
         lastPortrait=ts;
         CH.R.render(CH.Nightjar.view);
+      }
+      // Main-thread cost of each sailing frame (input, HUD, scene and draw calls).
+      if (next === 'playing' && phase === 'playing') {
+        const cost = perf.helm || (perf.helm = []);
+        cost.push(performance.now()-began);
+        if (cost.length > 900) cost.shift();
       }
       return;
     }

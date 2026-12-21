@@ -14,30 +14,35 @@
   const slot = 'chromatica.wake.v1';
   const routes = {
     ray: {
-      lanes:[0,-2.9,-3.8,1.5,3.6,0,-3.1,1.6], need:6, half:1.94, gap:2.64, speed:7.8,
+      lanes:[0,-2.9,-3.8,2.3,3.6,-.4,-3.1,2.4], need:6, half:1.94, gap:2.64, speed:7.8, currents:[],
       line:()=>tr('The first ferry is due. The keeper needs six lights to guide it home.',
         'Perahu pertama hampir tiba. Penjaga butuh enam cahaya untuk menuntunnya pulang.'),
+      event:()=>tr('The keepers release the sky lanterns.','Para penjaga melepas lentera langit.'),
       thanks:()=>tr('A small hand waves from the first ferry. You wave back.',
         'Tangan kecil melambai dari perahu pertama. Kamu membalas lambaian itu.')
     },
     ember: {
-      lanes:[-1.7,3.3,3.9,-2.4,-3.6,0,3.9,-1.7,-3,2.7], need:7, half:1.65, gap:2.03, speed:9.2,
+      lanes:[-1.7,3.3,3.9,-2.4,-3.6,0,3.9,-1.7,-3,2.7], need:7, half:1.65, gap:2.03, speed:9.2, currents:[[3,5,-2.2]],
       line:()=>tr('Cinder fires the kilns in pairs. Listen for the quick second beat.',
         'Cinder menyalakan dua tungku sekaligus. Dengarkan ketukan kedua yang cepat.'),
+      event:()=>tr('Cinder: the kilns are firing! Follow the glow.','Cinder: tungku menyala! Ikuti cahayanya.'),
       thanks:()=>tr('A cup, still warm. Cinder stamped the shape of your wake in its clay.',
         'Cangkir yang masih hangat. Cinder menorehkan jejak perahumu di tanah liatnya.')
     },
     cerulean: {
-      lanes:[0,2.6,-1,-3.6,1.9,3.3,-2.7,.8,-3.3,2.6,-1.6,0], need:9, half:1.58, gap:2.24, speed:8.8,
+      lanes:[0,2.6,-1,-3.6,1.9,3.3,-2.7,.8,-3.3,2.6,-1.6,0], need:9, half:1.58, gap:2.24, speed:8.8, currents:[[2,4,1.7],[7,9,-1.9]],
       line:()=>tr('Kestrel tied the gates to kites. Follow them as they drift with the wind.',
         'Kestrel mengikat gerbang ke layang-layang. Ikuti gerbang yang tertiup angin.'),
+      event:()=>tr('Kestrel: here comes the great kite!','Kestrel: itu layang-layang raksasa!'),
       thanks:()=>tr('One last kite dips its tail to the water. A sailor’s bow, says Kestrel.',
         'Layang-layang terakhir menyentuh air dengan ekornya. Salam pelaut, kata Kestrel.')
     },
     rose: {
       lanes:[-1.3,3.7,-3.7,0,2.8,-2.9,-3.8,3.1,0,-3.5,3.5,1.7,-2.9,0], need:11, half:1.38, gap:1.9, speed:10.2,
+      currents:[[2,3,-1.4],[6,8,1.6],[10,12,-1.6]],
       line:()=>tr('Briar’s garden is in bloom. The arches sway and the tide picks up after dusk.',
         'Kebun Briar berbunga. Gerbang bergoyang dan arus makin cepat setelah senja.'),
+      event:()=>tr('Briar: the floating orchard is drifting by.','Briar: kebun terapung sedang lewat.'),
       thanks:()=>tr('Briar slips a petal into your logbook. Years later it still smells of salt.',
         'Briar menyelipkan kelopak di buku perjalananmu. Bertahun-tahun kemudian, aromanya masih asin.')
     }
@@ -68,6 +73,8 @@
     if (entry.hits===count(port) && entry.echo>=Math.ceil(count(port)/2)) return 2;
     return entry.hits>=course(port).need ? 1 : 0;
   };
+  // True once every crossing is built and uploaded, before any run can stall on it.
+  W.warm = () => !!channel && ports.every(p=>channel.ready(p));
   W.title = () => {
     const total = ports.filter(p=>W.award(p)).length;
     word('wake-earned', total ? tr(`${total} / 4 bells`,`${total} / 4 lonceng`) : tr('Quick play','Main cepat'));
@@ -173,11 +180,14 @@
     lane=promenade(group,batch,lantern);
     load();
     CH.Nightjar.bells(port=>{
+      // A plain bell takes the harbour colour; gold adds a gilded rim, a halo and a star.
       const bell=batch();
-      lantern(bell,0,-.17,0,.50,port.accent);
-      bell.spar([0,0,0],[0,-.1,0],.018,'#ffce85',2.4);
+      lantern(bell,0,-.2,0,.64,port.accent);
+      bell.spar([0,0,0],[0,-.12,0],.02,'#ffce85',2.4);
       const gold=batch();
-      gold.rim(0,-.18,0,.211,.018,'#ffc34f',3.2);
+      gold.rim(0,-.24,0,.27,.034,'#ffc34f',3.6);
+      gold.rim(0,-.24,0,.37,.012,'#fff0b8',3.2);
+      gold.gem(0,.17,0,.09,.22,'#ffd76a',4.4);
       return [bell.mesh('Ship bell / '+port.name),gold.mesh('Gold rim / '+port.name)];
     });
     notes=[46,58.5,70].map((z,i)=>{
@@ -286,6 +296,10 @@
     word('wake-line',message);
     word('wake-task',task);
     word('wake-record',record);
+    for (const target of ports) {
+      const mine=best(target);
+      word('wake-best-'+target.id, mine.hits ? `${mine.hits}/${count(target)} · ${mine.echo} ${echoWord(mine.echo)}` : tr('Not sailed','Belum'));
+    }
     word('wake-start',pause ? tr('Resume','Lanjutkan') : end ? tr('Sail again','Ulangi') : tr('Set sail','Berlayar'));
     $('wake-next').hidden=!pause && (!end || run.story);
     word('wake-next',pause ? tr('Restart','Mulai lagi') : tr('Routes','Rute'));
@@ -306,6 +320,7 @@
     if (run.priorPause) A.pause(false);
     chart('chart');
     channel.portrait(0,run.port);
+    channel.prepare(run.port,course(run.port));
   };
   function leave() {
     if (!run) return;
@@ -373,8 +388,9 @@
       });
       Object.assign(run,{
         marks,next:0,t:0,x:0,v:0,hits:0,echo:0,chain:0,delay:0,
-        spec,record:false,upgraded:false,pad:device==='pad' && CH.Player.padConnected,flare:0
+        spec,record:false,upgraded:false,pad:device==='pad' && CH.Player.padConnected,flare:0,flow:0,eventAt:0,missFlash:0,noticeFor:0
       });
+      run.currents=spec.currents.map(([a,b,push])=>({from:marks[a].at-1.1,to:marks[b].at,push,told:false}));
       A.playSong(run.port.r,{intensity:1});
       A.ui('select');
       channel.launch(run);
@@ -386,6 +402,8 @@
       $('wake-right').setAttribute('aria-label',tr('Steer right','Belok kanan'));
       $('wake-bell').setAttribute('aria-label',tr('Ring for an echo','Bunyikan untuk gema'));
       feedback('',0);
+      notice('',0);
+      delete $('wake-radar').dataset.miss;
     }
     setMode('playing');
     $('wake-bell').focus({preventScroll:true});
@@ -414,6 +432,11 @@
     word('wake-echo',text);
     $('wake-echo').classList.toggle('show',!!text);
   }
+  function notice(text,seconds) {
+    run.noticeFor=seconds;
+    word('wake-event',text);
+    $('wake-event').classList.toggle('show',!!text);
+  }
   function cross(mark,x) {
     const hit=Math.abs(mark.x-x)<=mark.half;
     mark.lit=hit;
@@ -430,7 +453,12 @@
     } else {
       run.chain=0;
       A.ui('back');
-      feedback(tr('Missed · keep sailing','Terlewat · lanjutkan'),.84);
+      // Say which side and by how much, so a miss teaches the next correction.
+      const off=x-mark.x, by=Math.max(.1,Math.abs(off)-mark.half), left=off<0;
+      feedback(tr(`Missed · ${by.toFixed(1)} m too far ${left?'left':'right'}`,
+        `Terlewat · ${by.toFixed(1)} m terlalu ke ${left?'kiri':'kanan'}`),1.1);
+      $('wake-radar').dataset.miss=left?'left':'right';
+      run.missFlash=.75;
     }
     $('wake-song').children[mark.i].className=hit ? (mark.pulse ? 'gold' : 'lit') : 'miss';
     run.next++;
@@ -446,17 +474,25 @@
   function step(dt,pad) {
     const {port,marks,spec,quiet}=run;
     const before=run.x;
+    const advance=dt*(quiet ? .82 : 1);
+    // A current is a second thing to read: it pushes the hull sideways while it runs.
+    const flowing=run.currents.find(c=>run.t>=c.from && run.t<c.to);
+    run.flow+=((flowing ? flowing.push : 0)-run.flow)*(1-Math.exp(-dt*2.6));
+    if (flowing && !flowing.told) {
+      flowing.told=true;
+      const left=flowing.push<0;
+      notice(left ? tr('A current pulls left  ←','Arus menarik ke kiri  ←') : tr('A current pulls right  →','Arus menarik ke kanan  →'),1.9);
+    }
     const accel=rudder(pad)*7.65;
     run.v+=(accel-run.v)*(1-Math.exp(-dt*12.2));
-    run.x=U.clamp(run.x+dt*run.v,-5.2,5.2);
+    run.x=U.clamp(run.x+dt*run.v+advance*run.flow,-5.2,5.2);
     if (Math.abs(run.x)>=5.2) run.v=0;
-    // Smaller motion mode keeps steering and all rewards, but eliminates banking,
-    // horizon motion and bursts, and gives a little longer to read the channel.
-    const advance=dt*(quiet ? .82 : 1);
     run.t+=advance;
     run.flare=Math.max(0,run.flare-dt*1.48);
     run.delay-=dt;
     if (run.toast>0 && (run.toast-=dt)<=0) feedback('',0);
+    if (run.noticeFor>0 && (run.noticeFor-=dt)<=0) notice('',0);
+    if (run.missFlash>0 && (run.missFlash-=dt)<=0) delete $('wake-radar').dataset.miss;
     const drift=port.id==='cerulean' ? 1.12 : port.id==='rose' ? .77 : 0;
     for (const mark of marks) {
       mark.z=(run.t-mark.at)*spec.speed;
@@ -469,35 +505,51 @@
       const crossing=advance>0 ? U.clamp(1-(run.t-current.at)/advance,0,1) : 1;
       cross(current,U.lerp(before,run.x,crossing));
     }
+    // Each harbour stages its own moment at the halfway arch.
+    if (!run.eventAt && run.next>=Math.floor(marks.length/2)) {
+      run.eventAt=run.t;
+      notice(spec.event(),2.6);
+      A.stir();
+    }
     if (run.t>marks[marks.length-1].at+1.48) return finish();
     const next=marks[run.next];
     hud(next);
     if (dt && Math.floor(run.t*6)!==Math.floor((run.t-advance)*6)) A.glide(.16+.024*Math.abs(run.v));
     channel.draw(run,next,dt);
   }
+  // Write to the page only when a value changes; per-frame style churn costs frames.
+  const painted={};
+  const paint=(key,value,apply)=>{
+    if (painted[key]!==value) {
+      painted[key]=value;
+      apply(value);
+    }
+  };
   function hud(next) {
     const {x,hits,spec,echo}=run;
-    const goal=hits<spec.need ? tr(`Goal ${spec.need}`,`Target ${spec.need}`) : tr('Bell earned','Lonceng diraih');
-    word('wake-count',`${hits} / ${run.marks.length}` + tr(' lit',' menyala'));
+    const goal=hits<spec.need ? tr(`Light ${spec.need} for the bell`,`Nyalakan ${spec.need} untuk lonceng`) : tr('Bell earned','Lonceng diraih');
+    word('wake-count',`${hits} / ${run.marks.length}` + tr(' arches lit',' gerbang menyala'));
     word('wake-target',goal+(echo ? `  ·  ${echo} `+echoWord(echo) : ''));
     const lit=!!awake(next);
     const bell=$('wake-bell');
-    bell.classList.toggle('ready',lit);
+    paint('ready',lit,v=>bell.classList.toggle('ready',v));
     const label=lit ? tr('Ring!','Bunyikan!') : chime();
-    if (bell.lastElementChild.textContent!==label) bell.lastElementChild.textContent=label;
-    $('wake-radar').hidden=!next;
+    paint('ring',label,v=>{ bell.lastElementChild.textContent=v; });
+    paint('radar',!next,v=>{ $('wake-radar').hidden=v; });
     if (!next) {
       word('wake-hint',tr('Going ashore','Menuju darat'));
       return;
     }
     const percent=v=>((v+6.8)/13.6*100).toFixed(2)+'%';
     const band=$('wake-range');
-    band.style.left=percent(next.x-next.half);
-    band.style.width=(next.half/6.8*100).toFixed(1)+'%';
-    $('wake-needle').style.left=percent(x);
+    paint('left',percent(next.x-next.half),v=>{ band.style.left=v; });
+    paint('width',(next.half/6.8*100).toFixed(1)+'%',v=>{ band.style.width=v; });
+    paint('needle',percent(x),v=>{ $('wake-needle').style.left=v; });
     const aligned=Math.abs(next.x-x)<=next.half;
-    $('wake-radar').classList.toggle('aimed',aligned);
-    $('wake-song').children[run.next].className=lit ? 'now' : 'next';
+    paint('aimed',aligned,v=>$('wake-radar').classList.toggle('aimed',v));
+    const slot=$('wake-song').children[run.next];
+    const state=lit ? 'now' : 'next';
+    if (slot.className!==state) slot.className=state;
     let cue=aligned ? pilot() : (next.x>x ? tr('Steer right  →','Belok kanan  →') : tr('←  Steer left','←  Belok kiri'));
     if (aligned && lit) cue=tr(`${chime()} for an echo`,`${chime()} untuk gema`);
     else if (aligned && next.pulse) cue=tr('Hold course','Tetap lurus');
@@ -522,6 +574,9 @@
     else if (CH.Nightjar.view.camera.aspect!==CH.R.camera.aspect) {
       channel.draw(run,run.marks[run.next],0);
     }
+    // Build and upload one channel per idle frame, so no run begins with a stall.
+    const waiting=ports.find(p=>!channel.ready(p));
+    if (waiting) channel.prepare(waiting,course(waiting));
     if (pad.start) start();
     else CH.UI.padMenu(pad);
   };
@@ -539,11 +594,19 @@
         chart('chart');
       }
     };
+    const banner=document.createElement('div');
+    banner.id='wake-event';
+    banner.setAttribute('aria-live','polite');
+    $('wake-cockpit').append(banner);
     $('wake-leave').onclick=leave;
     for (const port of ports) {
       const chip=document.createElement('button');
       chip.type='button';
-      chip.textContent=port.name;
+      const label=document.createElement('span');
+      label.textContent=port.name;
+      const record=document.createElement('small');
+      record.id='wake-best-'+port.id;
+      chip.append(label,record);
       chip.id='wake-'+port.id;
       chip.style.setProperty('--town',port.accent);
       chip.onclick=()=>{

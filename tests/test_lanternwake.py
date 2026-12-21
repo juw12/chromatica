@@ -18,13 +18,20 @@ PILOT = r"""({steer,bells})=>{
         if (held) key('keyup',held);
         held='';
     };
-    window.trace={inputs:0,echo:0,frames:[],done:false};
+    window.trace={inputs:0,echo:0,frames:[],done:false,said:[],events:[]};
+    let lastSaid='',lastEvent='';
     const drive=now=>{
         if (el('s-helm').dataset.state!=='playing') {
             release();
             trace.done=true;
             return;
         }
+        // Keep what the cockpit told the player: hit, miss side, currents, harbour moments.
+        const said=el('wake-echo').textContent, shown=el('wake-event').textContent;
+        if (said && said!==lastSaid) trace.said.push(said);
+        if (shown && shown!==lastEvent) trace.events.push(shown);
+        lastSaid=said;
+        lastEvent=shown;
         const band=el('wake-range').style;
         const needle=parseFloat(el('wake-needle').style.left);
         const delta=parseFloat(band.left)+parseFloat(band.width)/2-needle;
@@ -48,6 +55,61 @@ PILOT = r"""({steer,bells})=>{
             key('keydown','Space');
             key('keyup','Space');
             trace.echo++;
+        }
+        requestAnimationFrame(drive);
+    };
+    requestAnimationFrame(drive);
+}"""
+
+
+# A slower test player: it acts on what the HUD showed a quarter of a second ago,
+# never predicts motion, and steers in taps, waiting to see each tap's result.
+HUMAN = r"""({lag})=>{
+    const el=id=>document.getElementById(id);
+    const key=(type,code)=>document.dispatchEvent(new KeyboardEvent(type,{
+        code, key:code, bubbles:true,cancelable:true
+    }));
+    const seen=[];
+    let held='',releaseAt=0,nextLook=0,rangAt=-1e9,priorTime=0;
+    window.trace={inputs:0,echo:0,frames:[],done:false,said:[],events:[]};
+    let lastSaid='',lastEvent='';
+    const drive=now=>{
+        if (el('s-helm').dataset.state!=='playing') {
+            if (held) key('keyup',held);
+            trace.done=true;
+            return;
+        }
+        if (priorTime) trace.frames.push(now-priorTime);
+        priorTime=now;
+        const said=el('wake-echo').textContent, shown=el('wake-event').textContent;
+        if (said && said!==lastSaid) trace.said.push(said);
+        if (shown && shown!==lastEvent) trace.events.push(shown);
+        lastSaid=said;
+        lastEvent=shown;
+        const band=el('wake-range').style;
+        seen.push({t:now, half:parseFloat(band.width)/2, hidden:el('wake-radar').hidden,
+            delta:parseFloat(band.left)+parseFloat(band.width)/2-parseFloat(el('wake-needle').style.left),
+            ready:el('wake-bell').classList.contains('ready')});
+        while (seen.length>1 && now-seen[1].t>=lag) seen.shift();
+        const view=seen[0];
+        if (held && now>=releaseAt) {
+            key('keyup',held);
+            held='';
+            nextLook=now+lag;
+        }
+        if (now-view.t>=lag) {
+            if (!held && now>=nextLook && !view.hidden && Math.abs(view.delta)>Math.max(1.2,view.half*.35)) {
+                held=view.delta>0 ? 'ArrowRight' : 'ArrowLeft';
+                key('keydown',held);
+                trace.inputs++;
+                releaseAt=now+Math.min(600,Math.max(45,Math.abs(view.delta)/56*800));
+            }
+            if (view.ready && now-rangAt>lag+250) {
+                key('keydown','Space');
+                key('keyup','Space');
+                trace.echo++;
+                rangAt=now;
+            }
         }
         requestAnimationFrame(drive);
     };
@@ -96,25 +158,37 @@ def run(browser, path, shots):
     def best():
         return page.evaluate("JSON.parse(localStorage.getItem('chromatica.wake.v1'))")
 
-    def play(label, steer=True, bells=True):
+    def play(label, steer=True, bells=True, lag=0):
+        page.evaluate('CH.perf.helm=[]')
         start()
-        page.evaluate(PILOT, {'steer':steer,'bells':bells})
+        if lag:
+            page.evaluate(HUMAN, {'lag':lag})
+        else:
+            page.evaluate(PILOT, {'steer':steer,'bells':bells})
         if shots:
             page.wait_for_timeout(1150)
             capture(label+'-way')
         page.wait_for_function('window.trace.done', timeout=160000)
         phase('result')
         trials = page.evaluate('''() => {
-            const deltas=trace.frames.sort((a,b)=>a-b);
+            const sorted=list=>[...list].sort((a,b)=>a-b);
+            const at=(list,q)=>list.length ? +list[Math.min(list.length-1,Math.floor(list.length*q))].toFixed(2) : null;
+            const deltas=sorted(trace.frames), cost=sorted(CH.perf.helm||[]);
             return {arrows:trace.inputs, rings:trace.echo, frames:deltas.length,
-                median:deltas[Math.floor(deltas.length*.5)], p95:deltas[Math.floor(deltas.length*.95)],
+                median:at(deltas,.5), p95:at(deltas,.95), cpu50:at(cost,.5), cpu95:at(cost,.95), cpuFrames:cost.length,
                 gates:document.querySelectorAll('#wake-song i').length,
                 lit:document.querySelectorAll('#wake-song .lit,#wake-song .gold').length,
-                gold:document.querySelectorAll('#wake-song .gold').length};
+                gold:document.querySelectorAll('#wake-song .gold').length,
+                said:trace.said, events:trace.events};
         }''')
-        print(label, trials, page.inner_text('#wake-record'), flush=True)
+        summary = {k:v for k,v in trials.items() if k not in ('said','events')}
+        print(label, summary, page.inner_text('#wake-record'), flush=True)
+        print('   cockpit:', ' | '.join(trials['events']), '||', ' | '.join(trials['said'][:6]), flush=True)
         capture(label+'-result')
         assert not problems, problems
+        # Gate on the game's own main-thread cost per frame. Frame-to-frame intervals
+        # are printed too, but a busy host can deschedule a hidden browser at any time.
+        assert trials['cpuFrames']>100 and trials['cpu95']<16.7, summary
         return trials
 
     page = new_page(1312, 820)
@@ -125,6 +199,8 @@ def run(browser, path, shots):
     page.click('#b-sail')
     phase('chart')
     assert page.evaluate('document.activeElement.id')=='wake-start'
+    page.wait_for_function('CH.Wake.warm()', timeout=8000)
+    report('all four crossings built and uploaded while the chart is open')
     capture('chart')
     start()
     page.keyboard.down('ArrowLeft')
@@ -149,10 +225,12 @@ def run(browser, path, shots):
 
     page.click('#b-sail')
     missed=play('drift', False, False)
-    assert missed['lit']<6 and missed['gold']==0
+    assert missed['lit']<=3 and missed['gold']==0, missed
     assert page.inner_text('#wake-caption').lower()=='lights to find'
     assert page.evaluate('CH.Wake.award(CH.Harbours.towns[0])')==0
-    report('no-input drift cannot win')
+    misses=[s for s in missed['said'] if 'too far' in s]
+    assert misses and all(('left' in s) or ('right' in s) for s in misses), missed['said']
+    report('no-input drift cannot win; each miss names the side and distance:', misses[0])
     trial=play('bronze', True, False)
     assert trial['lit']>=6 and trial['gold']==0
     assert page.evaluate('CH.Wake.award(CH.Harbours.towns[0])')==1
@@ -167,7 +245,20 @@ def run(browser, path, shots):
         assert trial['arrows']>0 and trial['lit']==trial['gates']==total and trial['gold']==total
         assert best()[port]=={'hits':total,'echo':total}
         assert page.evaluate('port=>CH.Wake.award(CH.Harbours.port(port))',port)==2
-        report('earned gold by visible cues alone:',port)
+        moment={'ray':'sky lanterns','ember':'kilns are firing','cerulean':'great kite','rose':'floating orchard'}[port]
+        assert any(moment in e for e in trial['events']), trial['events']
+        currents=[e for e in trial['events'] if 'current pulls' in e]
+        assert bool(currents)==(port!='ray'), trial['events']
+        assert page.evaluate('p=>document.getElementById("wake-best-"+p).textContent',port)==f'{total}/{total} · {total} echoes'
+        report('earned gold by visible cues alone:',port,'· moment and',len(currents),'currents read from the cockpit')
+    for port,total,need in [('ray',8,6),('ember',10,7),('cerulean',12,9),('rose',14,11)]:
+        page.click('#wake-next')
+        phase('chart')
+        assert page.get_attribute('#wake-'+port,'aria-pressed')=='true'
+        paced=play('paced-'+port, lag=250)
+        assert paced['lit']>=need, paced
+        report(f'human-paced pilot (250 ms reaction, no prediction) earned the {port} bell:',
+               f"{paced['lit']}/{total} lit, {paced['gold']} echoes, {paced['arrows']} taps")
     page.click('#wake-leave')
     page.wait_for_selector('#b-new')
     assert story==page.evaluate('JSON.stringify(CH.Save.data)')

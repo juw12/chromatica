@@ -81,7 +81,8 @@ def main():
     for _, town in PORTS:
         named += [(f'Ferry lights / {town}', 'Channel / ' + town, 'src/09m-channel.js'),
                   (f'{town} / open gate', 'Channel / ' + town, 'src/09m-channel.js'),
-                  (f'{town} / distant gate', 'Channel / ' + town, 'src/09m-channel.js')]
+                  (f'{town} / distant gate', 'Channel / ' + town, 'src/09m-channel.js'),
+                  (f'Landmark / {town}', 'Channel / ' + town, 'src/09m-channel.js')]
         relative += [(f'Ship bell / {town}', 'Ship bells', 'src/09l-wake.js'),
                      (f'Gold rim / {town}', 'Ship bells', 'src/09l-wake.js')]
     errors = []

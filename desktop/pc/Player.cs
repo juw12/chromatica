@@ -13,9 +13,9 @@ using Microsoft.Web.WebView2.WinForms;
 [assembly: AssemblyTitle("Chromatica — Lanternwake")]
 [assembly: AssemblyProduct("Chromatica PC Playtest")]
 [assembly: AssemblyCompany("Juwen Lie")]
-[assembly: AssemblyVersion("4.0.0.6")]
-[assembly: AssemblyFileVersion("4.0.0.6")]
-[assembly: AssemblyInformationalVersion("4.0.0-preview.6 PC.4")]
+[assembly: AssemblyVersion("4.0.0.7")]
+[assembly: AssemblyFileVersion("4.0.0.7")]
+[assembly: AssemblyInformationalVersion("4.0.0-preview.7 PC.5")]
 [assembly: AssemblyCopyright("Copyright 2026 Juwen Lie")]
 
 namespace Chromatica {

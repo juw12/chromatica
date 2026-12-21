@@ -1,4 +1,4 @@
-CHROMATICA  /  LANTERNWAKE   ·   WINDOWS PLAYTEST 04
+CHROMATICA  /  LANTERNWAKE   ·   WINDOWS PLAYTEST 05
 
 Extract the entire archive to a regular folder. Open Chromatica.exe.
 Keep the three Microsoft libraries and the notices alongside it.
@@ -16,6 +16,9 @@ steer the diamond into the band. Press Space when the bell glows for an
 echo. On a controller use the left stick or D-pad, A to ring and Start
 to pause. Earn one bell per crossing by meeting the light target. Clear
 all gates and echo at half of them or more to gild the bell. Esc pauses.
+A miss names the side and the distance. On three routes a current pushes
+the skiff sideways; the chevrons on the water point the way it pulls.
+Each route button shows your best run.
 
 You can also Take the helm during a story trip. Go ashore at any time;
 your Aura and onward travel never depend on a score. New journeys keep

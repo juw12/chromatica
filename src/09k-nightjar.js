@@ -149,7 +149,8 @@
     lakeUniforms = {
       uTime:{value:0}, uAspect:{value:1}, uLight:{value:new T.Color()},
       uHelm:{value:0}, uFlow:{value:0}, uVessel:{value:new T.Vector2()},
-      uGate:{value:new T.Vector3()}, uSun:{value:.69}, uSky:{value:.57}
+      uGate:{value:new T.Vector3()}, uSun:{value:.69}, uSky:{value:.57},
+      uCurrent:{value:0}, uAim:{value:0}
     };
     const sky = new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({
       depthTest:false,depthWrite:false,uniforms:lakeUniforms,
@@ -215,7 +216,7 @@
       vertexShader:`varying vec3 w;
         void main(){w=(modelMatrix*vec4(position,1.)).xyz;
           gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`,
-      fragmentShader:`varying vec3 w; uniform float uTime,uFlow,uHelm;
+      fragmentShader:`varying vec3 w; uniform float uTime,uFlow,uHelm,uCurrent,uAim;
         uniform vec3 uLight,uGate; uniform vec2 uVessel;
         void main(){
           vec2 p=w.xz;
@@ -241,6 +242,19 @@
             float rz=p.y-uGate.y;
             base+=uLight*exp(-4.7*rx-abs(rz)*.27)*(.52+.19*f);
             base+=uLight*.085*(1.-smoothstep(.0,.11,abs(rz)))*step(abs(p.x-uGate.x),uGate.z);
+            // Inside the gate: its band flares and a lane of light joins the bow to it.
+            float inside=step(abs(p.x-uGate.x),uGate.z);
+            float lane=inside*smoothstep(uGate.y-.4,uGate.y+.8,p.y)*(1.-smoothstep(-1.6,.3,p.y));
+            base+=uLight*uAim*(.6*(1.-smoothstep(.0,.2,abs(rz)))*inside+(.1+.05*f)*lane);
+            // A current draws chevrons that drift the way it pushes.
+            float pull=abs(uCurrent);
+            if(pull>.02){
+              float row=fract(p.y*.2)-.5;
+              float across=fract((p.x*sign(uCurrent)+abs(row)*2.2)*.42-uTime*pull*.34);
+              float chevron=(1.-smoothstep(.0,.08,abs(across-.5)))*(1.-smoothstep(.18,.42,abs(row)));
+              float reach=(1.-smoothstep(4.,7.,abs(p.x)))*(1.-smoothstep(16.,34.,-p.y))*smoothstep(-.5,-3.,p.y);
+              base+=mix(vec3(.3,.75,.8),uLight,.3)*chevron*reach*min(1.,pull/2.)*.42;
+            }
             base+=uLight*exp(-abs(p.x-2.4+.55*f))*(.085+.04*f);
           }
           base+=vec3(.12,.449,.447)*edge*(.45+.19*f);
@@ -300,6 +314,7 @@
     lakeUniforms.uSun.value=.77;
     lakeUniforms.uSky.value=.57;
     lakeUniforms.uHelm.value=lakeUniforms.uFlow.value=0;
+    lakeUniforms.uCurrent.value=lakeUniforms.uAim.value=0;
     view.lights.visible=reflection.visible=true;
   }
   N.title = dt => {

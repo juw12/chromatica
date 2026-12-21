@@ -235,3 +235,39 @@
 @media(max-height:630px) and (max-aspect-ratio:87/100) {
   #s-hud #h-tut,#s-hud #h-prompt {bottom:calc(153px + var(--sab));font-size:14px;line-height:1.24;padding:6px 9px}
 }
+
+/* preview.7 — a steering cue sized from the screen, a miss that says which side,
+   a banner for each harbour's moment, and personal bests on every route chip. */
+#wake-helm {width:min(64vw,780px)}
+#wake-radar {height:8px;border-radius:4px;background:#ffffff4d}
+#wake-range {top:-7px;height:22px;border-width:2px;border-radius:4px;transition:background-color .12s,box-shadow .12s}
+#wake-radar.aimed #wake-range {box-shadow:0 0 18px var(--signal),0 0 3px #fff}
+#wake-needle {top:4px;width:24px;height:24px;border-width:3px;will-change:left}
+#wake-radar::after {content:"";position:absolute;top:-14px;bottom:-14px;width:26%;opacity:0;pointer-events:none;transition:opacity .2s}
+#wake-radar[data-miss]::after {opacity:1}
+#wake-radar[data-miss=left]::after {left:-4px;background:linear-gradient(90deg,#ff6f9fd9,#ff6f9f00);border-left:3px solid #ffd0de}
+#wake-radar[data-miss=right]::after {right:-4px;background:linear-gradient(270deg,#ff6f9fd9,#ff6f9f00);border-right:3px solid #ffd0de}
+#wake-hint {margin-top:18px;font-size:clamp(15px,1.45vw,21px)}
+#wake-event {
+  position:absolute;top:calc(19vh + var(--sat));left:50%;transform:translateX(-50%);width:min(90vw,620px);
+  padding:9px 28px;text-align:center;pointer-events:none;opacity:0;transition:opacity .35s;
+  color:#fff6dc;font:520 clamp(15px,1.5vw,20px)/1.38 var(--body);letter-spacing:.01em;
+  background:linear-gradient(90deg,transparent,#060d21d6 14%,#060d21d6 86%,transparent);
+  border-top:1px solid color-mix(in srgb,var(--signal) 55%,transparent)
+}
+#wake-event.show {opacity:1}
+#wake-routes button {display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding-block:8px 7px}
+#wake-routes button small {font:520 11px/1.2 var(--body);letter-spacing:0;color:#9fb0cf;white-space:nowrap}
+#wake-routes button[aria-pressed=true] small,#wake-routes button:hover small {color:var(--town)}
+@media (max-aspect-ratio:87/100) {
+  #wake-helm {width:80vw}
+  #wake-event {top:calc(170px + var(--sat));width:94vw;padding:7px 14px;font-size:15px}
+  #wake-routes button small {font-size:10px}
+}
+@media (min-aspect-ratio:87/100) and (max-height:540px) {
+  #wake-helm {width:min(54vw,560px);bottom:calc(2.4vh + var(--sab))}
+  #wake-hint {margin-top:12px;font-size:14px}
+  #wake-event {top:calc(78px + var(--sat));padding:5px 18px;font-size:14px;width:min(62vw,520px)}
+  #wake-routes button {gap:2px;padding-block:5px}
+  #wake-routes button small {font-size:10px}
+}
