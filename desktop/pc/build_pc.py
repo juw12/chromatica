@@ -38,6 +38,9 @@ if ($signature.Status -ne 'Valid' -or $signature.SignerCertificate.Subject -notm
 
 
 def main():
+    # Stop before packaging if the Blender pass is missing or stale.
+    from runpy import run_path
+    run_path(str(ROOT / 'tools' / 'blender_gate.py'))['verify'](ROOT)
     parser = argparse.ArgumentParser()
     parser.add_argument('--out',type=Path,required=True)
     parser.add_argument('--sdk',type=Path,help='Optional extracted Microsoft.Web.WebView2 1.0.3856.49 package')

@@ -1,0 +1,53 @@
+{
+  "blender": "5.3.1",
+  "inputs": {
+    ".blender-pass/manifest.json": "52a5194642d084d5204a5953e101d7b5f792fb02ca4d0cc8b20c80324f7b886a",
+    ".blender-pass/source/Suzu.blend": "22ac27880fe1417f7540ab97e960dd9d4bff1918754cf9cb0d7967d536bdbccd",
+    "art/lanternwake/Lanternwake-Props.blend": "325ad94dd1fa6b86eff62d8cf0cefdc460e0002c011805d639a71be11a3b6435",
+    "art/lanternwake/build_props.py": "050bbf28ad4554572a6c3addadc52e8d177e8b2a09bc2efc9e3d34eaac1d7161",
+    "art/lanternwake/export_props.py": "1b853efebb96656ae0f4f327056148b22f90560238edff3373e7f7492771896e",
+    "art/nightjar/Chromatica-Nightjar.blend": "0ab46f8674d26f2cf45a0de156fc2484b9ced96f553bdbb24a7349af8fd44a25",
+    "art/nightjar/export.py": "9ca2528d186bd78e9c4438c3f564abc43e9d0bb1562c51ed408b7a74d18d21b5",
+    "art/nightjar/nightjar.py": "2ae80171543e04b0846897d2b5446567ceb23bb5f395eefda06db77690102cbc",
+    "src/04-render.js": "ef99a916103a8c885a917243e314fad80ceaa3e1899fa3580ee7356ac327a67b",
+    "src/05-world.js": "bb10211f605d708f1ec6d84bb471b092bbe23d2f9b36508a09b9c7a9d8d9af0b",
+    "src/06-fx.js": "f66039c510da85d416f05faeef30b3d488adc6efc889039501cdab2b68ce2bfb",
+    "src/07-spirits.js": "f8bbe0abdafec509bcc6340ab68215d229aa9c3e07725f02b473a861dd8c81b4",
+    "src/08-player.js": "770eeea8f5cb8c890e47a5796872738d8d49a332c4704c50c51efa0723a0e23a",
+    "src/09b-story.js": "fd10ac1a95c05791866371e154a7eb917dc92b9b483d0909f272b3bce574de30",
+    "src/09c-quest.js": "5ebe6e030c4b6f8667726492191894b4aedefd53601bfce1cdd783528eae35e7",
+    "src/09d-bell.js": "2079a497e653518ac5ae5ee2af895cc646a28d4b6faea0be000e9d46ee61a316",
+    "src/09d-side.js": "503005dbb297d7593aef0ab831d9a7247b1a24e6fb19146f32284e586e5d9718",
+    "src/09e-waystars.js": "d0415d19311b41fa1ab2327831fdd7057d802484f620d33dbf7400d985e45b98",
+    "src/09f-atlas.js": "6d78584097ea13ffc12007b67c3f09a02782f13b31a62e57818b033adf1e9685",
+    "src/09g-harbours.js": "7d1225fcc765a814a3b848a117c2ecfbe0d2d236382570a66ce49ff12424f43e",
+    "src/09h-lanterns.js": "7160e436084c3bd9c75aa1637c569ccb2f0a9bc44c3cccf1d18000dd994c76bd",
+    "src/09k-nightjar-data.js": "6aa7eb691789e341b66cae4fd99a4d6f14540978cddf5ed9662761ac5b4af0da",
+    "src/09k-nightjar.js": "20f199a34d7909980750369ced69a6459ce0238dd3cc50c18388fc2e26286c4a",
+    "src/09l-wake.js": "ea8bfd90a45d834710050b4516defc3959035a0b735ddccee9eb172359a17c35",
+    "src/09m-channel.js": "dd60a853be0c8507371227c3b3b31bdb9e2f34dc0790817724825324b37cb0a8"
+  },
+  "opened": {
+    ".blender-pass/source/Suzu.blend": {
+      "mesh_objects": 2,
+      "triangles": 1920,
+      "vertices": 974
+    },
+    "art/lanternwake/Lanternwake-Props.blend": {
+      "mesh_objects": 36,
+      "triangles": 78292,
+      "vertices": 234093
+    },
+    "art/nightjar/Chromatica-Nightjar.blend": {
+      "animation": {
+        "end": 120,
+        "fps": 24.0,
+        "start": 1
+      },
+      "mesh_objects": 23,
+      "triangles": 15744,
+      "vertices": 11371
+    }
+  },
+  "schema": 1
+}

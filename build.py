@@ -13,6 +13,11 @@ def data_uri(path, mime):
 
 
 def main():
+    # Blender evidence must be current before packaging any 3D content.
+    from pathlib import Path as _ProjectPath
+    from runpy import run_path as _load_check
+    _project = _ProjectPath(__file__).resolve().parents[0]
+    _load_check(str(_project / "tools" / "blender_gate.py"))["verify"](_project)
     page = (ROOT / "index.html").read_text(encoding="utf-8")
 
     css = (ROOT / "css" / "style.css").read_text(encoding="utf-8")
