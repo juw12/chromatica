@@ -1,0 +1,22 @@
+{
+  "imports": [],
+  "scenes": [
+    {
+      "products": [
+        "src/09d-bell.js"
+      ],
+      "source": ".blender-pass/source/Suzu.blend"
+    }
+  ],
+  "version": 1,
+  "watch": [
+    "src/04-render.js",
+    "src/05-world.js",
+    "src/06-fx.js",
+    "src/07-spirits.js",
+    "src/08-player.js",
+    "src/09b-story.js",
+    "src/09c-quest.js",
+    "src/09d-side.js"
+  ]
+}

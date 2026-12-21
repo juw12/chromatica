@@ -1,0 +1,24 @@
+{
+  "blender": "5.3.1",
+  "inputs": {
+    ".blender-pass/manifest.json": "508a9a7a025664b09550e99a7ed28706a4b3affa95c1b125e25fccffd542fa33",
+    ".blender-pass/source/Suzu.blend": "22ac27880fe1417f7540ab97e960dd9d4bff1918754cf9cb0d7967d536bdbccd",
+    "src/04-render.js": "3317813deee198996903b1f80a1df0f22c03b2bed4b132e3de8a5e00714bd39a",
+    "src/05-world.js": "0fa664dd00f33cef4833f9dc711d01ba8a6ce1176457a26e56b77e0e761e8a4c",
+    "src/06-fx.js": "b0b8a2ea176d9b15b3b974c62ebef14981d5d91154803f050fd5132b1afd11c3",
+    "src/07-spirits.js": "f8bbe0abdafec509bcc6340ab68215d229aa9c3e07725f02b473a861dd8c81b4",
+    "src/08-player.js": "8184f00824141aa226657a53d95f1d080107fc14b4ae9f562c71abea1a668603",
+    "src/09b-story.js": "0d83a646d110095f5ea6e902635d2fdccd63b10f66c78571f3e4254ea02e3c15",
+    "src/09c-quest.js": "8f734e8242effaa6d19cd2fc90c638d9c762fdd9ed30feeeadd219e8ba63058f",
+    "src/09d-bell.js": "2079a497e653518ac5ae5ee2af895cc646a28d4b6faea0be000e9d46ee61a316",
+    "src/09d-side.js": "0c6d09feb26cf2e8e2c9864ecd9f4127093966f4c6e793c919a79abf737109bd"
+  },
+  "opened": {
+    ".blender-pass/source/Suzu.blend": {
+      "mesh_objects": 2,
+      "triangles": 1920,
+      "vertices": 974
+    }
+  },
+  "schema": 1
+}
