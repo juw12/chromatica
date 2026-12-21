@@ -388,8 +388,10 @@ def browser_checks(quick, shots):
 
         page.evaluate("CH.Game.title()")
         page.click("#b-versions")
-        page.wait_for_timeout(400)
-        check("G9 version history opens with the running version", page.is_visible("#s-versions") and page.locator("#versions-list details").count() >= 1)
+        # The source build loads its version history asynchronously. Verify the actual running
+        # version rather than counting whatever happened to render in the first 400 ms.
+        loaded = wait_for(page, "document.querySelector('#versions-list details[open] summary b')?.textContent === CH.VERSION", 10000)
+        check("G9 version history opens with the running version", loaded and page.is_visible("#s-versions") and page.locator("#versions-list details").count() >= 1)
         check("G1 no errors on desktop", not errors, errors[:5])
         ctx.close()
 

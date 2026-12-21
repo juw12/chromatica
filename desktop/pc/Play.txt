@@ -1,0 +1,35 @@
+CHROMATICA  /  THE POCKET GARDEN   ·   WINDOWS PLAYTEST 01
+
+Extract the entire archive to a regular folder. Open Chromatica.exe.
+Keep the three Microsoft libraries and the notices alongside it.
+This is an unsigned preview, not a Steam release or a Steam key.
+
+Target: Windows x64, .NET Framework 4.8 and the Microsoft WebView2 Runtime.
+The 3D journey needs working WebGL graphics. The game itself is embedded
+and requires no login, browser tab, internet connection or local server.
+If WebView2 is absent, use the official Microsoft installer:
+https://developer.microsoft.com/microsoft-edge/webview2/
+
+YOUR FIRST MINUTE
+Press Enter to begin. Select New Journey. Guess your colour, then make
+three choices. The guess does not determine your result. Follow the Ray
+bridge. At the Starwell prompt press E, then keep walking onto the pier.
+
+WASD or arrows   Walk      Drag    Look        Space    Jump / glide
+E    Interact              Q       Cycle Lens   1/2/3    Select Lens
+F    Chime                 M       Map          J        Journal
+T    My Atlas              Esc     Pause/back   F5       Save during play
+F11 or Alt+Enter   Window / fullscreen          Alt+F4   Save and close
+
+My Atlas > Growth: choose one of 36 optional activities away from the game.
+Rest and an honest check-in count just as much as a helpful outcome.
+My Atlas > Friends: compare colour names with a friend. No account needed.
+
+The desktop player uses its own local PC save, separate from the browser.
+It does not import your web progress. Use Continue after a restart.
+The garden is kept separately from a journey and is private to this Windows
+profile, not encrypted. A full reset clears it. There is no Steam Cloud or
+Steam achievement integration; achievements live in the game.
+
+This development build contains AI-assisted writing, code and art direction.
+The game does not call a live AI service. Results are for reflection only.
