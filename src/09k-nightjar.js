@@ -368,7 +368,10 @@
     $('nj-end').textContent=preview?tr('Back','Kembali'):tr('Skip','Lewati');
     $('nj-helm').textContent=tr('Take the helm','Kemudikan');
     $('nj-instruction').textContent=tr('Drag to turn','Geser untuk memutar');
-    $('nj-lights').textContent=tr('Lights aboard','Lentera menyala')+'   '+H.total()+' / 3';
+    // Harbour letters light the lamps; Lanternwake bells are a separate count.
+    const bells=H.towns.filter(t=>CH.Wake.award(t)).length;
+    $('nj-lights').textContent=tr('Lights aboard','Lentera menyala')+'   '+H.total()+' / 3'+
+      (bells ? '   ·   '+tr('Bells','Lonceng')+'   '+bells+' / 4' : '');
     CH.UI.show('s-nightjar');
     view.scene.add(ship);
     N.view=view;

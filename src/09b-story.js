@@ -73,6 +73,11 @@
   }
   /* one panel for every voice: speaker, words typed in, then choices */
   CH.UI.panel = (o) => {
+    // Each panel owns its reveal. A reveal still pending from the panel before (typing ends
+    // 350 ms before its choices appear) must not stop this one typing or bring back old choices.
+    const token = (CH.UI.panelToken || 0) + 1;
+    CH.UI.panelToken = token;
+    clearTimeout(CH.UI.choiceTimer);
     CH.UI.show('s-reflect', { noFocus: true });
     $('rf-glyph').innerHTML = o.glyph ? CH.glyph(o.glyph) : '';
     $('rf-name').textContent = o.speaker;
@@ -90,6 +95,7 @@
     const words = o.text.split(' ');
     let i = 0;
     const showChoices = () => {
+      if (CH.UI.panelToken !== token) return;
       clearInterval(CH.UI.typeTimer);
       el.textContent = o.text;
       q.classList.add('on');
@@ -123,7 +129,7 @@
     CH.UI.typeTimer = setInterval(() => {
       if (i >= words.length) {
         clearInterval(CH.UI.typeTimer);
-        setTimeout(showChoices, 350);
+        CH.UI.choiceTimer = setTimeout(showChoices, 350);
         return;
       }
       el.textContent += (i ? ' ' : '') + words[i++];

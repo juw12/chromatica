@@ -18,8 +18,8 @@ to pause. Earn one bell per crossing by meeting the light target. Clear
 all gates and echo at half of them or more to gild the bell. Esc pauses.
 A miss names the side and the distance. On three routes a current pushes
 the skiff sideways; the chevrons on the water point the way it pulls.
-Each route button shows your best run. A missed bell tells you how
-many lights short you were and what cost them. Practise from arch N
+Each route button shows your best run. A missed bell names the
+arches you missed and what cost them. Practise from arch N
 replays just that stretch; practice never changes your records.
 
 You can also Take the helm during a story trip. Go ashore at any time;

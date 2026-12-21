@@ -746,6 +746,8 @@
     const d = D();
     if (v.key === 'look') {
       const k = st.knots.find((x) => x.hidden);
+      // A stale "Look closer" (every need already shown) only re-reads the panel; it must not throw.
+      if (!k) return { line: '', sound: 'look' };
       k.hidden = false;
       remember(st, k);
       st.looked = true;

@@ -70,6 +70,24 @@ namespace Chromatica {
                 await core.CapturePreviewAsync(CoreWebView2CapturePreviewImageFormat.Png,file);
             }
         }
+        // 120 rendered frame intervals in this real window, logged as-is. The host decides the
+        // refresh rate and load, so the numbers are a record for this PC, not a pass/fail gate.
+        async Task SampleFrames(string label) {
+            await core.ExecuteScriptAsync(@"(() => {
+                const weights=[]; let t0=null; window.__sample=null;
+                function step(t) {
+                    if(t0!==null) weights.push(t-t0);
+                    t0=t;
+                    if(weights.length<120){requestAnimationFrame(step); return;}
+                    weights.sort((a,b)=>a-b);
+                    window.__sample={n:weights.length,median:weights[59],p95:weights[113],max:weights[119],
+                        width:innerWidth,height:innerHeight,level:CH.R.level,state:CH.Game.state};
+                }
+                requestAnimationFrame(step);
+            })()");
+            await Until("window.__sample!==null","120 frame sample: "+label);
+            Record(label+" "+await core.ExecuteScriptAsync("window.__sample"));
+        }
         async Task CheckTitle(string label) {
             await Task.Delay(400);
             await Require(@"(() => {
@@ -101,12 +119,22 @@ namespace Chromatica {
                 await ClickGame("#b-sail");
                 await Until("CH.Game.state==='helm' && document.querySelector('#s-helm').dataset.state==='chart'", "Choose a passage");
                 await ClickGame("#wake-start");
-                await Until("document.querySelector('#wake-bell').classList.contains('ready')", "Echo window");
-                await Press("Space");
+                // Ring from inside the page on the first glowing frame. A host round trip can outlast
+                // the 0.78 s glow on a busy PC; the key event is the same one Press sends.
+                await core.ExecuteScriptAsync(@"(() => {
+                    const bell=document.querySelector('#wake-bell');
+                    const ring=()=>{
+                        if (!bell.classList.contains('ready')) return requestAnimationFrame(ring);
+                        for (const type of ['keydown','keyup'])
+                            document.dispatchEvent(new KeyboardEvent(type,{key:'Space',code:'Space',bubbles:true,cancelable:true}));
+                    };
+                    requestAnimationFrame(ring);
+                })()");
                 await Until("document.querySelector('#wake-song .gold')!==null", "First arch and echo");
                 await Key("ArrowLeft",true);
                 await Until("parseFloat(document.querySelector('#wake-needle').style.left)<37", "Move the helm");
                 await Key("ArrowLeft",false);
+                await SampleFrames("FRAME-HELM");
                 await TakePicture("lanternwake");
                 await PauseWorld();
                 await Require("document.querySelector('#s-helm').dataset.state==='paused'", "helm pauses on focus loss");
@@ -168,19 +196,7 @@ namespace Chromatica {
                 await TakePicture("garden");
                 await ClickGame("#atlas-back");
                 await Until("CH.Game.state==='explore'", "Back to the world");
-                await core.ExecuteScriptAsync(@"(() => {
-                    const weights=[]; let t0=null; window.__sample=null;
-                    function step(t) {
-                        if(t0!==null) weights.push(t-t0);
-                        t0=t;
-                        if(weights.length<120){requestAnimationFrame(step); return;}
-                        weights.sort((a,b)=>a-b);
-                        window.__sample={n:weights.length,median:weights[59],p95:weights[113],width:innerWidth,height:innerHeight,level:CH.R.level};
-                    }
-                    requestAnimationFrame(step);
-                })()");
-                await Until("window.__sample!==null","120 frame sample");
-                Record("FRAME "+await core.ExecuteScriptAsync("window.__sample"));
+                await SampleFrames("FRAME");
                 await Walk(69);
                 await TakePicture("bridge");
                 Record("POSITION "+await core.ExecuteScriptAsync("CH.Player.pos.toArray().map(v=>Math.round(v*10)/10)"));
@@ -209,6 +225,7 @@ namespace Chromatica {
                 await Until("CH.Game.state==='sailing' && document.querySelector('#nj-name').textContent==='Thornwake'", "Crossing started");
                 await Task.Delay(950);
                 await TakePicture("nightjar-at-sea");
+                await SampleFrames("FRAME-CROSSING");
                 await Until("CH.Game.state==='explore' && CH.Save.data.harbourRoute==='rose'","Sail to Thornwake");
                 await Task.Delay(1500);
                 await TakePicture("thornwake");

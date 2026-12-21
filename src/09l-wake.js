@@ -30,7 +30,7 @@
         'Cangkir yang masih hangat. Cinder menorehkan jejak perahumu di tanah liatnya.')
     },
     cerulean: {
-      lanes:[0,2.6,-1,-3.6,1.9,3.3,-2.7,.8,-3.3,2.6,-1.6,0], need:9, half:1.66, gap:2.24, speed:8.8, currents:[[2,4,1.4],[7,9,-1.5]],
+      lanes:[0,2.6,-1,-3.6,1.4,3.3,-2.7,.8,-3.3,2.6,-1.6,0], need:9, half:1.66, gap:2.24, speed:8.8, currents:[[2,4,1.4],[7,9,-1.5]],
       line:()=>tr('Kestrel tied the gates to kites. Follow them as they drift with the wind.',
         'Kestrel mengikat gerbang ke layang-layang. Ikuti gerbang yang tertiup angin.'),
       event:()=>tr('Kestrel: here comes the great kite!','Kestrel: itu layang-layang raksasa!'),
@@ -38,7 +38,7 @@
         'Layang-layang terakhir menyentuh air dengan ekornya. Salam pelaut, kata Kestrel.')
     },
     rose: {
-      lanes:[-1.3,3.7,-3.7,0,2.8,-2.9,-3.8,3.1,0,-3.5,3.5,1.7,-2.9,0], need:11, half:1.46, gap:1.9, speed:10.2,
+      lanes:[-1.3,3.7,-3.7,-.5,2.8,-2.9,-3.8,3.1,0,-3.5,3.5,1.7,-2.9,0], need:11, half:1.46, gap:1.9, speed:10.2,
       currents:[[3,4,1.4],[8,9,-1.4],[11,12,-1.4]],
       line:()=>tr('Briar’s garden is in bloom. The arches sway, and the tide runs with you. Ease off before you overshoot.',
         'Kebun Briar berbunga. Gerbang bergoyang dan arus ikut mendorongmu. Kurangi kemudi sebelum kebablasan.'),
@@ -248,6 +248,11 @@
   function lesson(short) {
     const {left,right,current}=run.misses || {left:0,right:0,current:0};
     let text=tr(`${short} light${short===1?'':'s'} short of the bell.`,`Kurang ${short} cahaya untuk lonceng.`);
+    const missed=run.missed || [];
+    if (missed.length) {
+      const list=missed.length>1 ? missed.slice(0,-1).join(', ')+tr(' and ',' dan ')+missed[missed.length-1] : String(missed[0]);
+      text+=tr(` Missed arch${missed.length>1?'es':''} ${list}.`,` Gerbang terlewat: ${list}.`);
+    }
     if (left>right) text+=tr(' Most misses drifted left.',' Kebanyakan meleset ke kiri.');
     else if (right>left) text+=tr(' Most misses drifted right.',' Kebanyakan meleset ke kanan.');
     if (current) text+=tr(` ${current} came inside a current: watch the chevrons and correct early.`,
@@ -426,7 +431,7 @@
       Object.assign(run,{
         marks,next:0,t:0,x:0,v:0,hits:0,echo:0,chain:0,delay:0,
         spec,record:false,upgraded:false,pad:device==='pad' && CH.Player.padConnected,flare:0,flow:0,eventAt:0,missFlash:0,noticeFor:0,
-        misses:{left:0,right:0,current:0},firstMiss:null,shift
+        misses:{left:0,right:0,current:0},missed:[],firstMiss:null,shift
       });
       run.currents=spec.currents.map(([a,b,push])=>({warn:full[a].at-1.8-shift,from:full[a].at-1.1-shift,
         to:full[b].at-shift,push,told:false})).filter(c=>c.to>0);
@@ -497,6 +502,7 @@
       feedback(tr(`Missed · ${by.toFixed(1)} m too far ${left?'left':'right'}`,
         `Terlewat · ${by.toFixed(1)} m terlalu ke ${left?'kiri':'kanan'}`),1.1);
       run.misses[left ? 'left' : 'right']++;
+      run.missed.push(mark.seed+1);
       if (run.firstMiss===null) run.firstMiss=mark.i;
       if (Math.abs(run.flow)>.3) run.misses.current++;
       $('wake-radar').dataset.miss=left?'left':'right';
@@ -513,13 +519,22 @@
     const r=keyset.has('ArrowRight') || keyset.has('KeyD') || held.includes(1);
     return l || r ? Number(r)-Number(l) : pad.rudder || 0;
   }
+  // Exact for any frame length. Steering speed and a current each ease towards a target, and the
+  // hull moves by the integral of that ease over the frame, not by the end-of-frame speed times
+  // the frame. The same input traces the same line at 30 Hz and at 144 Hz; the old step drifted
+  // by up to 0.12 m at 30 Hz, enough to lose a gate. Returns [value at the end, distance covered].
+  const ease=(from,to,rate,time)=>{
+    const keep=Math.exp(-rate*time);
+    return [to+(from-to)*keep,to*time+(from-to)*(1-keep)/rate];
+  };
   function step(dt,pad) {
     const {port,marks,spec,quiet}=run;
     const before=run.x;
     const advance=dt*(quiet ? .82 : 1);
     // A current is a second thing to read: it pushes the hull sideways while it runs.
     const flowing=run.currents.find(c=>run.t>=c.from && run.t<c.to);
-    run.flow+=((flowing ? flowing.push : 0)-run.flow)*(1-Math.exp(-dt*2.6));
+    const [flow,drifted]=ease(run.flow,flowing ? flowing.push : 0,2.6,dt);
+    run.flow=flow;
     // Announce each current 0.7 s before it starts to push.
     const coming=run.currents.find(c=>!c.told && run.t>=c.warn);
     if (coming) {
@@ -527,9 +542,9 @@
       const left=coming.push<0;
       notice(left ? tr('A current pulls left  ←','Arus menarik ke kiri  ←') : tr('A current pulls right  →','Arus menarik ke kanan  →'),2.4);
     }
-    const accel=rudder(pad)*7.65;
-    run.v+=(accel-run.v)*(1-Math.exp(-dt*12.2));
-    run.x=U.clamp(run.x+dt*run.v+advance*run.flow,-5.2,5.2);
+    const [speed,steered]=ease(run.v,rudder(pad)*7.65,12.2,dt);
+    run.v=speed;
+    run.x=U.clamp(run.x+steered+(dt>0 ? drifted*advance/dt : 0),-5.2,5.2);
     if (Math.abs(run.x)>=5.2) run.v=0;
     run.t+=advance;
     run.flare=Math.max(0,run.flare-dt*1.48);

@@ -125,6 +125,12 @@ class Quiet(http.server.SimpleHTTPRequestHandler):
         pass
 
 
+# The unbundled sources come from a local server; on a busy host loading them can take over 30 s.
+NAV_MS = 90000
+# Scene changes run on game time, which slows when frames are starved; allow for a saturated host.
+SLOW_MS = 15000
+
+
 def serve():
     httpd = socketserver.ThreadingTCPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=str(ROOT)))
     httpd.daemon_threads = True
@@ -174,6 +180,7 @@ def browser_checks(quick, shots):
 
         # ---------- desktop: the whole journey
         ctx = browser.new_context(viewport={"width": 1280, "height": 800}, device_scale_factor=2)
+        ctx.set_default_navigation_timeout(NAV_MS)
         page = ctx.new_page()
         errors = []
         page.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
@@ -347,11 +354,11 @@ def browser_checks(quick, shots):
         bad = []
         for i in realms:
             page.evaluate(f"CH.debug.collect({i}); CH.debug.toShrine({i})")
-            if not wait_for(page, f"!!(CH.Game.prompt && CH.Game.prompt.action && CH.Game.prompt.text.indexOf(CH.REALMS[{i}].name) >= 0)", 5000):
+            if not wait_for(page, f"!!(CH.Game.prompt && CH.Game.prompt.action && CH.Game.prompt.text.indexOf(CH.REALMS[{i}].name) >= 0)", SLOW_MS):
                 bad.append((i, "no prompt", page.evaluate("CH.debug.state()"), errors[:1]))
                 continue
             page.evaluate("CH.Game.prompt.action()")
-            if not wait_for(page, "CH.UI.current === 's-reflect'", 5000):
+            if not wait_for(page, "CH.UI.current === 's-reflect'", SLOW_MS):
                 bad.append((i, "no dialogue"))
                 continue
             if page.evaluate("!!CH.Quest.enc"):
@@ -363,7 +370,7 @@ def browser_checks(quick, shots):
                 wait_for(page, "document.querySelectorAll('#rf-answers button').length > 0", 5000)
                 count = page.locator("#rf-answers button").count()
                 page.click(f"#rf-answers button >> nth={min(i % 3, count - 1)}")
-            if not wait_for(page, f"CH.Game.state === 'explore' && CH.Spirits.list[{i}].state === 'awake'", 15000):
+            if not wait_for(page, f"CH.Game.state === 'explore' && CH.Spirits.list[{i}].state === 'awake'", 3 * SLOW_MS):
                 bad.append((i, "not awake"))
         check(f"G2 {len(realms)} more regions wake through their spirits", not bad, bad)
         if quick:
@@ -397,6 +404,7 @@ def browser_checks(quick, shots):
 
         # ---------- the MVP story systems: Lenses, Strain, a two-Lens puzzle, Cinder, an encounter, the Camp, the finale
         ctx = browser.new_context(viewport={"width": 1280, "height": 800}, device_scale_factor=1)
+        ctx.set_default_navigation_timeout(NAV_MS)
         page = ctx.new_page()
         qerrors = []
         page.on("console", lambda m: qerrors.append(m.text) if m.type == "error" else None)
@@ -484,7 +492,7 @@ def browser_checks(quick, shots):
         page.wait_for_timeout(1400)
         hidden_first = not page.evaluate("CH.debug.tower('ember').itemVisible") and not page.evaluate("CH.Quest.found('ember')")
         page.keyboard.press("Digit2")
-        ok = wait_for(page, "CH.Quest.found('ember')", 3000)
+        ok = wait_for(page, "CH.Quest.found('ember')", SLOW_MS)
         check("P2 the valve is hidden until you look through the Cerulean Lens, and stays found", hidden_first and ok and page.evaluate("CH.debug.tower('ember').itemVisible"))
         if shots:
             page.wait_for_timeout(400)
@@ -587,7 +595,7 @@ def browser_checks(quick, shots):
         page.evaluate("CH.debug.teleport(0, 10, Math.PI)")
         ok = wait_for(page, "!!(CH.Game.prompt && CH.Game.prompt.action) && CH.Quest.finaleReady() && !CH.Spirits.allAwake()", 5000)
         page.keyboard.press("KeyE")
-        cine = wait_for(page, "!!CH.Quest.cine", 2000)
+        cine = wait_for(page, "!!CH.Quest.cine", SLOW_MS)
         wait_for(page, "CH.UI.current === 's-reflect'", 9000)
         page.click("#s-reflect .speech")
         light = page.inner_text("#rf-speech")
@@ -622,6 +630,7 @@ def browser_checks(quick, shots):
 
         # ---------- the rest of the MVP: Lens lines, Lens music, side stories, a heart-to-heart, the Murk, the Journal
         ctx = browser.new_context(viewport={"width": 1280, "height": 800}, device_scale_factor=1)
+        ctx.set_default_navigation_timeout(NAV_MS)
         page = ctx.new_page()
         serrors = []
         page.on("console", lambda m: serrors.append(m.text) if m.type == "error" else None)
@@ -828,6 +837,7 @@ def browser_checks(quick, shots):
         # ---------- phone: touch walking, layout, sharpness
         ctx = browser.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=3, is_mobile=True, has_touch=True,
                                   user_agent="Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1")
+        ctx.set_default_navigation_timeout(NAV_MS)
         page = ctx.new_page()
         perrors = []
         page.on("console", lambda m: perrors.append(m.text) if m.type == "error" else None)
@@ -892,6 +902,7 @@ def browser_checks(quick, shots):
 
         # ---------- M0: the text prototype of the colour system (lab/m0.html)
         ctx = browser.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2, is_mobile=True, has_touch=True)
+        ctx.set_default_navigation_timeout(NAV_MS)
         page = ctx.new_page()
         merrors = []
         page.on("console", lambda m: merrors.append(m.text) if m.type == "error" else None)

@@ -72,9 +72,9 @@ def main():
                 page.wait_for_function('document.querySelector("#s-helm").dataset.state==="chart"')
             page.click('#wake-' + port)
             browser.start_tracing(page=page, categories=CATEGORIES)
+            page.evaluate(PILOT, {'steer': True, 'bells': True})
             page.click('#wake-start')
             page.wait_for_function('document.querySelector("#s-helm").dataset.state==="playing"')
-            page.evaluate(PILOT, {'steer': True, 'bells': True})
             page.wait_for_function('window.trace.done', timeout=160000)
             raw = browser.stop_tracing()
             # Keep only the playing window: from the first to the last sailing frame.

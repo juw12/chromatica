@@ -14,8 +14,8 @@
     "src/06-fx.js": "f66039c510da85d416f05faeef30b3d488adc6efc889039501cdab2b68ce2bfb",
     "src/07-spirits.js": "f8bbe0abdafec509bcc6340ab68215d229aa9c3e07725f02b473a861dd8c81b4",
     "src/08-player.js": "770eeea8f5cb8c890e47a5796872738d8d49a332c4704c50c51efa0723a0e23a",
-    "src/09b-story.js": "fd10ac1a95c05791866371e154a7eb917dc92b9b483d0909f272b3bce574de30",
-    "src/09c-quest.js": "5ebe6e030c4b6f8667726492191894b4aedefd53601bfce1cdd783528eae35e7",
+    "src/09b-story.js": "5e15e13ce51631f3f35bb60b2e84eb48e574e6fe4c9d5985563ce6f5486bea4d",
+    "src/09c-quest.js": "ccd00cfbaa8042a312f23ba4f20434f44a1d2fef5deff98b272b91db69e8f2ba",
     "src/09d-bell.js": "2079a497e653518ac5ae5ee2af895cc646a28d4b6faea0be000e9d46ee61a316",
     "src/09d-side.js": "503005dbb297d7593aef0ab831d9a7247b1a24e6fb19146f32284e586e5d9718",
     "src/09e-waystars.js": "d0415d19311b41fa1ab2327831fdd7057d802484f620d33dbf7400d985e45b98",
@@ -23,8 +23,8 @@
     "src/09g-harbours.js": "7d1225fcc765a814a3b848a117c2ecfbe0d2d236382570a66ce49ff12424f43e",
     "src/09h-lanterns.js": "7160e436084c3bd9c75aa1637c569ccb2f0a9bc44c3cccf1d18000dd994c76bd",
     "src/09k-nightjar-data.js": "6aa7eb691789e341b66cae4fd99a4d6f14540978cddf5ed9662761ac5b4af0da",
-    "src/09k-nightjar.js": "0eec82bb00e530045fc172ac503e20cb8000c884f74256adee2e04c4dbf411f1",
-    "src/09l-wake.js": "a6f37503f8379012d15c07dd36f5b5b9dc4fe7df30ba7effa896fa64031daaa1",
+    "src/09k-nightjar.js": "fee0aa41a40828f10ddd4423a2382be696bd2fe49dc7211d3870e3db4dedfa8c",
+    "src/09l-wake.js": "9a9c39f04cd21a62ad26004d4848abe9d9252dff07950a47192b7e0dc8edffb3",
     "src/09m-channel.js": "eb64b528c09006c2a99cf6d03b66a73a0904acd75a03227fff3ead87610d86e7"
   },
   "opened": {

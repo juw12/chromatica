@@ -2,8 +2,10 @@
 
 Checks that repeated runs keep the same GPU resources (no pool or geometry growth),
 keep the game's own main-thread time per frame inside a 60 Hz budget (median and p90), and never
-lose the WebGL context. Frame-to-frame intervals are recorded too; on a busy host
-a hidden browser can be descheduled, so they are reported, not gated.
+lose the WebGL context. The JavaScript heap is read after a forced garbage collection at every
+result screen (performance.memory is coarse and cached, so it cannot show a leak) and must not
+grow after the first lap. Frame-to-frame intervals are recorded too; on a busy host a hidden
+browser can be descheduled, so they are reported, not gated.
 """
 from pathlib import Path
 from datetime import datetime
@@ -28,8 +30,10 @@ SAMPLE = """() => {
     gold:document.querySelectorAll('#wake-song .gold').length,
     raf50:at(frames,.5), raf95:at(frames,.95), rafMax:at(frames,1), cpu50:at(cost,.5), cpu90:at(cost,.9), cpu95:at(cost,.95), cpuFrames:cost.length,
     geometries:info.memory.geometries, textures:info.memory.textures, programs:info.programs?.length || 0,
-    heap:performance.memory?.usedJSHeapSize || 0, lost:window.lostContexts||0};
+    lost:window.lostContexts||0};
 }"""
+# Heap growth allowed from the end of the first lap to the end of the last, after forced GC.
+HEAP_GROWTH_MB = 2.0
 
 
 def main():
@@ -52,6 +56,12 @@ def main():
         page.add_init_script(VIRTUAL)
         page.goto(args.file.resolve().as_uri())
         page.wait_for_function('window.CH?.Game?.state==="boot"')
+        cdp = page.context.new_cdp_session(page)
+
+        def heap_after_gc():
+            cdp.send('HeapProfiler.collectGarbage')
+            return round(cdp.send('Runtime.getHeapUsage')['usedSize'] / 1e6, 2)
+
         print('START', datetime.now().astimezone().isoformat(), page.evaluate('CH.VERSION'),
               hashlib.sha256(args.file.read_bytes()).hexdigest()[:16], flush=True)
         page.evaluate("CH.R.renderer.domElement.addEventListener('webglcontextlost',()=>window.lostContexts=(window.lostContexts||0)+1)")
@@ -70,19 +80,20 @@ def main():
                     page.wait_for_function('document.querySelector("#s-helm").dataset.state==="chart"')
                 page.click('#wake-' + port)
                 page.evaluate('CH.perf.helm=[]')
+                page.evaluate(PILOT, {'steer': True, 'bells': True})
                 page.click('#wake-start')
                 page.wait_for_function('document.querySelector("#s-helm").dataset.state==="playing"')
-                page.evaluate(PILOT, {'steer': True, 'bells': True})
                 page.wait_for_function('window.trace.done', timeout=160000)
                 page.wait_for_function('document.querySelector("#s-helm").dataset.state==="result"')
                 sample = page.evaluate(SAMPLE)
-                sample.update(lap=lap, port=port, elapsed=round(time.monotonic() - start, 1))
+                sample.update(lap=lap, port=port, elapsed=round(time.monotonic() - start, 1), heap=heap_after_gc())
                 runs.append(sample)
                 with log.open('a', encoding='utf-8') as fh:
                     fh.write(json.dumps(sample) + '\n')
                 print('RUN', lap, port, f"{sample['lit']}/{sample['gates']} lit {sample['gold']} echoes",
                       'cpu p95', sample['cpu95'], 'ms · frame p95', sample['raf95'], 'ms ·',
-                      sample['geometries'], 'geometries', sample['programs'], 'programs', flush=True)
+                      sample['geometries'], 'geometries', sample['programs'], 'programs ·',
+                      sample['heap'], 'MB heap after GC', flush=True)
                 assert not errors, errors[:3]
                 assert sample['lost'] == 0
                 assert sample['lit'] == sample['gates'] == sample['gold'], sample
@@ -96,6 +107,8 @@ def main():
     settled = max(r['geometries'] for r in first)
     assert max(r['geometries'] for r in later) <= settled, 'geometry count grew across laps'
     assert max(r['programs'] for r in later) <= max(r['programs'] for r in first), 'shader programs grew'
+    heap_first, heap_last = first[-1]['heap'], runs[-1]['heap']
+    assert heap_last <= heap_first + HEAP_GROWTH_MB, ('heap grew after the first lap', heap_first, heap_last)
     cpu = sorted(r['cpu95'] for r in runs)
     summary = {'seconds': round(time.monotonic() - start, 1), 'laps': lap, 'runs': len(runs),
                'allGold': all(r['lit'] == r['gates'] == r['gold'] for r in runs),
@@ -103,7 +116,8 @@ def main():
                'medianFrame95': sorted(r['raf95'] for r in runs)[len(runs) // 2],
                'geometries': [min(r['geometries'] for r in runs), max(r['geometries'] for r in runs)],
                'programs': [min(r['programs'] for r in runs), max(r['programs'] for r in runs)],
-               'heapMB': [round(min(r['heap'] for r in runs) / 1e6, 1), round(max(r['heap'] for r in runs) / 1e6, 1)],
+               'heapAfterGcMB': {'firstLapEnd': heap_first, 'lastRun': heap_last,
+                                 'range': [min(r['heap'] for r in runs), max(r['heap'] for r in runs)]},
                'contextLosses': 0, 'errors': len(errors)}
     (args.out / 'summary.json').write_text(json.dumps(summary, indent=2), encoding='utf-8')
     print('FINISHED', json.dumps(summary), flush=True)
