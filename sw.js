@@ -1,5 +1,5 @@
 /* Chromatica offline worker: network first for pages, cache first for everything else. */
-const CACHE = 'chromatica-11';
+const CACHE = 'chromatica-12';
 const SHELL = [
   './',
   'index.html',
@@ -18,6 +18,7 @@ const SHELL = [
   'src/09-ui.js',
   'src/09b-story.js',
   'src/09c-quest.js',
+  'src/09d-bell.js',
   'src/09d-side.js',
   'src/10-game.js',
   'src/11-main.js',

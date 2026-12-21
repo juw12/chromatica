@@ -252,8 +252,17 @@
     beam.position.y = 4.6;
     const swing = new THREE.Group();
     swing.position.y = 4.5;
-    const cup = new THREE.Mesh(M.bary(new THREE.CylinderGeometry(0.35, 0.8, 1.1, 10, 1, true)), bmat);
-    cup.position.y = -0.75;
+    // Normalize the authored bell to the old mouth width. Hang its top loop from
+    // the original swing; the keeper quest, glow and animation stay authoritative.
+    const casting = CH.bellGeometry();
+    casting.computeBoundingBox();
+    const bounds = casting.boundingBox;
+    const fit = 1.6 / (bounds.max.x - bounds.min.x);
+    const cup = new THREE.Mesh(M.bary(casting, true), bmat);
+    cup.name = 'Keeper bell';
+    cup.scale.setScalar(fit);
+    cup.position.y = -bounds.max.y * fit;
+    casting.dispose();
     swing.add(cup);
     bell.add(beam, swing);
     const ba = Math.atan2(k.x, k.z) + Math.PI / 2;
