@@ -383,6 +383,7 @@
         return m;
       });
     }
+    CH.Nightjar.build(group);
     sync();
     garden();
   }
@@ -436,6 +437,7 @@
       for (let n=1;n<=2;n++) t.flags[n].visible = !(m.clues & (1<<(n-1)));
     });
     const mine = H.profile();
+    CH.Nightjar.sync(mine);
     const other = CH.Save.data.guestLight;
     const id = JSON.stringify([mine, other]);
     if (well.signature === id) return;
@@ -457,6 +459,7 @@
   const mist = CH.col('#1a2851');
   function update(pos) {
     const time = CH.Save.settings.reduceMotion ? 0 : CH.G.uTime.value;
+    CH.Nightjar.dock(pos,time);
     for (const t of H.towns) {
       const d2 = (t.x-pos.x)**2+(t.z-pos.z)**2;
       t.root.visible = d2 < 142*142;

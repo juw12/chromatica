@@ -2,6 +2,12 @@
 
 Generated from versions.json by scripts/make_changelog.py. Do not edit by hand.
 
+## 4.0.0-preview.5 (2026-12-21): Nightjar · the lantern skiff
+
+- Board the Nightjar on the four harbour routes. Skip the five-second crossing or keep instant travel with reduced motion.
+- Inspect the Blender-built skiff from My Atlas → Harbours. Its star and pennant show your two colours. Each answered letter lights a cabin lantern.
+- The keeper’s bell uses the sculpted casting on its original swing.
+
 ## 4.0.0-preview.4 (2026-12-21): PC playtest · Keep your place
 
 - A local checkpoint now offers recovery if the latest journey cannot be read. Full reset clears the checkpoint.

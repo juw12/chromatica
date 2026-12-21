@@ -101,6 +101,7 @@
   };
   Game.update = (dt) => {
     const P = CH.Player;
+    if (Game.state === 'sailing' && CH.Nightjar.update(dt)) return;
     if (Game.state === 'atlas') return;
     const exploring = Game.state === 'explore';
     if (Game.state === 'title' || Game.state === 'boot' || Game.state === 'settings' || Game.state === 'about') {
@@ -475,6 +476,7 @@
     const cur = UI().current;
     A.ui('back');
     if (Game.state === 'explore') return Game.pause();
+    if (cur === 's-nightjar') return CH.Nightjar.finish();
     if (cur === 's-atlas') return CH.Atlas.close();
     if (cur === 's-settings') return Game.closeSettings();
     if (cur === 's-pause' || cur === 's-map') return Game.resume();

@@ -13,9 +13,9 @@ using Microsoft.Web.WebView2.WinForms;
 [assembly: AssemblyTitle("Chromatica — The Pocket Garden")]
 [assembly: AssemblyProduct("Chromatica PC Playtest")]
 [assembly: AssemblyCompany("Juwen Lie")]
-[assembly: AssemblyVersion("4.0.0.4")]
-[assembly: AssemblyFileVersion("4.0.0.4")]
-[assembly: AssemblyInformationalVersion("4.0.0-preview.4 PC.2")]
+[assembly: AssemblyVersion("4.0.0.5")]
+[assembly: AssemblyFileVersion("4.0.0.5")]
+[assembly: AssemblyInformationalVersion("4.0.0-preview.5 PC.3")]
 [assembly: AssemblyCopyright("Copyright 2026 Juwen Lie")]
 
 namespace Chromatica {
@@ -47,11 +47,16 @@ namespace Chromatica {
         protected override bool ShowWithoutActivation { get { return test != null; } }
         Player(string check) {
             test = check;
+            // The automated WebView tests must not obscure the desktop or use the player's profile.
+            if (test != null) {
+                ShowInTaskbar = false;
+                Opacity = 0;
+            }
             string baseDir = test == null ? Path.Combine(Environment.GetFolderPath(
                 Environment.SpecialFolder.LocalApplicationData),"Chromatica","PC-Preview") : CheckDir;
             Directory.CreateDirectory(baseDir);
             profile = Path.Combine(baseDir,"Profile");
-            Text = "Chromatica   ·   The Pocket Garden   |   PC Playtest" + (test == null ? "" : "   ·   Test: " + test);
+            Text = "Chromatica   ·   Nightjar   |   PC Playtest" + (test == null ? "" : "   ·   Test: " + test);
             Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
             BackColor = Color.FromArgb(6,14,32);
             StartPosition = FormStartPosition.CenterScreen;

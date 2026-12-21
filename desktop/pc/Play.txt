@@ -1,4 +1,4 @@
-CHROMATICA  /  THE POCKET GARDEN   ·   WINDOWS PLAYTEST 02
+CHROMATICA  /  NIGHTJAR   ·   WINDOWS PLAYTEST 03
 
 Extract the entire archive to a regular folder. Open Chromatica.exe.
 Keep the three Microsoft libraries and the notices alongside it.
@@ -9,6 +9,13 @@ The 3D journey needs working WebGL graphics. The game itself is embedded
 and requires no login, browser tab, internet connection or local server.
 If WebView2 is absent, use the official Microsoft installer:
 https://developer.microsoft.com/microsoft-edge/webview2/
+
+SEE THE NEW SKIFF
+From the title menu: My Atlas > Harbours > View Nightjar. Drag or use
+Left / Right to turn it. Back returns to the same page without moving you.
+In a journey the star and pennant take your colours. Each answered harbour
+letter lights one more lamp. Sail from the Starwell lantern or the Atlas.
+Escape or Skip lands immediately. Reduced motion omits the ride.
 
 YOUR FIRST MINUTE
 Press Enter to begin. Select New Journey. Guess your colour, then make

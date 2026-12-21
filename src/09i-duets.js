@@ -200,6 +200,8 @@
        tr('Start or continue a journey. Take the turn on the Ray bridge, or open this page while walking to follow a lantern.',
        'Mulai atau lanjutkan perjalanan. Belok di jembatan Ray atau buka halaman ini saat berjalan untuk mengikuti lentera.');
     make(body,'p','atlas-lead',text);
+    const preview=button(body,tr('View Nightjar','Lihat Nightjar'),CH.Nightjar.preview,'duet-nav');
+    preview.id='nj-preview';
     const list=make(body,'div','port-list');
     for (const t of H.towns) {
       const row=make(list,'div','atlas-row port');
@@ -225,7 +227,7 @@
         const sail=H.known(t) || H.known(H.towns[0]);
         const key=sail?tr('Sail','Berlayar'):tracked?tr('Stop','Berhenti'):CH.t('atlasTrack');
         const go=button(row,key,()=>{
-          if (sail) H.land(t,()=>{
+          if (sail) CH.Nightjar.sail(t,()=>{
             CH.Game.resume(true);
             CH.Game.saveNow();
           });

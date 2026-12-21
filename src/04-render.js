@@ -213,12 +213,12 @@
     return { hw: hh * R.camera.aspect, hh };
   };
 
-  R.render = () => {
+  R.render = (view = R) => {
     const r = R.renderer;
     const p = R.post;
     const levels = R.cfg().bloom;
     r.setRenderTarget(p.scene);
-    r.render(R.scene, R.camera);
+    r.render(view.scene, view.camera);
     /* bloom: dual-filter down and up chain */
     p.quad.material = p.down;
     let src = p.scene;

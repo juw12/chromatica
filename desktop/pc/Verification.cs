@@ -42,11 +42,27 @@ namespace Chromatica {
             await Key(key,true);
             await Key(key,false);
         }
-        async Task Walk(int z) {
-            await Key("KeyW",true);
-            await Until("CH.Player.pos.z>="+z,"Walk to "+z);
-            await Key("KeyW",false);
-            await Until("CH.Player.vel.length()<0.6","Stop moving");
+        async Task Walk(int target, bool acrossPier = false) {
+            // The host polls more slowly than the game renders. Release W in the
+            // frame that crosses the marker, then wait for normal braking.
+            string axis = acrossPier ? "x" : "z";
+            await core.ExecuteScriptAsync(@"(() => {
+                window.__pcStopped = false;
+                const send = type => document.dispatchEvent(new KeyboardEvent(type, {
+                    key: 'w', code: 'KeyW', bubbles: true, cancelable: true
+                }));
+                function stopAtMarker() {
+                    if (CH.Player.pos." + axis + " >= " + target + @") {
+                        send('keyup');
+                        window.__pcStopped = true;
+                    } else {
+                        requestAnimationFrame(stopAtMarker);
+                    }
+                }
+                send('keydown');
+                stopAtMarker();
+            })()");
+            await Until("window.__pcStopped && CH.Player.vel.length()<0.6", "Walk to " + axis + "=" + target);
         }
         async Task TakePicture(string name) {
             await Task.Delay(280);
@@ -70,7 +86,7 @@ namespace Chromatica {
         async Task Probe() {
             Record("START "+test+"  runtime "+core.Environment.BrowserVersionString);
             await Until("window.CH?.Game?.state==='boot' && window.ChromaticaPC && document.querySelector('#pc-full')", "Start the embedded game");
-            await Require("location.href==='https://chromatica.invalid/' && !CH.flags.test && !CH.debug && CH.VERSION==='4.0.0-preview.4'", "embedded Pocket Garden, no debug build");
+            await Require("location.href==='https://chromatica.invalid/' && !CH.flags.test && !CH.debug && CH.VERSION==='4.0.0-preview.5'", "embedded Nightjar, no debug build");
             await Require("CH.R.renderer && !CH.R.renderer.getContext().isContextLost() && CH.REALMS.length===12 && CH.Harbours.towns.length===4", "real 3D scene, twelve zones, four harbours");
             await core.ExecuteScriptAsync("window.__pcErrors=[];window.addEventListener('error',e=>__pcErrors.push(e.message));window.addEventListener('unhandledrejection',()=>__pcErrors.push('promise'))");
             if (test=="first") {
@@ -82,6 +98,16 @@ namespace Chromatica {
             if (test=="first") {
                 await CheckTitle("Standard");
                 await TakePicture("title");
+                await ClickGame("#b-atlas");
+                await ClickGame("#atlas-havens");
+                await ClickGame("#nj-preview");
+                await Until("CH.Game.state==='sailing' && !!CH.Nightjar.view", "Inspect Nightjar");
+                await Require("CH.Nightjar.view.scene.getObjectByName('Nightjar / hull & sails')?.geometry.attributes.position.count===38700 && CH.R.scene.getObjectByName('Keeper bell')", "Blender boat and sculpted casting present in WebGL");
+                await Task.Delay(750);
+                await TakePicture("nightjar");
+                await ClickGame("#nj-end");
+                await Until("CH.Game.state==='atlas' && !CH.Save.data.started", "Leave preview with no save changes");
+                await ClickGame("#atlas-back");
                 var previousSize=ClientSize;
                 ClientSize=new Size(880,550);
                 await CheckTitle("Compact");
@@ -150,19 +176,21 @@ namespace Chromatica {
                 await ClickGame("#b-continue");
                 await Until("CH.Game.state==='explore' && CH.Player.pos.z>=69", "Continue beyond the manual save");
                 Record("POSITION "+await core.ExecuteScriptAsync("CH.Player.pos.toArray().map(v=>Math.round(v*10)/10)"));
-                if (await core.ExecuteScriptAsync("CH.Player.pos.z<72.9")=="true") await Walk(75);
+                await Walk(75);
                 await Until("CH.Game.prompt?.text.includes('Starwell')","Find the new harbour");
                 await Press("KeyE");
                 await Until("CH.Player.yaw>1.5 && CH.Player.yaw<1.65", "Turn onto pier");
-                await Key("KeyW",true);
-                await Until("CH.Player.pos.x>9","Cross the side jetty");
-                await Key("KeyW",false);
+                await Walk(9, true);
                 await Until("CH.Save.data.havens.ray?.seen===true && CH.Player.vel.length()<1", "Discover the first harbour");
                 await Task.Delay(600);
                 await TakePicture("starwell");
                 await Press("KeyT");
                 await ClickGame("#atlas-havens");
+                await core.ExecuteScriptAsync("CH.Save.settings.reduceMotion=false");
                 await ClickGame("[data-haven='rose']");
+                await Until("CH.Game.state==='sailing' && document.querySelector('#nj-name').textContent==='Thornwake'", "Crossing started");
+                await Task.Delay(950);
+                await TakePicture("nightjar-at-sea");
                 await Until("CH.Game.state==='explore' && CH.Save.data.harbourRoute==='rose'","Sail to Thornwake");
                 await Task.Delay(1500);
                 await TakePicture("thornwake");

@@ -1,6 +1,10 @@
 # Chromatica
 
-> **The Pocket Garden · 4.0.0-preview.4.** This tree is a Windows-built standalone preview based on 3.7.0, not an update to the separate Mac builds. Open the bundled `Chromatica.html` in a current WebGL browser to try the preview. Public links below are for the earlier release.
+> **Nightjar · 4.0.0-preview.5.** This tree is a Windows-built standalone preview based on 3.7.0, not an update to the separate Mac builds. Open the bundled `Chromatica.html` in a current WebGL browser to try the preview. Public links below are for the earlier release.
+>
+> **Inspect the Nightjar** without starting a journey: My Atlas → Harbours → View Nightjar. Drag or use the arrow keys to turn the boat. Back returns to the same page. During a journey the compass star and pennant reflect your two colours, and each answered letter lights a cabin lamp. Take a skiff at Starwell or use Sail in Harbours. Skip or Escape lands immediately; reduced motion keeps instant travel.
+>
+> **Local Windows preview.** The offline Windows player is built from this same HTML. It requires x64 Windows, .NET Framework 4.8, WebView2 and WebGL. Extract the complete Windows archive before running it. It has its own save profile, separate from browser saves. This is an unsigned playtest, not the public site or the unreleased Mac branch.
 >
 > Start a journey, answer the prologue and open **My Atlas** with **T** or the pause menu. Track a Waystar and follow the arrow to a glowing ring just beyond a bridge. Each of twelve optional shore stories leaves a mark in the world. Waystar tendencies are separate from the 21 story choices used in the Aura. **My colours** shows evidence and a reversible “What if?” experiment. It is a story about choices, not a clinical personality test.
 >

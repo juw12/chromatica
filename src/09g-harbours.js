@@ -227,7 +227,7 @@
           return;
         }
         const dest = port(value);
-        if (dest) land(dest,done);
+        if (dest) CH.Nightjar.sail(dest,done);
         else done();
       }, say('Take a skiff to another pier?','Naik perahu ke dermaga lain?'));
     }
@@ -253,7 +253,7 @@
     if (complete(t)) {
       const choice = memory(t);
       return panel(sender,tx(choice.letter),[option(say('Sail to Starwell','Berlayar ke Starwell'),'home'),back], value => {
-        if (value === 'home') land(towns[0],done);
+        if (value === 'home') CH.Nightjar.sail(towns[0],done);
         else done();
       },tx(choice.title));
     }

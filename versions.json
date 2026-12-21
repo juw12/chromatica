@@ -1,6 +1,16 @@
 {
   "releases": [
     {
+      "version": "4.0.0-preview.5",
+      "date": "2026-12-21",
+      "title": "Nightjar · the lantern skiff",
+      "changes": [
+        "Board the Nightjar on the four harbour routes. Skip the five-second crossing or keep instant travel with reduced motion.",
+        "Inspect the Blender-built skiff from My Atlas → Harbours. Its star and pennant show your two colours. Each answered letter lights a cabin lantern.",
+        "The keeper’s bell uses the sculpted casting on its original swing."
+      ]
+    },
+    {
       "version": "4.0.0-preview.4",
       "date": "2026-12-21",
       "title": "PC playtest · Keep your place",

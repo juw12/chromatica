@@ -75,7 +75,7 @@
     const t0 = performance.now();
     CH.Game.update(dt);
     const t1 = performance.now();
-    CH.R.render();
+    CH.R.render(CH.Nightjar.view);
     const t2 = performance.now();
     const t3 = performance.now();
     const sp = perf.split || (perf.split = { update: 0, render: 0, hud: 0, n: 0 });

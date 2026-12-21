@@ -278,3 +278,24 @@
 }
 @media(max-width:420px) { .grow-palette {grid-template-columns:1fr} }
 #save-warning {position:fixed;z-index:15;bottom:max(8px,var(--sab));right:max(8px,var(--sar));width:min(390px,94vw);margin:0;padding:10px 14px;background:#111d36f2;border:1px solid #ffce89;color:#ffe8c5;font:600 15px/1.45 var(--body);pointer-events:none}
+
+/* Water passage and the in-Atlas model viewer. */
+#s-nightjar {
+  flex-direction:column; justify-content:space-between; touch-action:none;
+  padding:calc(22px + var(--sat)) calc(28px + var(--sar)) calc(22px + var(--sab)) calc(28px + var(--sal));
+  background:linear-gradient(180deg,#06091990,transparent 21%,transparent 78%,#040b1a99);
+  text-shadow:0 2px 8px #080819;
+}
+#s-nightjar[data-mode=preview] {cursor:grab}
+#s-nightjar[data-mode=preview]:active {cursor:grabbing}
+#s-nightjar[data-mode=preview] #nj-progress,#s-nightjar[data-mode=sail] #nj-instruction {display:none}
+.nj-bar,.nj-footer {display:flex;align-items:center;justify-content:space-between;gap:12px}
+#nj-name {font:500 clamp(19px,3.1vw,34px)/1.3 var(--display);margin:.16em 0 0;text-align:left}
+#nj-route {font:650 12px/1.34 var(--body);color:var(--port);text-transform:uppercase;letter-spacing:.16em}
+#nj-end {font:600 15px/1 var(--body);width:auto;flex:none;min-height:46px;min-width:72px;justify-content:center;border-color:#fff6;background:#090c1a99}
+#nj-end:focus-visible,#nj-end:hover {background:#1d2544;border-color:var(--port)}
+.nj-footer {font:550 clamp(13px,1.5vw,16px)/1.35 var(--body);color:#f6edda}
+#nj-progress {position:absolute;bottom:0;left:0;width:100%;height:3px;background:var(--port);transform-origin:0 50%}
+@media (max-width:570px),(max-height:530px) {
+  #s-nightjar {padding:calc(11px + var(--sat)) calc(15px + var(--sar)) calc(12px + var(--sab)) calc(15px + var(--sal))}
+}
