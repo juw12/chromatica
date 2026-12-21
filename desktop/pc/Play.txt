@@ -59,6 +59,16 @@ It does not import your web progress. Use Continue after a restart.
 If the last save cannot be read, Continue can recover a prior checkpoint.
 Keep this build on one Windows account. Back up its profile only with the
 player closed: %LOCALAPPDATA%\Chromatica\PC-Preview\Profile.
+
+CHECK THIS PC (organiser, about four minutes, no player data touched)
+Close the game. Open a Command Prompt in the extracted folder and run:
+  Chromatica.exe --verify-first
+  Chromatica.exe --verify-resume
+Each opens the game, plays itself and closes. The results go to the
+playtest-checks folder beside it: first.log and resume.log list every
+check, and the FRAME lines give frame timing on this PC at the helm, on
+the bridge and during a crossing. The check keeps its own profile in that
+folder; delete the folder before running the check again.
 The garden is kept separately from a journey and is private to this Windows
 profile, not encrypted. A full reset clears it. There is no Steam Cloud or
 Steam achievement integration; achievements live in the game.
