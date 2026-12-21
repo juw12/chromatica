@@ -1,5 +1,5 @@
 /* One coherent build at a time. Never reclaim another project’s cache on a shared origin. */
-const CACHE = 'chromatica-15';
+const CACHE = 'chromatica-17';
 const SHELL = [
   './',
   'index.html',
@@ -19,6 +19,7 @@ const SHELL = [
   'src/09b-story.js',
   'src/09c-quest.js',
   'src/09d-side.js',
+  'src/09e-keepsakes.js',
   'src/10-game.js',
   'src/11-main.js',
   'fonts/Unbounded.woff2',

@@ -955,6 +955,7 @@
       const line = [CH.t('jMoments', { n }), CH.t('jHidden', { s: puzzle }), Q.who(ch) + ': ' + enc, CH.t('jSpirit', { s: CH.t('jState_' + sp) })].join(' · ');
       html += row(tx(K.MOMENTS[K.CHAPTERS[ch][0]].at), line, !!d.restored[ch]);
     });
+    html += CH.Keepsakes.journal(row);
     html += '<p class="kicker">' + esc(CH.t('sideStories')) + '</p>';
     Object.keys(SIDE).forEach((id) => {
       const s = side(id);
@@ -1025,6 +1026,7 @@
       CH.t('resRoads', { n: Q.storyAwake().length, s: sideDone, l: d.lensSeen.length }),
       CH.t('resTrust', { b: d.trust.bara, t: d.trust.tirta, k: d.trust.kasih }) + ' · ' + camp,
       CH.t('echoesTitle', { n: S.echoCount() }),
+      ...(CH.Keepsakes.worn() ? [CH.t('ksCard',{item:tx(CH.Keepsakes.worn().memory.title)})] : []),
       CH.t('resTime', { n: mins }),
     ].join('\n');
   };

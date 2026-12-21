@@ -455,6 +455,154 @@ def exploration_checks(browser, base, shots):
     ctx.close()
 
 
+def keepsake_checks(browser, base, shots):
+    """Branch coverage uses isolated saves. Real-input full walks are a separate check."""
+    ctx = browser.new_context(viewport={"width": 1100, "height": 680}, device_scale_factor=1)
+    page = ctx.new_page()
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    page.goto(base + "?test&mute")
+    page.click("#b-begin")
+    page.evaluate("CH.Save.settings.textSpeed=0; CH.debug.skipPrologue(); CH.Game.start(false)")
+    wait_for(page, "CH.Game.state === 'explore'", 8000)
+    unopened = page.evaluate("""() => {
+      CH.Save.data.keepsake = {road:'rose',k:3};
+      const clean = CH.Keepsakes.sites.every(s => !CH.Keepsakes.memory(s.id));
+      return clean && !CH.Keepsakes.worn();
+    }""")
+    check("W1 an unearned or stale keepsake cannot be worn", unopened)
+    for language in ["en", "id"]:
+        result = page.evaluate("""lang => {
+          const {Keepsakes: K, Game:G, Story:S, Player:P, Save, UI, R} = CH;
+          const d=Save.data, issues=[], signatures=new Set(), heard=new Set();
+          d.settings.lang=lang; d.settings.reduceMotion=true;
+          UI.applyText();
+          for (const site of K.sites) {
+            const i=CH.Colours.CHAPTERS[site.id][0];
+            const stone=S.stones.find(s=>s.mi===i);
+            for (let k=0;k<4;k++) {
+              d.acts=d.acts.filter(a=>a.i!==i);
+              const pick=value=>document.querySelector('#rf-answers [data-v="'+value+'"]').click();
+              G.moment(stone);
+              pick(k);
+              P.place(site.x+1,site.z+2);
+              G.update(1/60);
+              const memory=K.memory(site.id);
+              const geo=site.body?.children.map(m=>{
+                const p=m.geometry.attributes.position;
+                let sum=0;
+                for (let j=0;j<p.count;j++) sum+=(p.getX(j)*.19+p.getY(j)*.53+p.getZ(j)*.31)*(j%13+1);
+                return p.count+':'+sum.toFixed(3);
+              }).join(',');
+              signatures.add(geo);
+              heard.add(memory.notes.join(','));
+              if (!site.g.visible || !geo || Math.abs(site.body.scale.x-1.16)>.0001) issues.push('scene '+site.id+k);
+              if (!memory.title[lang] || !memory.voice[lang] || memory.voice.en===memory.voice.id) issues.push('translation');
+              if (!CH.World.free(site.x,site.z,1) || Math.abs(CH.WORLD.sector(site.x,site.z)-CH.realmById(site.id).index)>0) issues.push('site');
+              const score=JSON.stringify(S.reading());
+              const camera=R.camera.position.clone(), pose=R.camera.quaternion.clone();
+              if (G.prompt?.text!==CH.t('ksListen',{item:memory.title[lang]})) { issues.push('prompt'); continue; }
+              G.prompt.action();
+              if (!K.view || !document.querySelector('#s-reflect.field-view') || !R.camera.view.enabled || P.av.g.visible ||
+                  document.getElementById('rf-reader').textContent!==memory.voice[lang]) issues.push('close-up');
+              if (K.worn()?.road===site.id) pick('put-back'); else pick('carry');
+              if (!K.worn()) { G.update(1/60); G.prompt.action(); pick('carry'); }
+              if (K.worn()?.memory!==memory || !P.av.pin || !P.av.g.visible || K.view || R.camera.view.enabled ||
+                  camera.distanceTo(R.camera.position)>.00001 || 1-Math.abs(pose.dot(R.camera.quaternion))>.00001) issues.push('pin or return');
+              if (JSON.stringify(S.reading())!==score || CH.Game.state!=='explore') issues.push('reading or mode');
+              if (!CH.Side.journalHtml().includes(memory.voice[lang]) && !CH.Side.journalHtml().includes(memory.title[lang])) issues.push('journal');
+            }
+          }
+          return {issues, shapes:signatures.size, melodies:heard.size};
+        }""", language)
+        check(f"W2 {language}: 12 actual answers yield distinct reachable sculptures, localised witness lines and melodies", not result["issues"] and result["shapes"] == 12 and result["melodies"] == 12, result)
+    safe = page.evaluate("""() => {
+      const K=CH.Keepsakes, W=CH.World, P=CH.Player;
+      const oldHeight=W.height, oldBlocked=W.blocked;
+      const origin={x:0,z:0,y:12}, goal={x:0,z:18,color:'#fed879'};
+      const output={};
+      try {
+        W.height=()=>12; W.blocked=()=>false;
+        output.full=K.footlights(origin,goal)===6;
+        W.blocked=(x,z)=>z>10.2 && z<11.0;
+        output.fence=K.footlights(origin,goal)===3 && K.lights.every(l=>!l.visible || l.position.z<10.2);
+        W.blocked=()=>false; W.height=(x,z)=>z>4?CH.WORLD.sea-3:12;
+        output.water=K.footlights(origin,goal)===1 && K.lights[0].position.z===3;
+        output.menu=K.footlights(origin,{wheel:true})===0 && !K.lights.some(l=>l.visible);
+      } finally { W.height=oldHeight; W.blocked=oldBlocked; }
+      const r=CH.realmById('ember'); P.place(Math.sin(r.angle)*79,Math.cos(r.angle)*79,r.angle);
+      const yaw=P.yaw,cam=CH.R.camera.quaternion.clone();
+      const goal2=CH.Game.target();
+      const real=K.footlights(P.pos,goal2);
+      output.real=real>0 && yaw===P.yaw && Math.abs(cam.dot(CH.R.camera.quaternion))>.99999 && K.lights.every(l=>!l.visible || W.height(l.position.x,l.position.z)>=CH.WORLD.sea-.19);
+      K.update(5,true);
+      output.gone=K.life===0 && !K.lights.some(l=>l.visible);
+      return output;
+    }""")
+    check("W3 chime lights mark solid nearby ground, stop before barriers/water, expire, and never steer", all(safe.values()), safe)
+    page.evaluate("CH.Game.saveNow()")
+    page.reload()
+    page.click("#b-begin")
+    page.click("#b-continue")
+    wait_for(page, "CH.Game.state==='explore'", 7000)
+    kept = page.evaluate("CH.Keepsakes.worn()?.memory.title.id")
+    check("W4 continue restores the exact chosen pin and a valid cloak mark", kept == 'Dua mangkuk' and page.evaluate("!!CH.Player.av.pin"), kept)
+    card = page.evaluate("""() => {
+      const {Save,Game,UI,Keepsakes:K}=CH;
+      Save.settings.lang='en'; UI.applyText();
+      const reading=Game.computeAura();
+      Game.showAura(reading,false);
+      const cv=document.getElementById('aura-card');
+      UI.drawAura(reading);
+      const included=cv.toDataURL();
+      const pin=Save.data.keepsake;
+      Save.data.keepsake=null; UI.drawAura(reading);
+      const blank=cv.toDataURL();
+      Save.data.keepsake=pin; UI.drawAura(reading);
+      return included!==blank && included===cv.toDataURL() && document.getElementById('au-kept').textContent.includes('Two bowls') && CH.Side.resultText().includes('Two bowls');
+    }""")
+    check("W5 the shareable Aura gains the chosen engraving, its accessible caption and copied result agree", card)
+    if shots:
+        import struct
+        with page.expect_download() as pending:
+            page.click("#b-au-save")
+        raster = Path(shots) / "keepsake-aura.png"
+        pending.value.save_as(str(raster))
+        data = raster.read_bytes()
+        check("W5 the saved card is a real full-size PNG", data.startswith(b"\x89PNG") and struct.unpack(">II",data[16:24])==(1080,1350))
+    page.evaluate("CH.Game.wasExploring=true; CH.Game.leaveAura(); CH.Save.settings.textSpeed=0; CH.Save.data.keepsake=null; CH.Player.refreshScarf()")
+    for width, height, lang, road, option in [(1100,680,'en','ember',1),(390,844,'id','rose',3),(670,335,'en','cerulean',1)]:
+        page.set_viewport_size({"width":width,"height":height})
+        page.evaluate("""([lang,road,choice])=>{
+          const s=CH.Keepsakes.sites.find(s=>s.id===road);
+          const i=CH.Colours.CHAPTERS[road][0];
+          CH.Save.settings.lang=lang; CH.UI.applyText();
+          CH.Save.data.acts=CH.Story.acts().filter(a=>a.i!==i).concat([{i,k:choice,at:1}]);
+          CH.Player.place(s.x+1,s.z+1); CH.Game.update(1/60); CH.Game.prompt.action();
+        }""", [lang,road,option])
+        page.wait_for_timeout(300)
+        layout=page.evaluate("""() => {
+          const panel=document.querySelector('#s-reflect .dialog'), box=panel.getBoundingClientRect();
+          const s=CH.Keepsakes.view.site;
+          const world=new THREE.Vector3(s.x,s.y+1.66,s.z).project(CH.R.camera);
+          const x=(1+world.x)*innerWidth*.5,y=(1-world.y)*innerHeight*.5;
+          return {fits:document.documentElement.scrollWidth<=innerWidth+1 && panel.scrollWidth<=panel.clientWidth+1,
+              clear:x>0 && x<innerWidth && y>0 && y<innerHeight && (x>box.right || x<box.left || y<box.top || y>box.bottom),
+              touch:Array.from(panel.querySelectorAll('button')).every(el=>el.getBoundingClientRect().height>=44)};
+        }""")
+        check(f"W6 the field note stays scrollable and leaves the sculpture in view at {width} by {height}",all(layout.values()),layout)
+        if shots:
+            page.screenshot(path=str(Path(shots)/f"witness-{road}-{width}.jpg"),type="jpeg",quality=92)
+        page.keyboard.press("Escape")
+        closed=wait_for(page,"CH.Game.state==='explore' && !CH.Keepsakes.view",4000)
+        check(f"W6 Back closes only the keepsake view at {width} by {height}",closed)
+    page.evaluate("CH.Save.data.keepsake={road:'rose',k:3}; CH.Game.start(true)")
+    wait_for(page,"CH.UI.current==='s-reflect'",6000)
+    check("W7 a fresh journey clears the last pin and its ability, without changing the previous reading",page.evaluate("CH.Keepsakes.worn()===null && CH.Save.data.keepsake===null && !CH.Player.av.pin"))
+    check("W7 no uncaught errors during keepsake choices, camera cuts, restarts or card export",not errors,errors[:3])
+    ctx.close()
+
+
 def browser_checks(quick, shots):
     from playwright.sync_api import sync_playwright
 
@@ -1195,6 +1343,7 @@ def browser_checks(quick, shots):
         check("M0 no errors", not merrors, merrors[:5])
         ctx.close()
         exploration_checks(browser, base, shots)
+        keepsake_checks(browser, base, shots)
         browser.close()
     httpd.shutdown()
 

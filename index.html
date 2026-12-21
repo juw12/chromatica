@@ -100,6 +100,7 @@
   <section class="screen" id="s-reflect" role="dialog" aria-modal="true" aria-labelledby="rf-name" aria-describedby="rf-reader rf-question" tabindex="-1">
     <div class="dialog">
       <p class="speaker"><span class="glyph" id="rf-glyph"></span><span id="rf-name"></span></p>
+      <h2 class="object-title" id="rf-object" hidden></h2>
       <p class="sr-only" id="rf-reader" aria-live="polite" aria-atomic="true"></p>
         <p class="speech" id="rf-speech" aria-hidden="true"></p>
       <p class="question" id="rf-question"></p>
@@ -185,6 +186,7 @@
         <p class="aura-second" id="au-second"></p>
         <p class="aura-desc" id="au-desc"></p>
         <p class="aura-traits" id="au-traits"></p>
+        <p class="note carried" id="au-kept" hidden></p>
         <details class="reflection" id="au-thread" hidden>
           <summary data-t="whyThread">A moment you carried</summary>
           <p id="au-why"></p>
@@ -247,6 +249,7 @@
 <script src="src/09b-story.js"></script>
 <script src="src/09c-quest.js"></script>
 <script src="src/09d-side.js"></script>
+<script src="src/09e-keepsakes.js"></script>
 <script src="src/10-game.js"></script>
 <script src="src/11-main.js"></script>
 </body>

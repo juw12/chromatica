@@ -2,8 +2,8 @@
 (() => {
   'use strict';
   const CH = window.CH = window.CH || {};
-  CH.VERSION = '3.8.0';
-  CH.BUILD = 15;
+  CH.VERSION = '3.9.0';
+  CH.BUILD = 17;
 
   const U = CH.U = {
     clamp: (v, a, b) => (v < a ? a : v > b ? b : v),
@@ -121,6 +121,7 @@
     runs: 1,
     lastAura: null,
     fit: null,
+    keepsake: null,
     lensSwitches: 0,
     lensUsed: {},
   });

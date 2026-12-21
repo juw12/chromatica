@@ -15,7 +15,7 @@ from playwright.sync_api import sync_playwright
 ROOT = Path(__file__).resolve().parents[1]
 ROADS = ('ember', 'cerulean', 'rose')
 
-WALK = r"""async (order) => {
+WALK = r"""async ({order, pin}) => {
   const P = CH.Player;
   const G = CH.Game;
   const Q = CH.Quest;
@@ -239,9 +239,23 @@ WALK = r"""async (order) => {
         const stone=CH.Story.stones.find(s=>s.mi===CH.Story.next(id));
         await walkTo(stone);
         await act();
-        await answer((k+i)%3);
+        const option = pin && k===0 ? ({ember:1,cerulean:1,rose:3})[id] : (k+i)%3;
+        await answer(option);
         await waitUntil(()=>G.state==='explore',4800,'return from scene');
         if (!save().acts.some(a=>a.i===stone.mi)) throw new Error('missing answer at '+stone.mi);
+        if (pin && k===0) {
+          const site=CH.Keepsakes.sites.find(s=>s.id===id);
+          await walkTo(site,2.5);
+          await act();
+          await waitUntil(()=>!!CH.Keepsakes.view,2500,'no field note');
+          await answer('carry');
+          assert(CH.Keepsakes.worn()?.road===id, id+': pinned the choice actually made');
+          const heading=P.yaw;
+          tap('KeyF');
+          await waitUntil(()=>CH.Keepsakes.life>0,2200,'no safe footlights');
+          assert(Math.abs(P.yaw-heading)<.001,id+': chimed without moving the camera');
+          log('carrying '+CH.Keepsakes.worn().memory.title.en);
+        }
       }
       log('six decisions '+id);
       await tower(id);
@@ -255,7 +269,9 @@ WALK = r"""async (order) => {
     assert(save().acts.length === 21, 'three opening choices and eighteen story stones were recorded');
     assert(order.every((id,i) => save().storyOrder[i] === id && save().restored[id]), 'three roads restored in the chosen order');
     assert(save().camp === 'both', 'the camp retained the chosen answer');
-    return { success:true, awake:save().storyOrder, acts:save().acts.length, camp:save().camp, checked, trace };
+    const memory=CH.Keepsakes.worn()?.memory.title.en || null;
+    if (pin) assert(!!memory && $('au-kept').textContent.includes(memory),'the last chosen memory reached the Aura');
+    return { success:true, memory, awake:save().storyOrder, acts:save().acts.length, camp:save().camp, checked, trace };
   } catch(error) {
     log(String(error));
     return {success:false, error:String(error), state:G.state, answers:$('rf-answers').textContent.slice(0,120), act:save().acts.length, trace};
@@ -268,6 +284,7 @@ WALK = r"""async (order) => {
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--first', choices=ROADS, default='ember', help='Rotate the road order.')
+    parser.add_argument('--pin', action='store_true', help='Visit all three roadside witnesses and carry their marks.')
     parser.add_argument('--html', type=Path, default=ROOT / 'Chromatica.html')
     parser.add_argument('--report', type=Path, help='Optional JSON evidence from this run.')
     parser.add_argument('--picture', type=Path, help='Optional JPEG of the final state.')
@@ -300,7 +317,7 @@ def main():
             page.goto(game.as_uri() + '?mute')
             page.wait_for_function('window.CH && CH.R.ok')
             build = page.evaluate('CH.BUILD')
-            result = page.evaluate(WALK, order)
+            result = page.evaluate(WALK, {'order':order, 'pin':arguments.pin})
             if arguments.picture:
                 page.wait_for_timeout(500)
                 page.screenshot(path=str(arguments.picture), type='jpeg', quality=88)

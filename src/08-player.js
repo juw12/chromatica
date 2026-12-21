@@ -249,6 +249,9 @@
       if (note) scarfCols.push(CH.col(CH.realmById(note.hue).glow));
     });
     if (!scarfCols.length) scarfCols.push(new THREE.Color(0.75, 0.74, 0.85));
+    const worn = CH.Keepsakes.worn();
+    CH.Keepsakes.refreshPin(worn);
+    if (worn) scarfCols.push(CH.col(CH.realmById(CH.Keepsakes.hue(worn.road,worn.k)).glow));
     const hue = CH.Save.data.declared;
     const r = CH.realmById(hue);
     const tint = r ? CH.col(r.glow) : scarfCols[scarfCols.length - 1];

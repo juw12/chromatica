@@ -46,9 +46,10 @@
   Story.update = (dt, pos) => {
     const t = CH.G.uTime.value;
     let near = null;
+    const next = STORY_REGIONS.map(Story.next);
     Story.stones.forEach((s) => {
       const done = Story.done(s.mi);
-      const active = !done && Story.next(s.ch) === s.mi;
+      const active = !done && next[STORY_REGIONS.indexOf(s.ch)] === s.mi;
       const u = s.mesh.material.uniforms;
       u.uGlow.value = done ? 0.9 : active ? 2.4 + Math.sin(t * 3) * 0.6 : 0.5;
       u.uFres.value = active ? 1.4 : 0.5;
@@ -81,6 +82,10 @@
     const ans = $('rf-answers');
     el.textContent = '';
     const screen = $('s-reflect');
+    screen.classList.toggle('field-view', !!o.fieldTitle);
+    const title=$('rf-object');
+    title.hidden=!o.fieldTitle;
+    title.textContent=o.fieldTitle || '';
     const box = screen.querySelector('.dialog');
     box.scrollTop = 0;
     $('rf-reader').textContent = o.text;

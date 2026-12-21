@@ -14,6 +14,14 @@ is saved on the device. Works offline.
 **Play it now: [juw12.github.io/chromatica](https://juw12.github.io/chromatica/)** (any browser, phone or computer;
 best with headphones).
 
+## What remains · 3.9
+
+At the first story stone, pay attention to what you choose. A few steps further on, someone has left a place changed by it. Give a worker shade and there are two cups under a little shelter. Give two families a place to eat and two different bowls stand on the same table. There are twelve distinct keepsakes across the three roads; each playthrough shows only the ones that follow from your answers.
+
+Approach one and listen. **Pin** it to carry its four-note call, or leave it there. **Chime** (F, the touch chime, or X on a controller) lights a short stretch of safe ground without turning the camera. A pin changes the sound and the mark engraved on the Aura card, never the personality calculation. Return to exchange it or put it back. No keepsake is required for the ending; old story answers work, too.
+
+![A cup in the shade: a witness beside the shelter your action left on the road.](docs/media/keepsake.jpg)
+
 ## Your first walk
 
 Choose whichever bridge sounds right. Walk straight ahead to the first stone, then listen with **E** or tap its
@@ -156,7 +164,7 @@ first-time player. A measured frame time is specific to that machine, resolution
 ```
 pip install playwright
 python tests/run_tests.py          # wakes all twelve; add --quick for four
-python tests/walk_story.py --first rose  # optional full control-only walk; also accepts ember or cerulean
+python tests/walk_story.py --first rose --pin  # an optional control-only walk with three keepsake visits
 ```
 
 Static checks (offline shell, manifest, text in both languages, versions), the M0 colour system (every colour can
@@ -185,6 +193,7 @@ music, all three side stories, a heart-to-heart with Bara, the Murk after a lost
 | `design.md` | colours, type and voice |
 | `docs/CONCEPT.md`, `docs/GDD-MVP.md` | the concept and the MVP design, with every decision (D1 to D21) |
 | `lab/m0.html`, `lab/chromatica-colour-test.html` | the text prototype of the colour system; the second is one file to send to testers |
+| `src/09e-keepsakes.js` | branching roadside miniatures, witness voices, chime guide and wearable seals |
 | `tests/run_tests.py` | the test suite |
 | `tests/walk_story.py` | a fresh offline journey using only the player controls, with no grants or debug travel |
 

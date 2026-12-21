@@ -86,7 +86,9 @@
       $('h-motes').innerHTML = s.region && !CH.Story.isStory(s.region) ? Array.from({ length: 5 }, (_, i) => '<i class="' + (i < s.motes ? 'on' : '') + '"></i>').join('') : '';
     });
     set('awake', s.awake, (v) => ($('h-restored').textContent = CH.t('awakeCount', { n: v })));
-    set('prompt', s.prompt ? s.prompt.text : '', (v) => {
+    const promptText = s.prompt ? s.prompt.text : '';
+    set('prompt', promptText + ':' + CH.Player.device + ':' + !!s.prompt?.action, () => {
+      const v = promptText;
       const el = $('h-prompt');
       el.hidden = !v;
       if (v) {
@@ -99,21 +101,40 @@
     UI.compass(s.yaw, s.marks);
   };
   /* compass: the 12 regions as letters of the Wheel, plus markers */
+  // Percentage positions resize with the strip. Reuse the few visible markers;
+  // turning the camera should not force layout or reparse a line of HTML each frame.
+  const compassPool = [];
   UI.compass = (yaw, marks) => {
     const strip = $('h-strip');
-    const w = strip.clientWidth || 300;
-    const span = Math.PI * 0.9;
-    let html = '';
-    const put = (ang, inner, cls, color) => {
-      let d = Math.atan2(Math.sin(ang - yaw), Math.cos(ang - yaw));
-      if (Math.abs(d) > span / 2) return;
-      const x = w / 2 - (d / span) * w;
-      html += cls === 'mark' ? '<span style="left:' + x.toFixed(1) + 'px;color:' + color + '">' + inner + '</span>' : '<b class="' + cls + '" style="left:' + x.toFixed(1) + 'px;background:' + color + ';color:' + color + '"></b>';
-    };
-    (marks || []).forEach((m) => put(m.angle, m.label || '', m.cls, m.color));
-    if (html !== lastHud.strip) {
-      strip.innerHTML = html;
-      lastHud.strip = html;
+    const span = Math.PI * .9;
+    let index = 0;
+    for (const mark of marks || []) {
+      const difference = Math.atan2(Math.sin(mark.angle-yaw),Math.cos(mark.angle-yaw));
+      if (Math.abs(difference) > span*.5) continue;
+      const tag = mark.cls === 'mark' ? 'SPAN' : 'B';
+      let slot = compassPool[index];
+      if (!slot || slot.node.tagName !== tag) {
+        const node = document.createElement(tag);
+        if (slot) strip.replaceChild(node,slot.node);
+        else strip.appendChild(node);
+        slot = compassPool[index] = {node};
+      }
+      const el = slot.node;
+      if (el.hidden) el.hidden=false;
+      const position = (50-100*difference/span).toFixed(2)+'%';
+      if (slot.position !== position) el.style.left = slot.position = position;
+      if (slot.colour !== mark.color) {
+        el.style.color = slot.colour = mark.color;
+        if (tag==='B') el.style.backgroundColor=mark.color;
+      }
+      const cls = tag === 'B' ? mark.cls || '' : '';
+      if (slot.cls !== cls) el.className = slot.cls = cls;
+      const label = mark.label === '&#9671;' ? '\u25c7' : mark.label || '';
+      if (tag === 'SPAN' && slot.label !== label) el.textContent = slot.label = label;
+      index++;
+    }
+    for (let i=index; i<compassPool.length; i++) {
+      if (!compassPool[i].node.hidden) compassPool[i].node.hidden=true;
     }
   };
 
@@ -389,6 +410,13 @@
     ctx.globalAlpha = 1;
     ctx.textAlign = 'center';
     ctx.fillStyle = 'rgba(255,255,255,0.78)';
+    const kept = CH.Keepsakes.worn();
+    if (kept) {
+      CH.Keepsakes.drawSeal(ctx,kept,cx,cy,105);
+      ctx.font = '500 28px Figtree, sans-serif';
+      ctx.fillStyle = '#fff1c7';
+      ctx.fillText(kept.memory.title[L],cx,570,W-100);
+    }
     ctx.font = '600 30px Unbounded, sans-serif';
     ctx.fillText(CH.t('cardTitle').toUpperCase().split('').join(String.fromCharCode(8202)), cx, 640);
     ctx.fillStyle = '#ffffff';
@@ -424,6 +452,10 @@
     $('au-name').textContent = top.name;
     $('au-second').textContent = CH.lore(top.id, 'epithet') + ', ' + CH.t('auraWith', { name: sec.name });
     $('au-desc').textContent = CH.lore(top.id, 'aura');
+    const kept = CH.Keepsakes.worn();
+    const caption = $('au-kept');
+    caption.textContent = kept ? CH.t('ksCard',{item:kept.memory.title[CH.lang()]}) : '';
+    caption.hidden = !kept;
     $('au-traits').textContent = CH.LORE[top.id].traits[CH.lang()].join(' · ');
     // Quote an actual choice, then one unchosen answer to that same moment.
     // Prefer an alternative tied to the secondary colour, not a 'better' answer.

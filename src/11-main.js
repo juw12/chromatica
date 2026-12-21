@@ -25,7 +25,7 @@
       perf.fast = 0;
       if (perf.slow >= 2) {
         perf.slow = 0;
-        if (CH.R.dyn > 0.8) {
+        if (CH.R.dyn > 0.8 && CH.R.dprFor(.8) < CH.R.dpr - .001) {
           CH.R.dyn = 0.8;
           CH.R.resize();
         } else if (i < order.length - 1) {
@@ -107,6 +107,7 @@
     CH.Story.build(CH.World.group);
     CH.Quest.build(CH.World.group);
     CH.Side.build(CH.World.group);
+    CH.Keepsakes.build(CH.World.group);
     CH.Player.init();
     CH.Player.initInput();
     CH.R.resize();

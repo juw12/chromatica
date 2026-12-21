@@ -31,11 +31,11 @@
     const dev = window.devicePixelRatio || 1;
     return CH.flags.phone ? Math.max(1, Math.min(dev, 1.5)) : 1;
   };
-  R.dprFor = () => {
+  R.dprFor = (scale = R.dyn) => {
     const dev = window.devicePixelRatio || 1;
     const c = R.cfg();
     const cap = CH.flags.phone ? c.phoneDpr : c.deskDpr;
-    const want = Math.min(dev, cap) * R.dyn;
+    const want = Math.min(dev, cap) * scale;
     return U.clamp(want, R.minDpr(), Math.max(R.minDpr(), Math.min(dev, cap)));
   };
 
@@ -175,8 +175,10 @@
     const w = Math.max(1, window.innerWidth);
     const h = Math.max(1, window.innerHeight);
     const dpr = R.dprFor();
-    R.renderer.setPixelRatio(dpr);
-    R.renderer.setSize(w, h, false);
+    const sameBuffer = w === R.w && h === R.h && dpr === R.dpr;
+    if (sameBuffer && R.sizeLevel === R.level) return;
+    if (!sameBuffer) R.renderer.setDrawingBufferSize(w,h,dpr);
+    R.sizeLevel = R.level;
     const W = Math.max(2, Math.floor(w * dpr));
     const H = Math.max(2, Math.floor(h * dpr));
     const p = R.post;

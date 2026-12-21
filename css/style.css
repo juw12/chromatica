@@ -455,3 +455,26 @@ input[type=range] { width: 180px; accent-color: var(--rc); height: 44px; }
 .reflection summary { padding: 13px 0; cursor: pointer; color: var(--rc); font-weight: 600; min-height: 44px; }
 .reflection summary:focus-visible { outline: 2px solid var(--ink); }
 .reflection p { margin: 0 0 12px; line-height: 1.45; }
+
+/* A witness has a place beside their words. Keep the object visible above the
+   field note in portrait, or beside it in landscape; scroll only the note. */
+#s-reflect.field-view { justify-content: center; align-items: flex-end; }
+.field-view .dialog { max-height: 55%; margin-bottom: 0; }
+.field-view .object-title { margin: .46em 0 .2em; font: 400 clamp(22px,3.8vw,38px)/1.09 var(--display); overflow-wrap: anywhere; }
+.field-view .question:empty { display:none; }
+.field-view .speech { min-height: 0; }
+.carried { padding: 8px 0; color: var(--rc); }
+@media (min-width:550px) and (min-aspect-ratio:6/5) {
+  #s-reflect.field-view { justify-content: flex-start; align-items:center; padding-inline: clamp(14px,4vw,68px); background: linear-gradient(90deg,rgba(4,4,8,.78),rgba(4,4,8,.08) 64%); }
+  .field-view .dialog { width: min(42vw,500px); max-height: calc(100% - var(--sat) - var(--sab)); }
+}
+@media (min-width:550px) and (min-aspect-ratio:6/5) and (max-height:450px) {
+  .field-view .dialog { width:min(48vw,440px); padding:10px 14px; }
+  .field-view .speaker { letter-spacing:.1em; }
+  .field-view .object-title { font-size:21px; margin:5px 0; }
+  .field-view .speech { font-size:15px; line-height:1.32; margin:5px 0; }
+  .field-view .question { font:400 13px/1.3 var(--body); margin:5px 0; }
+  .field-view .answers { display:grid; grid-template-columns:1fr 1fr; gap:5px; margin:7px 0; }
+  .field-view .answers .btn { font-size:13px; padding:6px; column-gap:3px; }
+  .field-view .note { line-height:1.28; }
+}

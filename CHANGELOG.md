@@ -2,6 +2,13 @@
 
 Generated from versions.json by scripts/make_changelog.py. Do not edit by hand.
 
+## 3.9.0 (2026-12-21): What Remains
+
+- The first stone on each story road leaves a physical keepsake ahead. Twelve answers make twelve different objects and witness stories.
+- Choose one memory to pin to your cloak. Its four-note chime, Journal entry and engraved Aura card recall the action you actually took. It never changes your reading.
+- Chime to light a short stretch of safe ground toward the next trail marker, without turning your camera. Works without sound and with reduced motion.
+- The compass reuses its markers. Automatic quality now skips resolution changes that would make no difference at the screen sharpness floor.
+
 ## 3.8.0 (2026-12-21): Echoes of the Wheel
 
 - Walk beyond a restored shrine to meet nine new voices. Choose on foot between a diamond and a ring. Each choice leaves a different story, scarf thread and return path.

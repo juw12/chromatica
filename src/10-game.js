@@ -27,6 +27,7 @@
     Game.state = 'title';
     CH.Player.enabled = false;
     CH.Player.show(false);
+    CH.Keepsakes.reset();
     CH.Quest.reset();
     document.body.classList.remove('playing');
     UI().setAccent('#f59e0b');
@@ -56,6 +57,7 @@
     }
     CH.Quest.reset();
     CH.Side.reset();
+    CH.Keepsakes.reset();
     UI().fade(true);
     setTimeout(() => {
       CH.Save.data.started = true;
@@ -240,6 +242,7 @@
     CH.FX.update(dt, A.now(), P.pos, CH.R.camera);
     CH.Quest.update(dt, exploring);
     CH.Side.update(dt, exploring);
+    CH.Keepsakes.update(dt, exploring);
     if (!exploring) return;
     CH.Save.data.seconds += dt;
 
@@ -310,7 +313,7 @@
       Game.prompt = { text: Q.solveText(puzzle.ch), action: () => Q.solve(puzzle.ch) };
     } else if (Math.hypot(P.pos.x, P.pos.z) < 16 && Q.finaleReady()) {
       Game.prompt = { text: CH.t('enterPrism'), action: () => Game.scene(() => Q.finale()) };
-    } else if ((sideStory = CH.Side.near())) {
+    } else if ((sideStory = CH.Keepsakes.near() || CH.Side.near())) {
       const run = sideStory.run;
       Game.prompt = { text: sideStory.text, action: () => Game.scene(run) };
     }
@@ -326,7 +329,10 @@
     }
     if (P.chimePressed) {
       P.chimePressed = false;
-      A.chime();
+      const pin = CH.Keepsakes.worn();
+      if (pin) A.memoryPhrase(pin.road,pin.memory.notes);
+      else A.chime();
+      CH.Keepsakes.footlights(P.pos,Game.target());
       CH.Spirits.chime(P.pos);
       CH.FX.ring(P.av.head.getWorldPosition(new THREE.Vector3()), CH.col(realm ? realm.glow : '#ffffff'), 0.5, 14, 1, 0.7);
       if (Game.tut && Game.tut.step === 2) Game.tut.chimed = true;
@@ -352,7 +358,8 @@
       if (!m.found && m.revealed > 0) marks.push({ angle: ang(m.mesh.position.x, m.mesh.position.z), cls: '', color: '#ffffff' });
     });
     if (realm && CH.Story.isStory(id)) {
-      const next = CH.Story.stones.find((s) => s.mi === CH.Story.next(id));
+      const nextIndex = CH.Story.next(id);
+      const next = CH.Story.stones.find((s) => s.mi === nextIndex);
       if (next) marks.push({ angle: ang(next.x, next.z), cls: 'goal', color: realm.ui });
       const tw = Q.towers[id];
       if (tw && !Q.solved(id) && (Q.found(id) || CH.Story.chapterDone(id))) marks.push({ angle: ang(tw.x, tw.z), cls: 'goal', color: CH.realmById(tw.P.see).ui });
@@ -461,6 +468,7 @@
     CH.Story.play(stone.mi, () => {
       CH.FX.burst(stone.mesh.position, CH.col(stone.realm.glow), 60, 10, 0.7, 1.2, null, true);
       A.mote(stone.n);
+      CH.Keepsakes.reveal(stone.mi);
       Game.state = 'explore';
       CH.Player.enabled = true;
       document.body.classList.add('playing');
@@ -595,6 +603,7 @@
     const cur = UI().current;
     A.ui('back');
     if (cur === 's-confirm') return UI().closeConfirm();
+    if (cur === 's-reflect' && CH.Keepsakes.view) return CH.Keepsakes.leaveLook();
     if (Game.state === 'explore') return Game.pause();
     if (cur === 's-settings') return Game.closeSettings();
     if (cur === 's-pause' || cur === 's-map') return Game.resume();

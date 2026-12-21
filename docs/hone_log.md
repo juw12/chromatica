@@ -4,6 +4,32 @@ Request (19 Dec 2026): "my chromatica, can u make that into aa grade game". Chro
 name of the colour-archetype idea (twelve archetypes: Ray, Citrine, Ember, Rose, Bloom, Violet, Indigo, Cerulean,
 Teal, Jade, Stone, Dusk; colour archetypes and self-reflection).
 
+## Run queue · Keepsakes (21 Dec, Mac)
+
+Intent: the first difficult choice on a road leaves a place and a sound a player can recognise later. Assumed: optional, no right answer, no new personality points; the main ending stays the same length. Preserve build 15 on its previous branch and in its release archive. Use the same frozen E1 rubric below (8.2 self-judged baseline; no new independent judge available).
+
+- [x] Three short, authored roadside scenes, four materially different outcomes on each; eligible legacy saves work without replay.
+- [x] Carry one memory by choice. Revisit, exchange or put it back. A personal chime and terrain-safe footlights guide without rotating the camera. Muting, reduced motion, both languages and score invariance are gates.
+- [x] Journal and saved Aura card reflect the same actual choice. Keyboard/touch affordances must remain usable on a small screen.
+- [x] Remove avoidable HUD layout churn and ineffective adaptive resolution changes. Compare actual measurements at the same settings; never lower the sharpness floor or the fixed GPU target.
+- [x] Preserve all 111 earlier checks, run full controls, new branch/persistence and fair baseline comparisons; package the exact tested bytes with editable source. Check the existing public versions and discoverability; publication and related profile/portfolio/landing updates must respect the selected account. Update Cairn's local record. Human response is not an automated gate we can claim to pass.
+
+The night sampler completed 24 of 24 functional cases in two browser engines, with no missing slots. Some frame samples exceeded 180 ms; not evidence of smooth phone play.
+
+### Keepsakes verdict (frozen E1 rubric, local build 17)
+
+| Round | Change | Checks | Score / comparison | Kept? |
+|---|---|---|---|---|
+| Baseline | 3.8.0 (build 15) | Last full suite 111/111. Night sampler finished 24/24 functional cases. | 8.2, self-judged | rollback commit bff5bc7 |
+| K1 | Twelve sculptures, witness writing, chimes and a pin; first scene inspection | Initial framing hid some of the objects behind the avatar. Back did not leave the prototype close-up. | Not scored; hard failure | no |
+| K2 | Voluntary framed views, slope-fit masonry, open cups/bowls, reversible Back and compact field notes. Retained compass nodes and more economical resizing. | 126/126 with all legacy checks. Three offline control runs, each with 21 main decisions; two sampled every new witness and one skipped them. Touch WebKit in Indonesian kept a pin after reload. UI audit, version history and audio mute passed. | 8.5, self-judged. Functional comparison preferred 3.9 in both label orders. | local release |
+
+Discovery 8.6: chimes show the safe first stretch, need no sound and leave the camera alone. Consequence 9.2: the first action changes what stands on the road, what a witness remembers, what the player can wear and what can appear on the final card. Presentation 8.6: twelve purpose-built silhouettes and calls, plus individually framed bilingual close-ups on desktop and phone layouts. Reliability 7.4: strong save/input evidence, but uneven frame times. The fixed Balanced desktop check reported a best median of 14.2 ms; the last full sample's 90th percentile was 149.6 ms. A best median and a tail sample are not a steady 60 fps. No new player or physical phone has rated this release.
+
+The order-swapped comparison used the same water-and-shade action, location, 60 turns of the compass and three unchanged-size requests. Each version retained its personality reading. The 3.9 build kept the mark in the Journal and share text and preserved the original compass node on all 60 rotations, versus none in 3.8. No compass child replacements versus 60. No resize notifications versus three. This is a functional comparison and not an independent artistic judgement.
+
+Stop: local target for this pass met. Publication remains blocked by the selected identity, not the code. Game, profile, portfolio and landing page are unchanged publicly. Existing four public platform links and two discoverable pages checked; new marketing patches remain local. Before release, the owner must select the authorised write account in Cairn and re-run `python3 ~/.vector/skills/hone/push_as.py check --dir .` from the game checkout. Then PR the branch, verify the deployed version, and only then apply the staged public updates. First-time observation and real phone frame pacing remain open. No ASUS work.
+
 ## Run queue · exploration release (continues run 5)
 
 Intent: a player can find a road, make choices there, and see them change the Wheel. No combat, analytics or AI service.

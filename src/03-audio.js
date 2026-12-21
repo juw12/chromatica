@@ -425,6 +425,19 @@
     const kind = A.song ? A.song.realm.sound.bell : 'glass';
     A.chordTones(4).forEach((m, i) => bell(t + i * 0.085, m + 12, 0.75, kind));
   };
+  // A personal four-note call: the contour belongs to the chosen memory,
+  // the timbre to its road, and the harmony to wherever the player is now.
+  A.memoryPhrase = (road, degrees) => {
+    if (!A.ctx || A.ctx.state !== 'running') return;
+    const t = A.ctx.currentTime;
+    if (t < (A.nextMemoryAt || 0)) return;
+    A.nextMemoryAt = t + .68;
+    const song = A.song || {realm: CH.realmById(road)};
+    const sound = {ember:'pluck', cerulean:'glass', rose:'bell'}[road];
+    const beat = A.song ? A.song.beatDur : .56;
+    const rhythm = {ember:[0,.42,.76,1.38], cerulean:[0,.56,1.12,1.62], rose:[0,.71,1.02,1.74]}[road];
+    degrees.forEach((degree,i) => bell(t+rhythm[i]*beat,scaleNote(song,degree,5),i===0?.80:.61,sound));
+  };
   A.mote = (n) => {
     if (!A.ctx) return;
     const t = A.ctx.currentTime;
