@@ -220,7 +220,12 @@
       const letter = total() === 3 ? say('Three lights have come home. The keepers have set a fourth place at their table. It is yours.', 'Tiga cahaya sudah pulang. Para penjaga menyiapkan tempat keempat di meja. Itu tempatmu.') :
         say('Each harbour sends one light home. Step ashore, open a letter and listen to both neighbours. Then answer the letter.', 'Setiap pelabuhan mengirim satu cahaya pulang. Buka surat, dengarkan dua warga, lalu balas surat itu.');
       const light = a ? CH.realmById(a.top).name + ' + ' + CH.realmById(a.second).name : t.name;
-      return panel('Starwell · ' + light, letter, towns.slice(1).map(p => option(p.name + ' · ' + p.who,p.id)).concat(back), value => {
+      return panel('Starwell · ' + light, letter, towns.slice(1).map(p => option(p.name + ' · ' + p.who,p.id)).concat(option(say('Pocket Garden','Kebun Saku'),'garden'),back), value => {
+        if (value==='garden') {
+          done();
+          CH.Garden.suggest();
+          return;
+        }
         const dest = port(value);
         if (dest) land(dest,done);
         else done();

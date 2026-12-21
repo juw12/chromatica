@@ -1,6 +1,16 @@
 {
   "releases": [
     {
+      "version": "4.0.0-preview.3",
+      "date": "2026-12-21",
+      "title": "The Pocket Garden",
+      "changes": [
+        "Carry a real-life practice home from a Waystar or choose any colour from My Atlas → Growth.",
+        "Save a pocket card. Check in privately, including no change, hard days and rest. Grow a flower at Starwell.",
+        "Reflect on the last seven days, export or erase your garden. It never scores your Aura or affects your story."
+      ]
+    },
+    {
       "version": "4.0.0-preview.2",
       "date": "2026-12-21",
       "title": "Hidden Harbours",

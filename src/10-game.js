@@ -666,6 +666,7 @@
     });
     on('b-set-back', Game.closeSettings);
     on('b-reset', () => UI().confirm(CH.t('confirmReset'), () => {
+      CH.Garden.clear();
       CH.Save.reset();
       location.reload();
     }));

@@ -1,8 +1,10 @@
 # Chromatica
 
-> **Hidden Harbours · 4.0.0-preview.2.** This tree is a Windows-built standalone preview based on 3.7.0, not an update to the separate Mac builds. Open the bundled `Chromatica.html` in a current WebGL browser to try the preview. Public links below are for the earlier release.
+> **The Pocket Garden · 4.0.0-preview.3.** This tree is a Windows-built standalone preview based on 3.7.0, not an update to the separate Mac builds. Open the bundled `Chromatica.html` in a current WebGL browser to try the preview. Public links below are for the earlier release.
 >
 > Start a journey, answer the prologue and open **My Atlas** with **T** or the pause menu. Track a Waystar and follow the arrow to a glowing ring just beyond a bridge. Each of twelve optional shore stories leaves a mark in the world. Waystar tendencies are separate from the 21 story choices used in the Aura. **My colours** shows evidence and a reversible “What if?” experiment. It is a story about choices, not a clinical personality test.
+>
+> **Real-life practice.** From My Atlas, open Growth. Choose any colour to use a strength, practise its other side or do something for someone else. Pick a cue and save the optional pocket card. Come back to reflect privately. Rest and a harder day grow the same flower as a helpful result. The flowers appear at Starwell; the game does not verify your activities or claim an effect. There is no daily penalty, leaderboard or payment. One active plan and your check-ins are stored on the device, separately from your story. Export and erase them in Growth → Privacy & data. New journeys keep the garden, but full reset deletes it. Don't use a shared browser profile if you want your check-ins to remain private.
 >
 > **Hidden Harbours.** On the first walk out, follow the Ray bridge. When the prompt says “Turn to Starwell”, press **E** (or tap the prompt), then walk forward onto the pier. Talk to the lamp in the square. The skiff leads to Kilnwick, Windmere and Thornwake. Each has two neighbours to hear, a permanent choice and a reply that comes back on the ferry. Use **T → Harbours** for tracking and return journeys. A new journey clears the towns and guest light, not your merit badges.
 >
@@ -10,7 +12,7 @@
 >
 > Every three of the twelve achievements add a visible star to your traveller, up to four. A new journey keeps the achievements; resetting the game in Settings clears them. After the Aura, take Cinder, Kestrel or Briar on **The Last Ferry**. The chapter can also run alone when WebGL cannot start. In that case it does not edit your 3D journey.
 >
-> Rebuild with `python build.py`. Run `python tests/run_tests.py`, `python tests/test_atlas.py`, `python tests/test_harbours.py` and `python lab/ferry/test_ferry.py` with Python, Playwright and Chromium installed. Third-party notices are in `vendor/notices.txt` and in the offline build. No purchase, tracking or remote resource is needed.
+> Rebuild with `python build.py`. Run `python tests/run_tests.py`, `python tests/test_atlas.py`, `python tests/test_harbours.py`, `python tests/test_garden.py` and `python lab/ferry/test_ferry.py` with Python, Playwright and Chromium installed. Third-party notices are in `vendor/notices.txt` and in the offline build. No purchase, tracking or remote resource is needed.
 
 **A calm 3D story game in a world of twelve colours.** Walk, jump and glide across an island shaped like a colour
 wheel, where each of the twelve regions is one of the Chromatica colour archetypes (Ray, Citrine, Ember, Rose, Bloom,

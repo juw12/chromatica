@@ -164,11 +164,15 @@
     const id = s.r.id;
     const q = stories[id];
     const panel = { glyph: id, speaker: s.r.name + '  ·  ' + t(q.title) };
-    const aftermath = () => {
+    const aftermath = (first=false) => {
       const p = q.paths[answer(id)];
       CH.UI.panel({ ...panel, text: t(p.result), question: t(p.text),
         note: CH.t('starKept', { n: count() }),
-        choices: [{ text: CH.t('keepWalking'), value: 'return' }], onChoose: done });
+        choices: [{ text: CH.t('keepWalking'), value: 'return' }].concat(first ? [{text:CH.t('gardenHome'),value:'garden'}] : []),
+        onChoose(value) {
+          done();
+          if (value==='garden') CH.Garden.suggest(id);
+        } });
     };
     if (answer(id) !== null) return aftermath();
     const order = s.r.index % 2 ? [1, 0] : [0, 1];
@@ -182,7 +186,7 @@
         CH.Save.save();
         CH.Audio.resolve();
         if (!CH.Save.settings.reduceMotion) CH.FX.burst(s.g.position, CH.col(s.r.glow), 28, 5, 0.55, 1.1, null, true);
-        aftermath();
+        aftermath(true);
       },
     });
   }

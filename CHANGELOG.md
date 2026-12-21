@@ -2,6 +2,12 @@
 
 Generated from versions.json by scripts/make_changelog.py. Do not edit by hand.
 
+## 4.0.0-preview.3 (2026-12-21): The Pocket Garden
+
+- Carry a real-life practice home from a Waystar or choose any colour from My Atlas → Growth.
+- Save a pocket card. Check in privately, including no change, hard days and rest. Grow a flower at Starwell.
+- Reflect on the last seven days, export or erase your garden. It never scores your Aura or affects your story.
+
 ## 4.0.0-preview.2 (2026-12-21): Hidden Harbours
 
 - Take the turn off the Ray bridge to Starwell. Sail to Kilnwick, Windmere and Thornwake.

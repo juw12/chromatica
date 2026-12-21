@@ -384,6 +384,47 @@
       });
     }
     sync();
+    garden();
+  }
+  // A single static mesh changes when a new colour is reflected on, never on a personality score.
+  function garden() {
+    if (!well || !CH.Garden) return;
+    if (well.flowers) {
+      well.root.remove(well.flowers);
+      well.flowers.geometry.dispose();
+      well.flowers=null;
+    }
+    const ids=CH.Garden.colours();
+    if (!ids.length) return;
+    const b=batch();
+    for (const [i,id] of ids.entries()) {
+      const n=Math.floor(i/2);
+      const side=i%2 ? -1 : 1;
+      const x=side*(4.75+n*1.2);
+      const z=-10.45+n*2.1;
+      const y=1.95+(n%3)*0.58;
+      const realm=CH.realmById(id);
+      b.drum(x,0.27,z,0.65,0.43,0.58,'#452e44');
+      b.drum(x,0.56,z,0.72,0.71,0.105,brass);
+      b.spar([x,0.54,z],[x,y,z],0.052,'#61bcb1',1.24);
+      for (const s of [-1,1]) {
+        const a=[x,y-0.72,z];
+        const tip=[x+0.65*s,y-0.34,z];
+        b.face(a,[x+0.36*s,y-0.33,z+0.12],tip,'#72e7bd');
+        b.face(a,[x+0.36*s,y-0.58,z+0.12],tip,'#339983');
+      }
+      const count=5+realm.index%5;
+      for (let k=0;k<count;k++) {
+        const a=k*tau/count, u=Math.sin(a), v=Math.cos(a);
+        const tip=[x+u*0.94,y+v*0.94,z];
+        const base=[x,y,z-0.08];
+        b.face(base,[x+u*0.49+v*0.21,y+v*0.49-u*0.21,z-0.13],tip,realm.main,1.6);
+        b.face(base,[x+u*0.49-v*0.21,y+v*0.49+u*0.21,z-0.13],tip,realm.ui,2.1);
+      }
+      b.gem(x,y,z-0.12,0.2,0.23,light,3.05);
+    }
+    well.flowers=b.mesh('Pocket Garden');
+    well.root.add(well.flowers);
   }
   function sync() {
     if (!well) return;
@@ -438,5 +479,5 @@
       });
     }
   }
-  CH.Lanterns={build,sync,update};
+  CH.Lanterns={build,sync,update,garden};
 })();

@@ -13,6 +13,8 @@
     atlas: ['My Atlas', 'Atlasku'],
     atlasHavens: ['Harbours', 'Pelabuhan'],
     atlasFriends: ['Friends', 'Teman'],
+    atlasGarden: ['Growth', 'Tumbuh'],
+    gardenHome: ['Take it home','Bawa pulang'],
     ferryOnly: ['Play The Last Ferry in 2D', 'Mainkan Feri Terakhir dalam 2D'],
     atlasSupport: ['Twelve Shores: 24 wallpapers & a journal · Paid extra on itch.io', 'Twelve Shores: 24 gambar latar & jurnal · Ekstra berbayar di itch.io'],
     bootStory: ['Explore the island. Meet the people who live there. Discover your colours through the choices you make.', 'Jelajahi pulau dan temui penghuninya. Temukan warnamu melalui pilihan yang kamu buat.'],
@@ -336,6 +338,10 @@
     intro.textContent = t('atlasIntro');
     $('s-atlas').dataset.page = page;
     $('atlas-wheel').replaceChildren();
+    if (page === 'garden') {
+      CH.Garden.render(body, {make,button,intro,origin});
+      return;
+    }
     if (special) {
       CH.Duets.render(body, page, { make, button, origin, intro, tab });
       body.scrollTop = 0;

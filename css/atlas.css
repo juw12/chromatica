@@ -234,3 +234,46 @@
   #s-atlas .atlas-tabs {display:flex}
   #s-atlas .atlas-tabs .btn {font-size:13px;padding-inline:2px}
 }
+
+/* An opt-in, offline practice space. Keep each choice touchable even on small screens. */
+#s-atlas .atlas-tabs .btn {padding-inline:4px;min-width:0}
+#s-atlas[data-page=garden] {--star:#fdce8b}
+#s-atlas[data-page=garden] .atlas-columns aside {background:linear-gradient(160deg,#112846,#090d1d)}
+#s-atlas[data-page=garden] #atlas-body {padding-top:22px}
+.seed-eyebrow {color:var(--seed);font-size:14px;font-weight:680;letter-spacing:.11em;text-transform:uppercase;margin-bottom:10px}
+.grow-label {font-size:16px;font-weight:680;line-height:1.45;color:#ffedcd;letter-spacing:.01em;margin-top:18px}
+.grow-actions,.grow-options {display:flex;align-items:stretch;flex-wrap:wrap;gap:9px;margin:12px 0}
+#s-atlas .garden-action {font:580 16px/1.34 var(--body);min-height:48px;padding:12px 15px;min-width:0;white-space:normal;text-align:left;gap:8px;max-width:100%;justify-content:center;color:#e6ebf8}
+#s-atlas .garden-action[hidden] {display:none}
+#s-atlas .garden-action[aria-pressed=true] {background:#1f3a53;border-color:#fee0ac;box-shadow:inset 3px 0 0 #fee0ac;color:#ffedcb}
+#s-atlas .garden-action.grow-main {background:#ffdfa7;border-color:#ffdfa7;color:#0a1834}
+#s-atlas .garden-action.grow-main:disabled {background:#26354c;color:#bfccdf;border-color:#33465d;opacity:1}
+.garden-warning {color:#ffc8ab;margin-top:12px}
+.seed-routes {display:grid;gap:10px;margin:19px 0 10px}
+#s-atlas .seed-routes .garden-action {display:block;width:100%;background:#102440;border-color:#3a5270;line-height:1.42}
+#s-atlas .seed-routes .garden-action:hover {background:#1b3453;border-color:var(--seed)}
+.seed-routes b {display:block;margin:0 0 4px;color:var(--seed);font-weight:690}
+.seed-routes span,.grow-palette span {font-weight:440}
+.grow-palette {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#s-atlas .grow-palette .garden-action {border-left:3px solid var(--pigment);justify-content:flex-start;padding:10px 14px}
+.grow-palette b {display:block;color:var(--pigment)}
+.grow-palette span span {font-size:14px}
+.grow-summary {display:grid;gap:4px;grid-template-columns:repeat(4,minmax(0,1fr));margin-block:17px}
+.grow-summary div {background:#14243c;padding:12px}
+.grow-summary b {display:block;color:#ffdfae;font:480 24px var(--display)}
+.grow-summary span {font-size:14px}
+.grow-entry {border-top:1px solid #405675;padding:15px 0}
+.grow-entry b {color:#ffda99}
+.grow-entry p {margin-top:6px}
+@media(max-width:720px){
+  #s-atlas .atlas-tabs .btn:nth-child(n+4) {grid-column:span 2}
+  #s-atlas .atlas-tabs .btn {padding-inline:1px}
+  #s-atlas[data-page=garden] .atlas-columns aside {padding:5px 15px}
+  #s-atlas[data-page=garden] #atlas-wheel {max-width:64px}
+  #s-atlas[data-page=garden] #atlas-body {padding-top:14px}
+  #s-atlas .garden-action {font-size:15px;padding:10px 12px}
+  .grow-options,.grow-actions {gap:7px}
+  .grow-summary {grid-template-columns:1fr 1fr}
+  .grow-options .garden-action {flex:auto}
+}
+@media(max-width:420px) { .grow-palette {grid-template-columns:1fr} }
