@@ -30,7 +30,7 @@
         'Cangkir yang masih hangat. Cinder menorehkan jejak perahumu di tanah liatnya.')
     },
     cerulean: {
-      lanes:[0,2.6,-1,-3.6,1.9,3.3,-2.7,.8,-3.3,2.6,-1.6,0], need:9, half:1.58, gap:2.24, speed:8.8, currents:[[2,4,1.7],[7,9,-1.9]],
+      lanes:[0,2.6,-1,-3.6,1.9,3.3,-2.7,.8,-3.3,2.6,-1.6,0], need:9, half:1.66, gap:2.24, speed:8.8, currents:[[2,4,1.4],[7,9,-1.5]],
       line:()=>tr('Kestrel tied the gates to kites. Follow them as they drift with the wind.',
         'Kestrel mengikat gerbang ke layang-layang. Ikuti gerbang yang tertiup angin.'),
       event:()=>tr('Kestrel: here comes the great kite!','Kestrel: itu layang-layang raksasa!'),
@@ -38,10 +38,10 @@
         'Layang-layang terakhir menyentuh air dengan ekornya. Salam pelaut, kata Kestrel.')
     },
     rose: {
-      lanes:[-1.3,3.7,-3.7,0,2.8,-2.9,-3.8,3.1,0,-3.5,3.5,1.7,-2.9,0], need:11, half:1.38, gap:1.9, speed:10.2,
-      currents:[[2,3,-1.4],[6,8,1.6],[10,12,-1.6]],
-      line:()=>tr('Briar’s garden is in bloom. The arches sway and the tide picks up after dusk.',
-        'Kebun Briar berbunga. Gerbang bergoyang dan arus makin cepat setelah senja.'),
+      lanes:[-1.3,3.7,-3.7,0,2.8,-2.9,-3.8,3.1,0,-3.5,3.5,1.7,-2.9,0], need:11, half:1.46, gap:1.9, speed:10.2,
+      currents:[[3,4,1.4],[8,9,-1.4],[11,12,-1.4]],
+      line:()=>tr('Briar’s garden is in bloom. The arches sway, and the tide runs with you. Ease off before you overshoot.',
+        'Kebun Briar berbunga. Gerbang bergoyang dan arus ikut mendorongmu. Kurangi kemudi sebelum kebablasan.'),
       event:()=>tr('Briar: the floating orchard is drifting by.','Briar: kebun terapung sedang lewat.'),
       thanks:()=>tr('Briar slips a petal into your logbook. Years later it still smells of salt.',
         'Briar menyelipkan kelopak di buku perjalananmu. Bertahun-tahun kemudian, aromanya masih asin.')
@@ -244,8 +244,21 @@
   const chime = () => device==='pad' ? 'A' : device==='touch' ? tr('Bell','Lonceng') : tr('Space','Spasi');
   const how = () => tr(`${pilot()}. ${chime()} when the bell shines for an echo.`,
     `${pilot()}. ${chime()} saat lonceng menyala untuk gema.`);
+  // A missed bell says how close it was and which habit cost the lights.
+  function lesson(short) {
+    const {left,right,current}=run.misses || {left:0,right:0,current:0};
+    let text=tr(`${short} light${short===1?'':'s'} short of the bell.`,`Kurang ${short} cahaya untuk lonceng.`);
+    if (left>right) text+=tr(' Most misses drifted left.',' Kebanyakan meleset ke kiri.');
+    else if (right>left) text+=tr(' Most misses drifted right.',' Kebanyakan meleset ke kanan.');
+    if (current) text+=tr(` ${current} came inside a current: watch the chevrons and correct early.`,
+      ` ${current} terjadi di dalam arus: perhatikan chevron dan koreksi lebih awal.`);
+    else text+=tr(' Line up the diamond inside the band before each arch.',' Sejajarkan wajik di dalam pita sebelum tiap gerbang.');
+    return text;
+  }
   function chart(state,focus=true) {
+    if (state==='chart') run.drill=null;
     const {port,hits,echo} = run;
+    const drill=run.drill!=null;
     const total=count(port);
     const target=course(port).need;
     const won = hits>=target;
@@ -267,7 +280,6 @@
     let caption=tr('Lanternwake  /  Crossing ','Lanternwake  /  Lintasan ')+rank;
     if (pause) caption=tr('At anchor','Berlabuh');
     if (end) caption=won ? tr('Passage lit','Lintasan terang') : tr('Lights to find','Cahaya yang tersisa');
-    word('wake-caption',caption);
     word('wake-name',port.name);
     let message=course(port).line();
     let task=tr(`Steer through ${target} of ${total} arches to earn a ship bell.`,
@@ -277,8 +289,7 @@
       message=tr(`${hits} lit · ${target} needed`,`${hits} menyala · perlu ${target}`);
       task=how();
     } else if (end) {
-      message=won ? course(port).thanks() : tr('The water is quiet. Try lining up the diamond with the band below the boat.',
-        'Airnya tenang. Sejajarkan wajik dengan garis di bawah perahu.');
+      message=won ? course(port).thanks() : lesson(target-hits);
       const prize = hits===total && echo>=Math.ceil(total/2) ? tr('Golden bell','Lonceng emas') : tr('Ship bell','Lonceng kapal');
       task=notation({hits,echo},total)+'  ·  '+(won ? prize : tr(`Goal: ${target}`,`Target: ${target}`));
       if (run.upgraded) record=tr(`${prize} hung on Nightjar.`,`${prize} terpasang di Nightjar.`);
@@ -286,6 +297,14 @@
       if (won && earned===1) record+=' '+tr(`Gold: ${total} lights and ${Math.ceil(total/2)} echoes.`,
         `Emas: ${total} cahaya dan ${Math.ceil(total/2)} gema.`);
       if (sessionOnly) record=tr('Not saved · session only','Hanya untuk sesi ini');
+      if (drill) {
+        const length=run.marks.length, clean=hits===length;
+        caption=tr('Practice','Latihan');
+        message=tr(`${hits} of ${length} arches lit from arch ${run.drill+1}.`,`${hits} dari ${length} gerbang menyala mulai gerbang ${run.drill+1}.`)+
+          (clean ? tr(' Clean. Try the full crossing.',' Bersih. Coba lintasan penuh.') : ' '+lesson(0).replace(/^[^.]*\.\s*/,''));
+        task=tr('Practice never changes your best or your bell.','Latihan tidak mengubah rekor atau loncengmu.');
+        record=previous.hits ? tr('Best  ','Rekor  ')+notation(previous,total) : '';
+      }
     } else {
       if (earned===1) task=tr(`Gold: all ${total} arches and ${Math.ceil(total/2)} echoes.`,
         `Emas: ${total} gerbang dan ${Math.ceil(total/2)} gema.`);
@@ -293,6 +312,7 @@
         'Lonceng emas terpasang. Berapa gema yang bisa kamu bunyikan?');
       task+=' '+how();
     }
+    word('wake-caption',caption);
     word('wake-line',message);
     word('wake-task',task);
     word('wake-record',record);
@@ -300,7 +320,11 @@
       const mine=best(target);
       word('wake-best-'+target.id, mine.hits ? `${mine.hits}/${count(target)} · ${mine.echo} ${echoWord(mine.echo)}` : tr('Not sailed','Belum'));
     }
-    word('wake-start',pause ? tr('Resume','Lanjutkan') : end ? tr('Sail again','Ulangi') : tr('Set sail','Berlayar'));
+    word('wake-start',pause ? tr('Resume','Lanjutkan') : end ? (drill ? tr('Practise again','Latih lagi') : tr('Sail again','Ulangi')) : tr('Set sail','Berlayar'));
+    const practice=$('wake-drill');
+    practice.hidden=!end || run.story || (!drill && run.firstMiss===null);
+    if (!practice.hidden) word('wake-drill',drill ? tr('Full crossing','Lintasan penuh') :
+      tr(`Practise from arch ${run.firstMiss+1}`,`Latihan dari gerbang ${run.firstMiss+1}`));
     $('wake-next').hidden=!pause && (!end || run.story);
     word('wake-next',pause ? tr('Restart','Mulai lagi') : tr('Routes','Rute'));
     word('wake-leave',run.story ? tr('Go ashore','Ke darat') : tr('Back','Kembali'));
@@ -352,6 +376,14 @@
   };
   function finish() {
     const {port,hits,echo}=run;
+    if (run.drill!=null) {
+      A.glide(0);
+      A.setIntensity(0);
+      if (hits===run.marks.length) A.resolve();
+      else A.ui('back');
+      channel.portrait(run.clock,port);
+      return chart('result');
+    }
     const old = W.award(port);
     load();
     run.record=better({hits,echo},best(port));
@@ -379,18 +411,25 @@
       let arrival=3.2;
       // Passages are deterministic so each run can be learned. Windmere drifts;
       // the kilns pulse in pairs, and Thornwake shortens its last phrase.
-      const marks=spec.lanes.map((lane,i)=>{
+      const full=spec.lanes.map((lane,i)=>{
         let gap=spec.gap;
         if (run.port.id==='ember') gap=i%2===0 ? 1.49 : 2.46;
-        if (run.port.id==='rose' && i>6) gap=1.61;
+        if (run.port.id==='rose' && i>6) gap=1.7;
         if (i) arrival+=gap;
-        return {i,at:arrival,lane,x:lane,z:-arrival*spec.speed,half:spec.half};
+        return {i,seed:i,at:arrival,lane,x:lane,z:-arrival*spec.speed,half:spec.half};
       });
+      // Practice starts at the first missed arch, on the same timing and currents,
+      // and never touches records, bells or the halfway moment.
+      const from=Math.min(run.drill ?? 0,full.length-1);
+      const shift=from ? full[from].at-3.2 : 0;
+      const marks=full.slice(from).map((m,k)=>({...m,i:k,at:m.at-shift,z:-(m.at-shift)*spec.speed}));
       Object.assign(run,{
         marks,next:0,t:0,x:0,v:0,hits:0,echo:0,chain:0,delay:0,
-        spec,record:false,upgraded:false,pad:device==='pad' && CH.Player.padConnected,flare:0,flow:0,eventAt:0,missFlash:0,noticeFor:0
+        spec,record:false,upgraded:false,pad:device==='pad' && CH.Player.padConnected,flare:0,flow:0,eventAt:0,missFlash:0,noticeFor:0,
+        misses:{left:0,right:0,current:0},firstMiss:null,shift
       });
-      run.currents=spec.currents.map(([a,b,push])=>({from:marks[a].at-1.1,to:marks[b].at,push,told:false}));
+      run.currents=spec.currents.map(([a,b,push])=>({warn:full[a].at-1.8-shift,from:full[a].at-1.1-shift,
+        to:full[b].at-shift,push,told:false})).filter(c=>c.to>0);
       A.playSong(run.port.r,{intensity:1});
       A.ui('select');
       channel.launch(run);
@@ -457,6 +496,9 @@
       const off=x-mark.x, by=Math.max(.1,Math.abs(off)-mark.half), left=off<0;
       feedback(tr(`Missed · ${by.toFixed(1)} m too far ${left?'left':'right'}`,
         `Terlewat · ${by.toFixed(1)} m terlalu ke ${left?'kiri':'kanan'}`),1.1);
+      run.misses[left ? 'left' : 'right']++;
+      if (run.firstMiss===null) run.firstMiss=mark.i;
+      if (Math.abs(run.flow)>.3) run.misses.current++;
       $('wake-radar').dataset.miss=left?'left':'right';
       run.missFlash=.75;
     }
@@ -478,10 +520,12 @@
     // A current is a second thing to read: it pushes the hull sideways while it runs.
     const flowing=run.currents.find(c=>run.t>=c.from && run.t<c.to);
     run.flow+=((flowing ? flowing.push : 0)-run.flow)*(1-Math.exp(-dt*2.6));
-    if (flowing && !flowing.told) {
-      flowing.told=true;
-      const left=flowing.push<0;
-      notice(left ? tr('A current pulls left  ←','Arus menarik ke kiri  ←') : tr('A current pulls right  →','Arus menarik ke kanan  →'),1.9);
+    // Announce each current 0.7 s before it starts to push.
+    const coming=run.currents.find(c=>!c.told && run.t>=c.warn);
+    if (coming) {
+      coming.told=true;
+      const left=coming.push<0;
+      notice(left ? tr('A current pulls left  ←','Arus menarik ke kiri  ←') : tr('A current pulls right  →','Arus menarik ke kanan  →'),2.4);
     }
     const accel=rudder(pad)*7.65;
     run.v+=(accel-run.v)*(1-Math.exp(-dt*12.2));
@@ -498,7 +542,7 @@
       mark.z=(run.t-mark.at)*spec.speed;
       if (mark.i<run.next) continue;
       const clock=Math.min(run.t,mark.at);
-      mark.x=mark.lane+drift*Math.sin(mark.i*1.7+clock*1.25);
+      mark.x=mark.lane+drift*Math.sin(mark.seed*1.7+(clock+run.shift)*1.25);
     }
     const current=marks[run.next];
     if (current && run.t>=current.at) {
@@ -506,7 +550,7 @@
       cross(current,U.lerp(before,run.x,crossing));
     }
     // Each harbour stages its own moment at the halfway arch.
-    if (!run.eventAt && run.next>=Math.floor(marks.length/2)) {
+    if (!run.eventAt && run.drill==null && run.next>=Math.floor(marks.length/2)) {
       run.eventAt=run.t;
       notice(spec.event(),2.6);
       A.stir();
@@ -527,7 +571,8 @@
   };
   function hud(next) {
     const {x,hits,spec,echo}=run;
-    const goal=hits<spec.need ? tr(`Light ${spec.need} for the bell`,`Nyalakan ${spec.need} untuk lonceng`) : tr('Bell earned','Lonceng diraih');
+    const goal=run.drill!=null ? tr('Practice · no score','Latihan · tanpa skor') :
+      hits<spec.need ? tr(`Light ${spec.need} for the bell`,`Nyalakan ${spec.need} untuk lonceng`) : tr('Bell earned','Lonceng diraih');
     word('wake-count',`${hits} / ${run.marks.length}` + tr(' arches lit',' gerbang menyala'));
     word('wake-target',goal+(echo ? `  ·  ${echo} `+echoWord(echo) : ''));
     const lit=!!awake(next);
@@ -593,6 +638,20 @@
         activePort=run.port=ports[(i+1)%ports.length];
         chart('chart');
       }
+    };
+    const practice=document.createElement('button');
+    practice.type='button';
+    practice.className='btn';
+    practice.id='wake-drill';
+    practice.hidden=true;
+    $('wake-next').before(practice);
+    practice.onclick=()=>{
+      if (!mode('result') || run.story) return;
+      if (run.drill!=null) return chart('chart');
+      if (run.firstMiss===null) return;
+      A.ui('select');
+      run.drill=run.firstMiss;
+      start();
     };
     const banner=document.createElement('div');
     banner.id='wake-event';

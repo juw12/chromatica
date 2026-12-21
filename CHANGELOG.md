@@ -5,8 +5,8 @@ Generated from versions.json by scripts/make_changelog.py. Do not edit by hand.
 ## 4.0.0-preview.7 (2026-12-21): Lanternwake · harbours and currents
 
 - Each crossing has its own skyline and a moment at the halfway arch: sky lanterns over Starwell, kiln fire at Kilnwick, Windmere's great kite and Thornwake's floating orchard.
-- Currents push the skiff on three routes, and chevrons on the water show which way. A miss says which side and how far. The gate lights the water while you are lined up.
-- Every route chip shows your best. Gold bells carry a halo and a star you can see from the helm. All four crossings load before you sail.
+- Currents push the skiff on three routes; a warning comes first and chevrons on the water show which way. A miss says which side and how far, and the gate lights the water while you are lined up.
+- A missed bell tells you how many lights short you were and what cost them, and Practise from arch N replays just that stretch without touching records. Every route chip shows your best, gold bells carry a halo and a star, and all four crossings load before you sail.
 
 ## 4.0.0-preview.6 (2026-12-21): Lanternwake · take the helm
 

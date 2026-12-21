@@ -3,7 +3,7 @@
   "inputs": {
     ".blender-pass/manifest.json": "52a5194642d084d5204a5953e101d7b5f792fb02ca4d0cc8b20c80324f7b886a",
     ".blender-pass/source/Suzu.blend": "22ac27880fe1417f7540ab97e960dd9d4bff1918754cf9cb0d7967d536bdbccd",
-    "art/lanternwake/Lanternwake-Props.blend": "eae27d3c8eac46c3a4b04afbd1626f9fd62b02bf864090c9480d20828e1c02cb",
+    "art/lanternwake/Lanternwake-Props.blend": "3257cca9dae74f0a648ada65c808d3182fa750cdb6cbbf048b8ff725fe3e5a8b",
     "art/lanternwake/build_props.py": "050bbf28ad4554572a6c3addadc52e8d177e8b2a09bc2efc9e3d34eaac1d7161",
     "art/lanternwake/export_props.py": "70056df2cfb2698626658ca81b87ac246c9a2cff56bab812d9cb9af94298d872",
     "art/nightjar/Chromatica-Nightjar.blend": "0ab46f8674d26f2cf45a0de156fc2484b9ced96f553bdbb24a7349af8fd44a25",
@@ -24,7 +24,7 @@
     "src/09h-lanterns.js": "7160e436084c3bd9c75aa1637c569ccb2f0a9bc44c3cccf1d18000dd994c76bd",
     "src/09k-nightjar-data.js": "6aa7eb691789e341b66cae4fd99a4d6f14540978cddf5ed9662761ac5b4af0da",
     "src/09k-nightjar.js": "0eec82bb00e530045fc172ac503e20cb8000c884f74256adee2e04c4dbf411f1",
-    "src/09l-wake.js": "ac2ae98a969467ce185c4c03c8f6a48650fd88b18608a82e204ddb8adcd78764",
+    "src/09l-wake.js": "a6f37503f8379012d15c07dd36f5b5b9dc4fe7df30ba7effa896fa64031daaa1",
     "src/09m-channel.js": "eb64b528c09006c2a99cf6d03b66a73a0904acd75a03227fff3ead87610d86e7"
   },
   "opened": {

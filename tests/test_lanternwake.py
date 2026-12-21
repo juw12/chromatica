@@ -175,7 +175,7 @@ def run(browser, path, shots):
             const at=(list,q)=>list.length ? +list[Math.min(list.length-1,Math.floor(list.length*q))].toFixed(2) : null;
             const deltas=sorted(trace.frames), cost=sorted(CH.perf.helm||[]);
             return {arrows:trace.inputs, rings:trace.echo, frames:deltas.length,
-                median:at(deltas,.5), p95:at(deltas,.95), cpu50:at(cost,.5), cpu95:at(cost,.95), cpuFrames:cost.length,
+                median:at(deltas,.5), p95:at(deltas,.95), cpu50:at(cost,.5), cpu90:at(cost,.9), cpu95:at(cost,.95), cpuFrames:cost.length,
                 gates:document.querySelectorAll('#wake-song i').length,
                 lit:document.querySelectorAll('#wake-song .lit,#wake-song .gold').length,
                 gold:document.querySelectorAll('#wake-song .gold').length,
@@ -186,9 +186,10 @@ def run(browser, path, shots):
         print('   cockpit:', ' | '.join(trials['events']), '||', ' | '.join(trials['said'][:6]), flush=True)
         capture(label+'-result')
         assert not problems, problems
-        # Gate on the game's own main-thread cost per frame. Frame-to-frame intervals
-        # are printed too, but a busy host can deschedule a hidden browser at any time.
-        assert trials['cpuFrames']>100 and trials['cpu95']<16.7, summary
+        # In-frame wall time includes any time the OS takes the thread away, so gate its
+        # median and 90th percentile here; tests/test_frame_cpu.py gates the tail on
+        # thread CPU time from a Chrome trace, which host load cannot inflate.
+        assert trials['cpuFrames']>100 and trials['cpu50']<5 and trials['cpu90']<16.7, summary
         return trials
 
     page = new_page(1312, 820)
@@ -227,10 +228,27 @@ def run(browser, path, shots):
     missed=play('drift', False, False)
     assert missed['lit']<=3 and missed['gold']==0, missed
     assert page.inner_text('#wake-caption').lower()=='lights to find'
+    assert 'lights short of the bell' in page.inner_text('#wake-line'), page.inner_text('#wake-line')
     assert page.evaluate('CH.Wake.award(CH.Harbours.towns[0])')==0
     misses=[s for s in missed['said'] if 'too far' in s]
     assert misses and all(('left' in s) or ('right' in s) for s in misses), missed['said']
     report('no-input drift cannot win; each miss names the side and distance:', misses[0])
+    # Practice the stretch that went wrong: same timing, no effect on records.
+    assert page.is_visible('#wake-drill') and 'Practise from arch' in page.inner_text('#wake-drill')
+    kept = best()
+    page.click('#wake-drill')
+    phase('playing')
+    page.evaluate(PILOT, {'steer':True,'bells':True})
+    page.wait_for_function('window.trace.done', timeout=160000)
+    phase('result')
+    drilled = page.evaluate("document.querySelectorAll('#wake-song i').length")
+    assert page.inner_text('#wake-caption').lower()=='practice' and 0 < drilled < 8, drilled
+    assert page.evaluate("document.querySelectorAll('#wake-song .lit,#wake-song .gold').length")==drilled
+    assert best()==kept and page.evaluate('CH.Wake.award(CH.Harbours.towns[0])')==0
+    assert page.inner_text('#wake-start').lower().startswith('practise again')
+    report('practised the last', drilled, 'arches from the first miss; records and bells untouched')
+    page.click('#wake-drill')
+    phase('chart')
     trial=play('bronze', True, False)
     assert trial['lit']>=6 and trial['gold']==0
     assert page.evaluate('CH.Wake.award(CH.Harbours.towns[0])')==1
@@ -256,7 +274,8 @@ def run(browser, path, shots):
         phase('chart')
         assert page.get_attribute('#wake-'+port,'aria-pressed')=='true'
         paced=play('paced-'+port, lag=250)
-        assert paced['lit']>=need, paced
+        # The bell should be earned with room to spare, not on the last light.
+        assert paced['lit']>=need+1, paced
         report(f'human-paced pilot (250 ms reaction, no prediction) earned the {port} bell:',
                f"{paced['lit']}/{total} lit, {paced['gold']} echoes, {paced['arrows']} taps")
     page.click('#wake-leave')

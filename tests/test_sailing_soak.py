@@ -1,7 +1,7 @@
 """Sailing soak: loop all four crossings in one offline session with HUD-reading input.
 
 Checks that repeated runs keep the same GPU resources (no pool or geometry growth),
-keep the game's own main-thread cost per frame inside a 60 Hz budget, and never
+keep the game's own main-thread time per frame inside a 60 Hz budget (median and p90), and never
 lose the WebGL context. Frame-to-frame intervals are recorded too; on a busy host
 a hidden browser can be descheduled, so they are reported, not gated.
 """
@@ -26,7 +26,7 @@ SAMPLE = """() => {
   return {gates:document.querySelectorAll('#wake-song i').length,
     lit:document.querySelectorAll('#wake-song .lit,#wake-song .gold').length,
     gold:document.querySelectorAll('#wake-song .gold').length,
-    raf50:at(frames,.5), raf95:at(frames,.95), rafMax:at(frames,1), cpu50:at(cost,.5), cpu95:at(cost,.95), cpuFrames:cost.length,
+    raf50:at(frames,.5), raf95:at(frames,.95), rafMax:at(frames,1), cpu50:at(cost,.5), cpu90:at(cost,.9), cpu95:at(cost,.95), cpuFrames:cost.length,
     geometries:info.memory.geometries, textures:info.memory.textures, programs:info.programs?.length || 0,
     heap:performance.memory?.usedJSHeapSize || 0, lost:window.lostContexts||0};
 }"""
@@ -86,7 +86,8 @@ def main():
                 assert not errors, errors[:3]
                 assert sample['lost'] == 0
                 assert sample['lit'] == sample['gates'] == sample['gold'], sample
-                assert sample['cpuFrames'] > 100 and sample['cpu95'] < 16.7, sample
+                # Wall time in the frame: median and p90 gated, p95 reported (see test_frame_cpu.py).
+                assert sample['cpuFrames'] > 100 and sample['cpu50'] < 5 and sample['cpu90'] < 16.7, sample
         browser.close()
     first = [r for r in runs if r['lap'] == 1]
     later = [r for r in runs if r['lap'] > 1]
