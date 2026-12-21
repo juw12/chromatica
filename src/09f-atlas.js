@@ -11,6 +11,8 @@
   const t = CH.t;
   const strings = {
     atlas: ['My Atlas', 'Atlasku'],
+    atlasHavens: ['Harbours', 'Pelabuhan'],
+    atlasFriends: ['Friends', 'Teman'],
     ferryOnly: ['Play The Last Ferry in 2D', 'Mainkan Feri Terakhir dalam 2D'],
     atlasSupport: ['Twelve Shores: 24 wallpapers & a journal · Paid extra on itch.io', 'Twelve Shores: 24 gambar latar & jurnal · Ekstra berbayar di itch.io'],
     bootStory: ['Explore the island. Meet the people who live there. Discover your colours through the choices you make.', 'Jelajahi pulau dan temui penghuninya. Temukan warnamu melalui pilihan yang kamu buat.'],
@@ -104,15 +106,15 @@
   }
   function direction(pos, marks, angle) {
     const el = $('star-direction');
-    const dest = W.target();
+    const dest = CH.Harbours.target(pos);
     el.hidden = !dest;
     if (!dest) return;
-    const pt = W.waypoint(pos, dest);
+    const pt = dest;
     const a = angle(pt.x, pt.z);
     const d = a - CH.Player.yaw;
     const m = Math.round(Math.hypot(pt.x - pos.x, pt.z - pos.z));
-    marks.push({ angle: a, cls: 'mark', label: '&#10022;', color: dest.r.ui });
-    const caption = (pt.hub ? t('starHub') : dest.r.name) + ' · ' + m + ' m';
+    marks.push({ angle: a, cls: 'mark', label: '&#10022;', color: dest.tint });
+    const caption = dest.title + ' · ' + m + ' m';
     if (el.lastElementChild.textContent !== caption) el.lastElementChild.textContent = caption;
     el.firstElementChild.style.transform = 'rotate(' + (-d).toFixed(3) + 'rad)';
   }
@@ -228,6 +230,7 @@
       } else if (D().started && origin !== 'title') {
         const on = D().guiding === r.id;
         const b = button(row, on ? t('atlasStop') : t('atlasTrack'), () => {
+          D().harbourRoute = null;
           D().guiding = on ? null : r.id;
           CH.Save.save();
           CH.Game.resume(true);
@@ -328,6 +331,16 @@
     const body = $('atlas-body');
     body.replaceChildren();
     document.querySelectorAll('[data-atlas]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.atlas === page)));
+    const special = page === 'havens' || page === 'friends';
+    const intro = document.querySelector('.atlas-columns aside p');
+    intro.textContent = t('atlasIntro');
+    $('s-atlas').dataset.page = page;
+    $('atlas-wheel').replaceChildren();
+    if (special) {
+      CH.Duets.render(body, page, { make, button, origin, intro, tab });
+      body.scrollTop = 0;
+      return;
+    }
     wheel($('atlas-wheel'), page, reading);
     $('atlas-caption').textContent = page === 'stars' ? t('atlasShore') + ' · ' + W.count() + '/12' :
       page === 'merits' ? t('atlasMerit') + ' · ' + earned() + '/12' : t('atlasMe') + ' · ' + D().acts.length + '/21';
@@ -363,6 +376,7 @@
     document.querySelectorAll('[data-open-atlas]').forEach(b => b.onclick = () => open(b.dataset.openAtlas));
     $('atlas-back').onclick = close;
     window.addEventListener('keydown', e => {
+      if (e.target.closest?.('input,textarea,select')) return;
       if (e.code !== 'KeyT' || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
       if (CH.Game.state === 'atlas') close();
       else if (CH.Game.state === 'explore') open();

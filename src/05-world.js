@@ -165,7 +165,9 @@
     return h;
   }
 
-  const World = (CH.World = { SHRINES, height, group: null, restoreU: [], colliders: new Map(), lamps: [] });
+  // The solid piers span the water. The original terrain mesh must keep the lake underneath them.
+  const walkHeight = (x,z) => CH.Harbours?.floor(x,z) ?? height(x,z);
+  const World = (CH.World = { SHRINES, height: walkHeight, group: null, restoreU: [], colliders: new Map(), lamps: [] });
   for (let i = 0; i < 12; i++) World.restoreU.push({ value: 0.14 });
 
   /* ---------- colliders: circles in a 20-unit grid ---------- */

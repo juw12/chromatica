@@ -1,12 +1,16 @@
 # Chromatica
 
-> **The Living Atlas · 4.0.0-preview.1.** This tree is a Windows-built standalone preview based on 3.7.0, not an update to the separate Mac builds. Open the bundled `Chromatica.html` in a current WebGL browser to try the preview. Public links below are for the earlier release.
+> **Hidden Harbours · 4.0.0-preview.2.** This tree is a Windows-built standalone preview based on 3.7.0, not an update to the separate Mac builds. Open the bundled `Chromatica.html` in a current WebGL browser to try the preview. Public links below are for the earlier release.
 >
 > Start a journey, answer the prologue and open **My Atlas** with **T** or the pause menu. Track a Waystar and follow the arrow to a glowing ring just beyond a bridge. Each of twelve optional shore stories leaves a mark in the world. Waystar tendencies are separate from the 21 story choices used in the Aura. **My colours** shows evidence and a reversible “What if?” experiment. It is a story about choices, not a clinical personality test.
 >
+> **Hidden Harbours.** On the first walk out, follow the Ray bridge. When the prompt says “Turn to Starwell”, press **E** (or tap the prompt), then walk forward onto the pier. Talk to the lamp in the square. The skiff leads to Kilnwick, Windmere and Thornwake. Each has two neighbours to hear, a permanent choice and a reply that comes back on the ferry. Use **T → Harbours** for tracking and return journeys. A new journey clears the towns and guest light, not your merit badges.
+>
+> **Friends.** After the three opening answers, **T → Friends** displays your current two colours. Type another pair or tap two different swatches. Comparing and saving a card never change your story. Light Starwell stores only the guest's two colours in your local save; remove the light on the same page. The artwork follows your emerging colours and settles on your final Aura. The comparison invites a conversation, not a compatibility score.
+>
 > Every three of the twelve achievements add a visible star to your traveller, up to four. A new journey keeps the achievements; resetting the game in Settings clears them. After the Aura, take Cinder, Kestrel or Briar on **The Last Ferry**. The chapter can also run alone when WebGL cannot start. In that case it does not edit your 3D journey.
 >
-> Rebuild with `python build.py`. Run `python tests/run_tests.py`, `python tests/test_atlas.py` and `python lab/ferry/test_ferry.py` with Python, Playwright and Chromium installed. Third-party notices are in `vendor/notices.txt` and in the offline build. No purchase, tracking or remote resource is needed.
+> Rebuild with `python build.py`. Run `python tests/run_tests.py`, `python tests/test_atlas.py`, `python tests/test_harbours.py` and `python lab/ferry/test_ferry.py` with Python, Playwright and Chromium installed. Third-party notices are in `vendor/notices.txt` and in the offline build. No purchase, tracking or remote resource is needed.
 
 **A calm 3D story game in a world of twelve colours.** Walk, jump and glide across an island shaped like a colour
 wheel, where each of the twelve regions is one of the Chromatica colour archetypes (Ray, Citrine, Ember, Rose, Bloom,

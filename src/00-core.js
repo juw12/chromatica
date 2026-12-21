@@ -2,8 +2,8 @@
 (() => {
   'use strict';
   const CH = window.CH = window.CH || {};
-  CH.VERSION = '4.0.0-preview.1';
-  CH.BUILD = 18;
+  CH.VERSION = '4.0.0-preview.2';
+  CH.BUILD = 19;
 
   const U = CH.U = {
     clamp: (v, a, b) => (v < a ? a : v > b ? b : v),
@@ -118,6 +118,9 @@
     fit: null,
     lensSwitches: 0,
     lensUsed: {},
+    havens: {},
+    guestLight: null,
+    harbourRoute: null,
     waystars: {},
     guiding: null,
     merits: {},
@@ -135,7 +138,7 @@
           const base = defaults();
           this.data = Object.assign({}, base, parsed);
           this.data.settings = Object.assign({}, base.settings, parsed.settings || {});
-          for (const key of ['waystars', 'merits']) {
+          for (const key of ['waystars', 'merits', 'havens']) {
             const record = this.data[key];
             if (!record || Array.isArray(record) || typeof record !== 'object') this.data[key] = {};
           }
@@ -147,6 +150,7 @@
     },
     save() {
       if (CH.Atlas) CH.Atlas.check();
+      CH.Lanterns?.sync();
       try {
         localStorage.setItem(SAVE_SLOT, JSON.stringify(this.data));
       } catch (err) {

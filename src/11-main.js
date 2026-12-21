@@ -65,6 +65,8 @@
       }
       CH.UI.padMenu(pad);
     }
+    // Keep controller navigation and music active, but do not redraw the hidden world under a static Atlas.
+    if (CH.Game.state === 'atlas' || CH.Game.state === 'boot') return;
     CH.G.uTime.value += dt;
     const beat = CH.Audio.song ? CH.Audio.beat() : CH.G.uTime.value * 1.4;
     CH.G.uBeat.value = beat;
@@ -111,6 +113,8 @@
     CH.Quest.build(CH.World.group);
     CH.Side.build(CH.World.group);
     CH.Waystars.build(CH.World.group);
+    CH.Harbours.restore();
+    CH.Lanterns.build(CH.World.group);
     CH.Player.init();
     CH.Atlas.buildCrown();
     CH.Atlas.bind();

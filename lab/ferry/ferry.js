@@ -362,7 +362,9 @@
         route.endings.forEach((item, i) => choice(text(item.action), () => setEnding(i)));
       } else if (step === 'end') {
         const end = route.endings[ending];
-        describe(route.name + '  ·  ' + text(route.place), text(end.title), text(end.text), seen.length === 3 ? text(route.secret) : '');
+        const reply = journey && CH.Harbours ? CH.Harbours.callback(route.id,lang) : '';
+        const detail = [reply, seen.length === 3 ? text(route.secret) : ''].filter(Boolean).join(' ');
+        describe(route.name + '  ·  ' + text(route.place), text(end.title), text(end.text), detail);
         choice(say('Make a postcard', 'Buat kartu pos'), () => go('card'), true);
         choice(say('Another crossing', 'Berlayar lagi'), home);
         if (options.onClose) choice(goBack(), leave);

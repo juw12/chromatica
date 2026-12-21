@@ -111,12 +111,14 @@
       cam.position.set(Math.sin(t) * 78, 30 + Math.sin(t * 3) * 4, Math.cos(t) * 78);
       cam.lookAt(Math.sin(t + 2.2) * 120, 22, Math.cos(t + 2.2) * 120);
       CH.World.update(dt, cam.position, cam);
+      CH.Lanterns.update(cam.position);
       CH.Spirits.update(dt, cam.position);
       CH.FX.update(dt, A.now(), cam.position, cam);
       return;
     }
     P.update(dt, exploring);
     CH.World.update(dt, P.pos, CH.R.camera);
+    CH.Lanterns.update(P.pos);
     CH.Spirits.update(dt, P.pos);
     CH.FX.update(dt, A.now(), P.pos, CH.R.camera);
     CH.Quest.update(dt, exploring);
@@ -177,6 +179,7 @@
     const Q = CH.Quest;
     const sp = CH.Spirits.list.find((s) => Math.hypot(s.sh.x - P.pos.x, s.sh.z - P.pos.z) < 16);
     const puzzle = Q.near(P.pos);
+    const harbour = CH.Harbours.prompt(P.pos);
     let sideStory = null;
     if (sp) {
       const sid = sp.realm.id;
@@ -196,6 +199,8 @@
     } else if (waystar && (CH.Waystars.answer(waystar.r.id) === null || !CH.Side.near())) {
       const key = CH.Waystars.answer(waystar.r.id) === null ? 'starVisit' : 'starRead';
       Game.prompt = { text: CH.t(key, { name: waystar.r.name }), action: () => Game.scene(done => CH.Waystars.visit(waystar, done)) };
+    } else if (harbour) {
+      Game.prompt = harbour;
     } else if ((sideStory = CH.Side.near())) {
       const run = sideStory.run;
       Game.prompt = { text: sideStory.text, action: () => Game.scene(run) };

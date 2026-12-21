@@ -487,6 +487,7 @@
   };
   document.addEventListener('keydown', (e) => {
     if (CH.Game.state === 'explore') return;
+    if (e.target.closest?.('input.duet-entry') && e.code !== 'Escape') return;
     if (e.code === 'ArrowDown') {
       if (document.activeElement && document.activeElement.type === 'range') return;
       UI.nav(1);

@@ -2,6 +2,13 @@
 
 Generated from versions.json by scripts/make_changelog.py. Do not edit by hand.
 
+## 4.0.0-preview.2 (2026-12-21): Hidden Harbours
+
+- Take the turn off the Ray bridge to Starwell. Sail to Kilnwick, Windmere and Thornwake.
+- Hear two neighbours in each town. Your promise changes its skyline, your bond and The Last Ferry.
+- Your two colours shape the monument at Starwell. Friends can compare their colours, save a duet card and light the harbour together.
+- No account, no uploads and no compatibility score.
+
 ## 4.0.0-preview.1 (2026-12-21): The Living Atlas · exploration preview
 
 - Twelve Waystars on the shores, with a choice and a consequence at each.

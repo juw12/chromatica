@@ -157,7 +157,7 @@ def exercise(browser, target, shots):
     photo('ferry')
     page.locator('.fy-choice').last.click()
     assert page.evaluate("CH.Game.state === 'aura' && CH.Atlas.earned() === 12")
-    page.click('#s-aura [data-open-atlas]')
+    page.click('#s-aura [data-open-atlas="colours"]')
     photo('reading')
     page.click('#atlas-stars')
     photo('atlas')

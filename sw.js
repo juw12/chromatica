@@ -1,5 +1,5 @@
 /* Chromatica offline worker: network first for pages, cache first for everything else. */
-const CACHE = 'chromatica-18';
+const CACHE = 'chromatica-19';
 const SHELL = [
   './',
   'index.html',
@@ -21,6 +21,9 @@ const SHELL = [
   'src/09d-side.js',
   'src/09e-waystars.js',
   'src/09f-atlas.js',
+  'src/09g-harbours.js',
+  'src/09h-lanterns.js',
+  'src/09i-duets.js',
   'lab/ferry/story.js',
   'lab/ferry/lake.js',
   'lab/ferry/ferry.js',

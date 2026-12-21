@@ -73,7 +73,7 @@
 #s-title {overflow:auto;align-items:safe center}
 #s-title .foot {display:flex;gap:7px;align-items:center;flex-wrap:wrap}
 #s-title .foot, #b-versions {font-size:12px}
-#b-versions {min-height:44px}
+#b-versions {min-height:48px}
 #s-pause .panel {max-height:100%;overflow-y:auto}
 #s-pause .menu {gap:7px}
 #s-pause .menu .btn {min-height:48px}
@@ -181,3 +181,56 @@
   text-underline-offset: 4px;
 }
 .shores-link:hover, .shores-link:focus-visible {color: #fff; outline: 1px solid currentColor; outline-offset: 3px}
+
+/* Hidden Harbours and Duets use the same Atlas / keyboard navigation. */
+.pass-chart {display:grid;grid-template-columns:1fr 1fr;gap:9%;padding:7%}
+.pass-sigil {display:grid;place-items:center;aspect-ratio:1;border:1px solid currentColor;transform:rotate(45deg) scale(.78);color:#ffda94}
+.pass-sigil svg {transform:rotate(-45deg);stroke:currentColor;stroke-width:1.3;fill:none;width:72%;height:72%}
+.pass-sigil.kept {background:#182a46;box-shadow:0 0 16px #f6ce7d29}
+.port-list {margin-top:18px}
+#atlas-body .port b {color:var(--pier)}
+#atlas-body .port .port-kept {color:#fff4ce}
+.duet-canvas {display:block;max-width:100%;height:auto;border:1px solid #98b2dd52}
+.duet-own {color:#f9d892;user-select:all;-webkit-user-select:all;font-size:19px;font-weight:650;overflow-wrap:anywhere}
+.duet-row, .duet-tools {display:flex;align-items:center;gap:12px;justify-content:space-between;margin-top:14px}
+.duet-tools {flex-wrap:wrap;justify-content:flex-start;margin-bottom:12px}
+.duet-pane:empty,.duet-error:empty {display:none}
+.duet-error {color:#ffbbbe;margin:8px 0}
+.duet-pane {border-top:1px solid #819abb4a;margin-top:17px;padding-top:16px}
+.duet-pane h3 {font:460 20px/1.28 var(--display);color:#ffe7b9}
+.duet-pane p {margin-top:6px;font-size:16px}
+.duet-roles {color:#a7dff6}
+.duet-label {display:block;font:670 15px/1.35 var(--body);color:#dce9ff;margin-top:18px}
+.duet-entry {width:100%;min-width:0;min-height:48px;border:1px solid #627fa5;border-radius:2px;color:#fffaf0;background:#071024;padding:11px 12px;font:500 17px var(--body);user-select:text;-webkit-user-select:text;touch-action:manipulation}
+.duet-entry::placeholder {color:#afc1d6}
+.duet-entry:focus-visible {outline:2px solid #ffda94;outline-offset:2px}
+.duet-pick {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:14px}
+.duet-pick[hidden] {display:none}
+#s-atlas .duet-pick .btn {font-size:15px;justify-content:flex-start;min-width:0;padding:6px 8px;gap:9px;text-align:left}
+.duet-pick .btn:before {content:'';background:var(--pigment);width:11px;height:11px;transform:rotate(45deg);flex:none}
+#s-atlas .duet-row .btn {padding-inline:12px;justify-content:center;flex:none;text-align:center}
+#s-atlas .duet-row .duet-go, #s-atlas #duet-save {background:var(--star);border-color:var(--star);color:#081326}
+#s-atlas .duet-nav {margin-top:16px}
+#s-atlas .duet-remove {background:none;border-color:transparent;text-decoration:underline;text-underline-offset:4px;padding-inline:2px;color:#ffdc96}
+#s-atlas .btn[disabled] {opacity:.75}
+@media(max-width:850px){
+  #s-atlas .atlas-tabs .btn {padding:8px 4px;min-width:0;font-size:15px}
+  .duet-pick {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:720px){
+  #s-atlas .atlas-tabs {display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
+  #s-atlas .atlas-tabs .btn {font-size:clamp(12px,3.6vw,15px);min-height:48px;grid-column:span 2;padding:4px 1px}
+  #s-atlas .atlas-tabs .btn:nth-child(n+4) {grid-column:span 3;border-top:1px solid #afc0df25}
+  #s-atlas .atlas-row.port {gap:8px}
+  #s-atlas .port .atlas-mini {padding:8px;min-width:0;max-width:36%;word-break:normal;overflow-wrap:anywhere}
+  #s-atlas[data-page=friends] .atlas-columns aside {padding:5px 18px}
+  #s-atlas[data-page=friends] #atlas-wheel {max-width:68px}
+  .duet-tools, .duet-row {gap:8px}
+  .duet-own {font-size:16px}
+  #s-atlas .duet-row .btn {padding:7px 8px;font-size:14px;max-width:46%;white-space:normal}
+  .duet-entry {padding:9px;font-size:16px}
+}
+@media(max-height:520px) and (min-width:520px){
+  #s-atlas .atlas-tabs {display:flex}
+  #s-atlas .atlas-tabs .btn {font-size:13px;padding-inline:2px}
+}
