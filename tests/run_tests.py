@@ -154,7 +154,10 @@ def finish_panels(page, limit=8, pick=0):
 
 
 def launch(p):
-    args = ["--enable-gpu", "--use-angle=metal", "--ignore-gpu-blocklist", "--autoplay-policy=no-user-gesture-required"]
+    args = ["--enable-gpu", "--ignore-gpu-blocklist", "--autoplay-policy=no-user-gesture-required"]
+    # Metal is a Mac backend. On Windows it sends the same test to the software renderer.
+    if sys.platform == "darwin":
+        args.append("--use-angle=metal")
     try:
         return p.chromium.launch(channel="chrome", headless=True, args=args)
     except Exception:
