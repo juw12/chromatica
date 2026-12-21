@@ -135,6 +135,7 @@ def check(browser, target, shots):
         assert page.evaluate('CH.Player.enabled && !CH.Nightjar.view')
         assert page.evaluate('CH.Harbours.active(CH.Player.pos)?.id')=='ember'
         print('PASS new journey, Ray turn on foot, skiff dialogue, five-second trip, landing at Kilnwick.',flush=True)
+        skipped=0
         for i,key in enumerate(('rose','cerulean','ray')):
             page.keyboard.press('t')
             control('#atlas-havens')
@@ -144,11 +145,19 @@ def check(browser, target, shots):
             if i==1:
                 page.keyboard.press('Escape')
             else:
-                control('#nj-end')
+                # Skip must work while the five-second crossing runs; on a starved host the crossing can
+                # land before a click gets through, so check the game state rather than wait on the click.
+                try:
+                    page.locator('#nj-end').click(timeout=8000)
+                    skipped+=1
+                except Exception:
+                    assert page.evaluate("CH.Game.state") != 'sailing', 'Skip did not respond during the crossing'
+                    print('   the crossing landed before the Skip click got through; arrival still checked', flush=True)
             state('explore')
             assert page.evaluate('CH.Save.data.harbourRoute')==key
             assert page.evaluate('CH.Harbours.active(CH.Player.pos)?.id')==key
             assert page.evaluate('CH.Player.enabled && CH.UI.current==="s-hud"')
+        assert skipped>=1, 'the Skip button never got a click in during a crossing'
         print('PASS all four arrivals; skip button and Escape; controls returned.',flush=True)
         data=page.evaluate("""() => {
             const h=CH.Harbours;

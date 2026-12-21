@@ -296,7 +296,8 @@
     } else if (end) {
       message=won ? course(port).thanks() : lesson(target-hits);
       const prize = hits===total && echo>=Math.ceil(total/2) ? tr('Golden bell','Lonceng emas') : tr('Ship bell','Lonceng kapal');
-      task=notation({hits,echo},total)+'  ·  '+(won ? prize : tr(`Goal: ${target}`,`Target: ${target}`));
+      // One name for one number: the cockpit says "Light 6 for the bell", so the result does too.
+      task=notation({hits,echo},total)+'  ·  '+(won ? prize : tr(`Light ${target} for the bell`,`Nyalakan ${target} untuk lonceng`));
       if (run.upgraded) record=tr(`${prize} hung on Nightjar.`,`${prize} terpasang di Nightjar.`);
       else if (run.record) record=tr('Personal best','Rekor baru');
       if (won && earned===1) record+=' '+tr(`Gold: ${total} lights and ${Math.ceil(total/2)} echoes.`,
