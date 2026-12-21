@@ -104,7 +104,7 @@
     if (Game.state === 'sailing' && CH.Nightjar.update(dt)) return;
     if (Game.state === 'atlas') return;
     const exploring = Game.state === 'explore';
-    if (Game.state === 'title' || Game.state === 'boot' || Game.state === 'settings' || Game.state === 'about') {
+    if (Game.state === 'boot' || Game.state === 'settings' || Game.state === 'about') {
       /* a slow flight around the Prism behind the menus */
       const t = CH.G.uTime.value * 0.035;
       const cam = CH.R.camera;
@@ -217,6 +217,7 @@
     if (P.chimePressed) {
       P.chimePressed = false;
       A.chime();
+      CH.Wake.call(P.pos);
       CH.Spirits.chime(P.pos);
       CH.FX.ring(P.av.head.getWorldPosition(new THREE.Vector3()), CH.col(realm ? realm.glow : '#ffffff'), 0.5, 14, 1, 0.7);
       if (Game.tut && Game.tut.step === 2) Game.tut.chimed = true;
@@ -296,6 +297,7 @@
       const story = CH.Story.isStory(sp.realm.id);
       if (story) {
         const d = CH.Save.data;
+        if (d.roadPin===sp.realm.id) d.roadPin=null;
         d.storyOrder = d.storyOrder.filter((x) => x !== sp.realm.id).concat([sp.realm.id]);
       }
       if (CH.Spirits.allAwake()) setTimeout(() => UI().toast(CH.t('prismCalls')), 3500);
@@ -476,6 +478,7 @@
     const cur = UI().current;
     A.ui('back');
     if (Game.state === 'explore') return Game.pause();
+    if (cur === 's-helm') return CH.Wake.back();
     if (cur === 's-nightjar') return CH.Nightjar.finish();
     if (cur === 's-atlas') return CH.Atlas.close();
     if (cur === 's-settings') return Game.closeSettings();
@@ -553,6 +556,10 @@
         CH.Save.save();
       }
     }
+    const cue = CH.Wake.lesson(P.pos,tu);
+    if (cue) text = cue;
+    if (tu.step===3 && CH.Save.data.roadPin) text=null;
+    if (Game.prompt?.action || CH.Harbours.active(P.pos)) text = null;
     if (text !== tu.shown) {
       tu.shown = text;
       UI().tutorial(text);
@@ -648,6 +655,10 @@
     });
     on('b-help-back', () => UI().show('s-pause', { keep: ['s-hud'] }));
     on('b-journal-back', Game.closeJournal);
+    $('journal-body').addEventListener('click', e => {
+      const button=e.target.closest('button[data-road]');
+      if (button) CH.Side.pin(button.dataset.road);
+    });
     on('b-declare', () => {
       CH.UI.panel({
         speaker: CH.t('lightSpeaks'),
@@ -671,6 +682,7 @@
     on('b-set-back', Game.closeSettings);
     on('b-reset', () => UI().confirm(CH.t('confirmReset'), () => {
       CH.Garden.clear();
+      CH.Wake.clear();
       CH.Save.reset();
       location.reload();
     }));

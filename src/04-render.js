@@ -246,7 +246,15 @@
     p.comp.uniforms.uBloom.value = 1.15 / levels;
     p.comp.uniforms.uTime.value = CH.G.uTime.value;
     r.setRenderTarget(null);
+    // A story Lens belongs to the island. The channel and album carry the
+    // actual sail colours, even when a Lens was in use as we stepped aboard.
+    const grading = p.comp.uniforms;
+    const strength = grading.uLensAmt.value;
+    const lens = grading.uLensKind.value;
+    if (view!==R) grading.uLensAmt.value=grading.uLensKind.value=0;
     r.render(p.quadScene, p.cam);
+    grading.uLensAmt.value=strength;
+    grading.uLensKind.value=lens;
   };
 
   /* ---------- materials ---------- */

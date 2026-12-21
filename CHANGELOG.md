@@ -2,6 +2,12 @@
 
 Generated from versions.json by scripts/make_changelog.py. Do not edit by hand.
 
+## 4.0.0-preview.6 (2026-12-21): Lanternwake · take the helm
+
+- Sail Nightjar from the title, the Atlas viewer or a story crossing. Steer through four passages and ring for echoes; no score is needed to travel.
+- Earn a bell for each harbour. Light every gate and echo at half or more for gold rims. Local sailing records are separate from story choices.
+- Find the three notes on the Ray boardwalk. In the Journal, follow a story road to the next stone, Lens puzzle or spirit.
+
 ## 4.0.0-preview.5 (2026-12-21): Nightjar · the lantern skiff
 
 - Board the Nightjar on the four harbour routes. Skip the five-second crossing or keep instant travel with reduced motion.

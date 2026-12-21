@@ -48,8 +48,8 @@ def main():
     compiler = Path(os.environ['WINDIR'])/'Microsoft.NET'/'Framework64'/'v4.0.30319'/'csc.exe'
     game = ROOT/'Chromatica.html'
     text = game.read_text(encoding='utf-8')
-    if "CH.VERSION = '4.0.0-preview.5'" not in text or 'class="shores-link"' in text or 'CH.Garden=' not in text or 'CH.NightjarAsset=' not in text:
-        raise ValueError('Use the unlinked Nightjar build')
+    if "CH.VERSION = '4.0.0-preview.6'" not in text or 'class="shores-link"' in text or 'CH.Garden=' not in text or 'CH.NightjarAsset=' not in text or 'CH.Wake = {}' not in text or 'CH.Channel = ' not in text:
+        raise ValueError('Use the unlinked Lanternwake build')
     refs = libraries(args.sdk)
     for lib in refs:
         shutil.copyfile(lib,dist/lib.name)

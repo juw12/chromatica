@@ -1,6 +1,16 @@
 {
   "releases": [
     {
+      "version": "4.0.0-preview.6",
+      "date": "2026-12-21",
+      "title": "Lanternwake · take the helm",
+      "changes": [
+        "Sail Nightjar from the title, the Atlas viewer or a story crossing. Steer through four passages and ring for echoes; no score is needed to travel.",
+        "Earn a bell for each harbour. Light every gate and echo at half or more for gold rims. Local sailing records are separate from story choices.",
+        "Find the three notes on the Ray boardwalk. In the Journal, follow a story road to the next stone, Lens puzzle or spirit."
+      ]
+    },
+    {
       "version": "4.0.0-preview.5",
       "date": "2026-12-21",
       "title": "Nightjar · the lantern skiff",

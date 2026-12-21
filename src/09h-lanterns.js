@@ -384,6 +384,7 @@
       });
     }
     CH.Nightjar.build(group);
+    CH.Wake.build(group, batch, lantern);
     sync();
     garden();
   }
@@ -460,6 +461,7 @@
   function update(pos) {
     const time = CH.Save.settings.reduceMotion ? 0 : CH.G.uTime.value;
     CH.Nightjar.dock(pos,time);
+    CH.Wake.bridge(pos,time);
     for (const t of H.towns) {
       const d2 = (t.x-pos.x)**2+(t.z-pos.z)**2;
       t.root.visible = d2 < 142*142;

@@ -2,8 +2,8 @@
 (() => {
   'use strict';
   const CH = window.CH = window.CH || {};
-  CH.VERSION = '4.0.0-preview.5';
-  CH.BUILD = 22;
+  CH.VERSION = '4.0.0-preview.6';
+  CH.BUILD = 23;
 
   const U = CH.U = {
     clamp: (v, a, b) => (v < a ? a : v > b ? b : v),
@@ -121,8 +121,10 @@
     havens: {},
     guestLight: null,
     harbourRoute: null,
+    bridgeNotes: 0,
     waystars: {},
     guiding: null,
+    roadPin: null,
     merits: {},
     showCrown: true,
     ferryHome: false,
@@ -161,6 +163,8 @@
     settings.lensStrength=U.clamp(settings.lensStrength,0,2);
     settings.textSpeed=U.clamp(settings.textSpeed,0,4);
     d.settings=settings;
+    if (!['ember','cerulean','rose'].includes(d.roadPin)) d.roadPin=null;
+    if (!Number.isInteger(d.bridgeNotes) || d.bridgeNotes < 0 || d.bridgeNotes > 7) d.bridgeNotes=0;
     const {MOMENTS,IDS}=CH.Colours;
     const ids=new Set();
     for (const a of d.acts) {

@@ -63,10 +63,10 @@
       #s-title {padding-block:clamp(14px,4vh,42px);align-items:safe center;overflow:auto}
       #s-title .title-col {width:min(85vw,640px);max-width:100%;padding-block:6px;gap:clamp(12px,2.6vh,24px)}
       #s-title .logo {margin:0;font-size:clamp(30px,5.2vw,62px);line-height:1.16;letter-spacing:0;white-space:nowrap}
-      #s-title .logo-word {letter-spacing:.052em}
+      #s-title .logo-word {letter-spacing:-.023em}
       #s-title .foot {min-height:28px}
       #s-title .pc-options button {min-height:44px}
-      #s-title .title-col .menu {width:min(350px,100%)}
+      #s-title .title-col .menu {width:min(370px,100%)}
       #s-title .title-col .menu .btn {min-height:48px}
       @media(max-height:730px){
         #s-title .title-col {gap:9px}
@@ -78,7 +78,10 @@
       @media(max-height:600px){
         #s-title .title-col .menu {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:min(534px,100%)}
         #s-title .title-col .menu .btn {min-width:0;padding-inline:12px;font-size:12px}
-        #s-title .title-col .menu .btn small {letter-spacing:.03em}
+        #s-title .title-col .menu .btn small {letter-spacing:0;font-size:12px}
+        #s-title .title-col .menu #b-sail small {display:none}
+        #s-title .title-col .menu #b-continue small {flex-shrink:1}
+        #s-title .tagline {display:none}
       }
     `;
     document.head.append(style);

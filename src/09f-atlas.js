@@ -108,7 +108,7 @@
   }
   function direction(pos, marks, angle) {
     const el = $('star-direction');
-    const dest = CH.Harbours.target(pos);
+    const dest = CH.Harbours.target(pos) || CH.Side.guide(pos) || CH.Wake.bearing(pos);
     el.hidden = !dest;
     if (!dest) return;
     const pt = dest;
@@ -232,6 +232,7 @@
       } else if (D().started && origin !== 'title') {
         const on = D().guiding === r.id;
         const b = button(row, on ? t('atlasStop') : t('atlasTrack'), () => {
+          D().roadPin = null;
           D().harbourRoute = null;
           D().guiding = on ? null : r.id;
           CH.Save.save();

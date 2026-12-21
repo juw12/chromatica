@@ -264,7 +264,13 @@
       vec2 p = vW.xz * 1.6 + vec2(uTime * 0.3, uTime * 0.2); vec2 c = floor(p); vec2 f = fract(p) - 0.5;
       float sp = step(0.992, h(c)) * smoothstep(0.12, 0.0, length(f)) * (0.5 + 0.5 * sin(uTime * 3.0 + h(c + 3.0) * 30.0)) * 0.6 * exp(-vDepth * 0.02);
       float ripple = sin(vW.x * 0.15 + uTime * 0.8) * sin(vW.z * 0.13 - uTime * 0.6) * 0.5 + 0.5;
-      vec3 col = uDeep * (0.6 + ripple * 0.15) + uSky * fres * 0.8 + vec3(sp) * 0.9;
+      // Slivers of starlight on the water connect the walking view to the ferry.
+      float swell=vW.z+.28*sin(.74*vW.x+uTime*.8);
+      float reflectWave=sin(16.*swell+vW.x*1.7+uTime)+sin(3.4*vW.x-24.*swell+uTime*.59)+.68*cos(8.*swell+uTime);
+      float light=smoothstep(1.91,2.65,reflectWave)*exp(-.036*vDepth);
+      float band=exp(-abs(vW.x-2.5+.57*reflectWave)*.54)*smoothstep(32.,62.,vW.z);
+      vec3 col = uDeep * (0.61 + ripple * 0.24) + uSky * fres * 0.51 + vec3(sp)*.83;
+      col+=vec3(.044,.137,.19)*light + vec3(.57,.286,.13)*band*(light+.015);
       float fog = 1.0 - exp(-uFogDensity * uFogDensity * vDepth * vDepth);
       gl_FragColor = vec4(mix(col, uFogColor, fog), 1.0); }`;
   const SKY_VERT = 'varying vec3 vDir; void main(){ vDir = normalize(position); vec4 p = projectionMatrix * modelViewMatrix * vec4(position, 1.0); gl_Position = p.xyww; }';
@@ -321,7 +327,7 @@
     World.waterMat = new THREE.ShaderMaterial({
       vertexShader: WATER_VERT,
       fragmentShader: WATER_FRAG,
-      uniforms: { uDeep: { value: new THREE.Color(0.01, 0.012, 0.03) }, uSky: { value: new THREE.Color() }, uFogColor: G.uFogColor, uFogDensity: G.uFogDensity, uTime: G.uTime, uCam: { value: new V() } },
+      uniforms: { uDeep: { value: new THREE.Color(.009, .027, .067) }, uSky: { value: new THREE.Color() }, uFogColor: G.uFogColor, uFogDensity: G.uFogDensity, uTime: G.uTime, uCam: { value: new V() } },
     });
     const water = new THREE.Mesh(new THREE.PlaneGeometry(4000, 4000, 1, 1).rotateX(-Math.PI / 2), World.waterMat);
     water.position.y = W.sea;
@@ -517,6 +523,9 @@
   /* ---------- sky and fog follow where the walker stands ---------- */
   const cA = new THREE.Color();
   const cB = new THREE.Color();
+  const islandTop = new THREE.Color(.006,.013,.055);
+  const islandHorizon = new THREE.Color(.192,.094,.189);
+  const islandFog = new THREE.Color(.021,.028,.092);
   const grey = (c, k) => {
     const l = c.r * 0.2126 + c.g * 0.7152 + c.b * 0.0722;
     return c.setRGB(U.lerp(l, c.r, k), U.lerp(l, c.g, k), U.lerp(l, c.b, k));
@@ -537,13 +546,17 @@
     const sk = World.skyMat.uniforms;
     const k = 1 - Math.exp(-dt * 2.5);
     const top = blendCol('top', ia, ib, t, res).lerp(new THREE.Color(0.004, 0.004, 0.012), center * 0.6);
-    sk.uTop.value.lerp(top, k);
+    const harbour=U.smooth(U.clamp((129-r)/31,0,1));
+    const hush=harbour*(1-CH.Save.restoredCount()*.034);
+    sk.uTop.value.lerp(top.lerp(islandTop,hush), k);
     /* the Murk after a lost encounter: a darker horizon and a thicker fog on that road */
     const murk = World.murk || 0;
     G.uFogDensity.value = 0.0042 * (1 + 0.6 * murk);
     const hor = blendCol('hor', ia, ib, t, res).multiplyScalar(0.55 * (1 - 0.45 * murk)).lerp(new THREE.Color(0.03, 0.03, 0.06), center * 0.5);
-    sk.uHor.value.lerp(hor, k);
+    sk.uHor.value.lerp(hor.lerp(islandHorizon,hush), k);
     const fog = blendCol('fog', ia, ib, t, res).multiplyScalar(0.8 * (1 - 0.55 * murk));
+    fog.lerp(islandFog,hush);
+    G.uFogDensity.value+=.0042*harbour;
     sk.uBot.value.lerp(fog, k);
     G.uFogColor.value.lerp(fog, k);
     const sunA = SUNS[CH.REALMS[ia].sun];
@@ -551,7 +564,7 @@
     const dir = new V(...sunA.dir).lerp(new V(...sunB.dir), t);
     const out = new V(Math.sin(a), 0, Math.cos(a));
     sk.uSun.value.set(out.x * dir.z, dir.y, out.z * dir.z).normalize();
-    sk.uSunSize.value = U.lerp(sunA.size, sunB.size, t) * (1 - center);
+    sk.uSunSize.value = U.lerp(sunA.size, sunB.size, t) * (1 - center*.55);
     sk.uMoon.value = (t < 0.5 ? CH.REALMS[ia].sun : CH.REALMS[ib].sun) === 'moon' ? 1 : 0;
     sk.uSunCol.value.copy(blendCol('glow', ia, ib, t, Math.max(0.5, res)));
     World.waterMat.uniforms.uSky.value.copy(sk.uHor.value).multiplyScalar(1.4);

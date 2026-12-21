@@ -1,6 +1,10 @@
 # Chromatica
 
-> **Nightjar · 4.0.0-preview.5.** This tree is a Windows-built standalone preview based on 3.7.0, not an update to the separate Mac builds. Open the bundled `Chromatica.html` in a current WebGL browser to try the preview. Public links below are for the earlier release.
+> **Lanternwake · 4.0.0-preview.6.** This tree is a Windows-built standalone preview based on 3.7.0, not an update to the separate Mac builds. Open the bundled `Chromatica.html` in a current WebGL browser to try the preview. Public links below are for the earlier release.
+>
+> **Sail Nightjar** at the title or **Take the helm** during a crossing. Pick a port and Set sail. Arrows, A/D, the left stick or the two touch controls steer. Centre the diamond in the band and press Space (controller A or the bell) when it glows. Every route has a target. Meet it to hang a bell on the forestay. Light every gate with at least half as many echoes to gild its rim. Pause with Escape or Start. Go ashore at any time on a story crossing. Quick play never moves your traveller or changes your answers. Sailing results are local, persist across journeys and are erased with a full reset. The two play modes have no shared score.
+>
+> **Follow the first song** along the Ray bridge. Walk through each note or call it with F. Turn to Starwell for the harbour stories, or open the Journal (J) and choose a road. The pin follows that road's conversations, two-Lens puzzle and spirit. Follow all three story roads to find your Aura. You do not need all twelve spirits.
 >
 > **Inspect the Nightjar** without starting a journey: My Atlas → Harbours → View Nightjar. Drag or use the arrow keys to turn the boat. Back returns to the same page. During a journey the compass star and pennant reflect your two colours, and each answered letter lights a cabin lamp. Take a skiff at Starwell or use Sail in Harbours. Skip or Escape lands immediately; reduced motion keeps instant travel.
 >

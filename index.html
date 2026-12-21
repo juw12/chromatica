@@ -15,6 +15,7 @@
 <meta name="apple-mobile-web-app-title" content="Chromatica">
 <link rel="stylesheet" href="css/style.css">
 <link rel="stylesheet" href="css/atlas.css">
+<link rel="stylesheet" href="css/wake.css">
 <link rel="stylesheet" href="lab/ferry/ferry.css">
 </head>
 <body>
@@ -42,6 +43,7 @@
         <button class="btn" id="b-new"><span data-t="newJourney">New journey</span></button>
         <button class="btn" id="b-aura" hidden><span data-t="yourAura">Your Aura</span></button>
         <button class="btn" id="b-atlas" data-open-atlas="stars"><span data-t="atlas">My Atlas</span><small id="atlas-count"></small></button>
+        <button class="btn" id="b-sail"><span data-t="wakeSail">Sail Nightjar</span><small id="wake-earned"></small></button>
         <button class="btn" id="b-settings"><span data-t="settings">Settings</span></button>
         <button class="btn" id="b-about"><span data-t="about">About</span></button>
       </nav>
@@ -243,12 +245,42 @@
     </div>
   </section>
 
+  <section class="screen" id="s-helm" aria-labelledby="wake-name">
+    <div id="wake-chart">
+      <div class="wake-kicker" id="wake-caption"></div>
+      <h2 id="wake-name"></h2>
+      <div id="wake-routes" role="group"></div>
+      <p id="wake-line"></p>
+      <p id="wake-task"></p>
+      <p id="wake-record" role="status"></p>
+      <div id="wake-actions">
+        <button type="button" class="btn" id="wake-start"></button>
+        <button type="button" class="btn" id="wake-next"></button>
+        <button type="button" class="btn" id="wake-leave"></button>
+      </div>
+    </div>
+    <div id="wake-cockpit" hidden>
+      <div class="wake-top">
+        <div><div id="wake-tag" class="wake-kicker"></div><strong id="wake-count"></strong><span id="wake-target"></span></div>
+        <div id="wake-song" aria-hidden="true"></div>
+        <button type="button" id="wake-pause" class="btn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg></button>
+      </div>
+      <div id="wake-echo" aria-live="polite" aria-atomic="true"></div>
+      <div id="wake-helm">
+        <div id="wake-radar" aria-hidden="true"><div id="wake-range"></div><i id="wake-needle"></i></div>
+        <div id="wake-hint"></div>
+      </div>
+      <button type="button" class="wake-control" id="wake-left" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4l-8 8 8 8"/></svg></button>
+      <button type="button" class="wake-control" id="wake-right" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4l8 8-8 8"/></svg></button>
+      <button type="button" id="wake-bell"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v3M4 17h16c-3-2-2-5-3-9a5.5 5.5 0 00-10 0c-1 4 0 7-3 9M10 20a2.5 2.5 0 004 0"/></svg><span></span></button>
+    </div>
+  </section>
   <section class="screen" id="s-nightjar" aria-labelledby="nj-name">
     <div class="nj-bar">
       <div><span id="nj-route"></span><h2 id="nj-name"></h2></div>
       <button type="button" id="nj-end" class="btn"></button>
     </div>
-    <div class="nj-footer"><span id="nj-lights"></span><span id="nj-instruction"></span></div>
+    <div class="nj-footer"><span id="nj-lights"></span><button type="button" id="nj-helm" class="btn"></button><span id="nj-instruction"></span></div>
     <div id="nj-progress" aria-hidden="true"></div>
   </section>
 
@@ -284,6 +316,8 @@
 <script src="lab/ferry/ferry.js"></script>
 <script src="src/09k-nightjar-data.js"></script>
 <script src="src/09k-nightjar.js"></script>
+<script src="src/09l-wake.js"></script>
+<script src="src/09m-channel.js"></script>
 <script src="src/10-game.js"></script>
 <script src="src/11-main.js"></script>
 </body>

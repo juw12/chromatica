@@ -158,6 +158,9 @@
     out.down = edge(13) || (ay > 0.6 && prevAx[1] <= 0.6);
     out.left = edge(14) || (ax < -0.6 && prevAx[0] >= -0.6);
     out.right = edge(15) || (ax > 0.6 && prevAx[0] <= 0.6);
+    // Sailing needs a held rudder, not just a single menu edge.
+    out.rudder = b[14] || b[15] ? Number(b[15]) - Number(b[14]) :
+      Math.sign(ax) * U.clamp((Math.abs(ax) - 0.16) / 0.84, 0, 1);
     out.a = edge(0);
     out.b = edge(1);
     out.start = edge(9);
@@ -194,10 +197,36 @@
   const SCARF = 26;
   P.init = () => {
     const g = new THREE.Group();
-    const cloak = new THREE.Mesh(CH.Mat.bary(new THREE.ConeGeometry(0.8, 2.1, 6)), CH.Mat.edge({ color: '#f2efff', glow: 2.2, fres: 0.9, fill: '#0c0b16', noFog: true }));
+    const cloak = new THREE.Mesh(CH.Mat.bary(new THREE.ConeGeometry(0.8, 2.1, 6)), CH.Mat.edge({ color: '#ffe2b9', glow: 1.46, fres: 0.38, fill: '#112340', noFog: true }));
     cloak.position.y = 1.05;
     const head = new THREE.Mesh(CH.Mat.bary(new THREE.IcosahedronGeometry(0.36, 0)), CH.Mat.edge({ color: '#ffffff', glow: 2.8, fres: 1.4, fill: '#d8d4ff', noFog: true }));
     head.position.y = 2.42;
+    // Brass hems, a stitched wind rose on the back and a clasp at the scarf.
+    // Following the cloak transform keeps the trim attached in a glide.
+    const gilt = new THREE.MeshBasicMaterial({color:CH.col('#ffd287').multiplyScalar(1.53)});
+    const trim = (radius, y, thickness, material=gilt) => {
+      const ring=new THREE.Mesh(new THREE.TorusGeometry(radius,thickness,5,6),material);
+      ring.rotation.set(Math.PI/2,0,Math.PI/2);
+      ring.position.y=y;
+      cloak.add(ring);
+    };
+    trim(.75,-.921,.019);
+    trim(.715,-.827,.009);
+    const collar=new THREE.Mesh(new THREE.CylinderGeometry(.215,.267,.155,10),
+      new THREE.MeshBasicMaterial({color:CH.col('#ee6847').multiplyScalar(1.22)}));
+    collar.position.y=2.005;
+    g.add(collar);
+    const device=new THREE.Group();
+    device.position.set(0,-.14,-.465);
+    device.rotation.x=.365;
+    const badge = new THREE.Mesh(new THREE.TorusGeometry(.155,.012,4,24),gilt);
+    device.add(badge);
+    for (const scale of [[.044,.263,.03],[.182,.041,.03]]) {
+      const ray=new THREE.Mesh(new THREE.OctahedronGeometry(1),gilt);
+      ray.scale.fromArray(scale);
+      device.add(ray);
+    }
+    cloak.add(device);
     g.add(cloak, head);
     CH.R.scene.add(g);
     const sgeo = new THREE.BufferGeometry();
@@ -233,7 +262,7 @@
     CH.REALMS.forEach((r) => {
       if (CH.Save.data.restored[r.id]) scarfCols.push(CH.col(r.glow));
     });
-    if (!scarfCols.length) scarfCols.push(new THREE.Color(0.75, 0.74, 0.85));
+    if (!scarfCols.length) scarfCols.push(CH.col('#ff8354'),CH.col('#ffcf81'));
   };
 
   const tmp = new V();
@@ -427,9 +456,13 @@
       side.subVectors(cam, p).cross(dir).normalize();
       const k = i / (SCARF - 1);
       const w = 0.16 * (1 - k * 0.85);
-      const sag = k * k * 0.9;
-      pos.setXYZ(i * 2, p.x + side.x * w, p.y + side.y * w - sag + Math.sin(t * 5 + i * 0.5) * 0.03 * k, p.z + side.z * w);
-      pos.setXYZ(i * 2 + 1, p.x - side.x * w, p.y - side.y * w - sag, p.z - side.z * w);
+      const slack = CH.Save.settings.reduceMotion ? 0 : Math.sin(t*3.6+i*.43)*.12*k;
+      const sag = k*k*.48+slack;
+      const wind = k*(.61+Math.max(0,1-hs/4)*.72);
+      const rx = p.x+Math.cos(P.facing)*wind;
+      const rz = p.z-Math.sin(P.facing)*wind;
+      pos.setXYZ(i * 2,rx+side.x*w,p.y+side.y*w-sag,rz+side.z*w);
+      pos.setXYZ(i * 2 + 1,rx-side.x*w,p.y-side.y*w-sag,rz-side.z*w);
       const c = scarfCols[Math.min(scarfCols.length - 1, Math.floor(k * scarfCols.length))];
       const fade = (1 - k * 0.85) * 0.85;
       col.setXYZ(i * 2, c.r * fade, c.g * fade, c.b * fade);

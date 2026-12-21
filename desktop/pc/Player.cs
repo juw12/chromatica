@@ -10,12 +10,12 @@ using System.Windows.Forms;
 using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.WinForms;
 
-[assembly: AssemblyTitle("Chromatica — The Pocket Garden")]
+[assembly: AssemblyTitle("Chromatica — Lanternwake")]
 [assembly: AssemblyProduct("Chromatica PC Playtest")]
 [assembly: AssemblyCompany("Juwen Lie")]
-[assembly: AssemblyVersion("4.0.0.5")]
-[assembly: AssemblyFileVersion("4.0.0.5")]
-[assembly: AssemblyInformationalVersion("4.0.0-preview.5 PC.3")]
+[assembly: AssemblyVersion("4.0.0.6")]
+[assembly: AssemblyFileVersion("4.0.0.6")]
+[assembly: AssemblyInformationalVersion("4.0.0-preview.6 PC.4")]
 [assembly: AssemblyCopyright("Copyright 2026 Juwen Lie")]
 
 namespace Chromatica {
@@ -56,7 +56,7 @@ namespace Chromatica {
                 Environment.SpecialFolder.LocalApplicationData),"Chromatica","PC-Preview") : CheckDir;
             Directory.CreateDirectory(baseDir);
             profile = Path.Combine(baseDir,"Profile");
-            Text = "Chromatica   ·   Nightjar   |   PC Playtest" + (test == null ? "" : "   ·   Test: " + test);
+            Text = "Chromatica   ·   Lanternwake   |   PC Playtest" + (test == null ? "" : "   ·   Test: " + test);
             Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
             BackColor = Color.FromArgb(6,14,32);
             StartPosition = FormStartPosition.CenterScreen;

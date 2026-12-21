@@ -25,7 +25,7 @@ def main():
     page = page.replace('href="icons/icon-192.png"', f'href="{icon}"')
     page = page.replace('<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">\n', "")
 
-    for name in ('css/atlas.css', 'lab/ferry/ferry.css'):
+    for name in ('css/atlas.css', 'css/wake.css', 'lab/ferry/ferry.css'):
         style = (ROOT / name).read_text(encoding='utf-8')
         for art in ('prism-hero', 'prism-pocket'):
             picture = ROOT / 'docs' / 'media' / (art + '.jpg')

@@ -86,7 +86,7 @@ namespace Chromatica {
         async Task Probe() {
             Record("START "+test+"  runtime "+core.Environment.BrowserVersionString);
             await Until("window.CH?.Game?.state==='boot' && window.ChromaticaPC && document.querySelector('#pc-full')", "Start the embedded game");
-            await Require("location.href==='https://chromatica.invalid/' && !CH.flags.test && !CH.debug && CH.VERSION==='4.0.0-preview.5'", "embedded Nightjar, no debug build");
+            await Require("location.href==='https://chromatica.invalid/' && !CH.flags.test && !CH.debug && CH.VERSION==='4.0.0-preview.6'", "embedded Lanternwake, no debug build");
             await Require("CH.R.renderer && !CH.R.renderer.getContext().isContextLost() && CH.REALMS.length===12 && CH.Harbours.towns.length===4", "real 3D scene, twelve zones, four harbours");
             await core.ExecuteScriptAsync("window.__pcErrors=[];window.addEventListener('error',e=>__pcErrors.push(e.message));window.addEventListener('unhandledrejection',()=>__pcErrors.push('promise'))");
             if (test=="first") {
@@ -98,6 +98,21 @@ namespace Chromatica {
             if (test=="first") {
                 await CheckTitle("Standard");
                 await TakePicture("title");
+                await ClickGame("#b-sail");
+                await Until("CH.Game.state==='helm' && document.querySelector('#s-helm').dataset.state==='chart'", "Choose a passage");
+                await ClickGame("#wake-start");
+                await Until("document.querySelector('#wake-bell').classList.contains('ready')", "Echo window");
+                await Press("Space");
+                await Until("document.querySelector('#wake-song .gold')!==null", "First arch and echo");
+                await Key("ArrowLeft",true);
+                await Until("parseFloat(document.querySelector('#wake-needle').style.left)<37", "Move the helm");
+                await Key("ArrowLeft",false);
+                await TakePicture("lanternwake");
+                await PauseWorld();
+                await Require("document.querySelector('#s-helm').dataset.state==='paused'", "helm pauses on focus loss");
+                await ClickGame("#wake-leave");
+                await Until("CH.Game.state==='title' && !CH.Save.data.started && !CH.Nightjar.view", "Return from the channel without a story save");
+                Record("PASS live helm, timed echo and rudder in the Windows build");
                 await ClickGame("#b-atlas");
                 await ClickGame("#atlas-havens");
                 await ClickGame("#nj-preview");
@@ -136,6 +151,7 @@ namespace Chromatica {
                 await Until("CH.Game.state==='explore' && CH.Save.data.prologue && CH.Save.data.acts.length===3", "Three answers and entry into the world");
                 await Require("CH.Save.data.declared==='jade' && CH.Atlas.earned()>=1", "prologue, declared colour and achievement");
                 await Walk(51);
+                await Require("CH.Save.data.bridgeNotes===1", "Collected first bridge note");
                 await Press("F5");
                 await Require("JSON.parse(localStorage.getItem('chromatica.save.v2')).pos[2]>=51 && !document.querySelector('#pc-note').hidden", "F5 writes the real position");
                 await PauseWorld();
@@ -177,9 +193,11 @@ namespace Chromatica {
                 await Until("CH.Game.state==='explore' && CH.Player.pos.z>=69", "Continue beyond the manual save");
                 Record("POSITION "+await core.ExecuteScriptAsync("CH.Player.pos.toArray().map(v=>Math.round(v*10)/10)"));
                 await Walk(75);
+                await Require("CH.Save.data.bridgeNotes===7", "Bridge note progress survived restart");
                 await Until("CH.Game.prompt?.text.includes('Starwell')","Find the new harbour");
                 await Press("KeyE");
                 await Until("CH.Player.yaw>1.5 && CH.Player.yaw<1.65", "Turn onto pier");
+                await Until("!CH.Game.prompt?.text?.includes('Turn to')", "Leaving the turn cue behind");
                 await Walk(9, true);
                 await Until("CH.Save.data.havens.ray?.seen===true && CH.Player.vel.length()<1", "Discover the first harbour");
                 await Task.Delay(600);

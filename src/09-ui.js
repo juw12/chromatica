@@ -25,6 +25,7 @@
       const keep = !!(opts.keep && opts.keep.includes(s.id));
       s.classList.toggle('on', s.id === id || keep);
     });
+    if (UI.current === 's-title' && id !== 's-title') CH.Nightjar.closeTitle();
     UI.current = id;
     if (!opts.noFocus) {
       const scr = $(id);
@@ -65,6 +66,7 @@
     $('continue-meta').textContent = d.started ? CH.t('awakeCount', { n: CH.Save.restoredCount() }) : '';
     $('b-aura').hidden = !d.aura;
     $('atlas-count').textContent = CH.Atlas.earned() + ' / 12';
+    CH.Wake.title();
   };
 
   /* ---------- exploring HUD ---------- */
@@ -112,7 +114,10 @@
       html += cls === 'mark' ? '<span style="left:' + x.toFixed(1) + 'px;color:' + color + '">' + inner + '</span>' : '<b class="' + cls + '" style="left:' + x.toFixed(1) + 'px;background:' + color + ';color:' + color + '"></b>';
     };
     (marks || []).forEach((m) => put(m.angle, m.label || '', m.cls, m.color));
-    strip.innerHTML = html;
+    if (strip.dataset.marks !== html) {
+      strip.dataset.marks = html;
+      strip.innerHTML = html;
+    }
   };
 
   /* ---------- map of the Wheel ---------- */

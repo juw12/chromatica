@@ -185,6 +185,7 @@
     return goal(t.turn,t.name,t.accent);
   }
   function route(t) {
+    D().roadPin = null;
     D().guiding = null;
     D().harbourRoute = D().harbourRoute === t.id ? null : t.id;
     CH.Save.save();
@@ -200,6 +201,7 @@
     CH.Player.pitch = 0.19;
     CH.Player.camInit = false;
     D().harbourRoute = t.id;
+    D().roadPin = null;
     D().guiding = null;
     CH.Audio.joinMotif();
     done();
@@ -294,11 +296,15 @@
     }
     const turn = atTurn(pos);
     if (!turn || CH.flags.autoplay) return;
+    // After the pivot the target is straight ahead. Don't put the same action
+    // back under the player or yank them to the very start of the jetty again.
+    if (D().harbourRoute===turn.id && Math.cos(CH.Player.yaw-turn.yaw)>.83) return;
     return {text: say('Turn to ', 'Belok ke ') + turn.name, action:() => {
       // Align with the narrow jetty even if the player tapped on the near side of the turn.
       CH.Player.place(turn.turn.x,turn.turn.z,turn.yaw);
       CH.Player.pitch = 0.19;
       D().guiding = null;
+      D().roadPin = null;
       D().harbourRoute = turn.id;
       CH.Game.saveNow();
     }};

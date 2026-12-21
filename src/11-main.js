@@ -47,6 +47,9 @@
   }
 
   let last = 0;
+  let lastPortrait = -Infinity;
+  let previousFrame = '';
+  CH.on('resize', () => { previousFrame = ''; });
   function frame(ts) {
     requestAnimationFrame(frame);
     const dt = last ? Math.min(0.05, Math.max(0.001, (ts - last) / 1000)) : 1 / 60;
@@ -57,6 +60,22 @@
     }
     CH.Audio.tick(dt);
     const pad = CH.Player.pollPad(dt);
+    const previous = previousFrame;
+    previousFrame = CH.Game.state;
+    if (CH.Game.state === 'helm') {
+      // Poll input on every frame even when the water is at rest. Keep the
+      // last displayed image under Pause; repaint only for a viewport change.
+      const phase = $('s-helm').dataset.state;
+      CH.Wake.tick(dt,pad);
+      if (CH.Game.state !== 'helm') return;
+      const next = $('s-helm').dataset.state;
+      if (next === 'playing' || phase !== next || previous !== 'helm' ||
+          (next !== 'paused' && ts-lastPortrait>=32)) {
+        lastPortrait=ts;
+        CH.R.render(CH.Nightjar.view);
+      }
+      return;
+    }
     if (pad.any && CH.Game.state === 'boot') CH.Game.begin();
     else {
       if (pad.start) {
@@ -66,7 +85,15 @@
       CH.UI.padMenu(pad);
     }
     // Keep controller navigation and music active, but do not redraw the hidden world under a static Atlas.
-    if (CH.Game.state === 'atlas' || CH.Game.state === 'boot') return;
+    if (['atlas','boot','helm'].includes(CH.Game.state)) return;
+    if (CH.Game.state === 'title') {
+      if (previous !== 'title' || ts-lastPortrait>=32) {
+        const elapsed = previous === 'title' ? Math.min(.08,(ts-lastPortrait)/1000) : 0;
+        lastPortrait=ts;
+        CH.R.render(CH.Nightjar.title(elapsed));
+      }
+      return;
+    }
     CH.G.uTime.value += dt;
     const beat = CH.Audio.song ? CH.Audio.beat() : CH.G.uTime.value * 1.4;
     CH.G.uBeat.value = beat;

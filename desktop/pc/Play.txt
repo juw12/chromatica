@@ -1,4 +1,4 @@
-CHROMATICA  /  NIGHTJAR   ·   WINDOWS PLAYTEST 03
+CHROMATICA  /  LANTERNWAKE   ·   WINDOWS PLAYTEST 04
 
 Extract the entire archive to a regular folder. Open Chromatica.exe.
 Keep the three Microsoft libraries and the notices alongside it.
@@ -10,7 +10,18 @@ and requires no login, browser tab, internet connection or local server.
 If WebView2 is absent, use the official Microsoft installer:
 https://developer.microsoft.com/microsoft-edge/webview2/
 
-SEE THE NEW SKIFF
+PLAY A CROSSING
+Choose Sail Nightjar, a port and Set sail. Use Left/Right or A/D to
+steer the diamond into the band. Press Space when the bell glows for an
+echo. On a controller use the left stick or D-pad, A to ring and Start
+to pause. Earn one bell per crossing by meeting the light target. Clear
+all gates and echo at half of them or more to gild the bell. Esc pauses.
+
+You can also Take the helm during a story trip. Go ashore at any time;
+your Aura and onward travel never depend on a score. New journeys keep
+sailing records. A full reset erases them along with the garden.
+
+SEE THE SKIFF
 From the title menu: My Atlas > Harbours > View Nightjar. Drag or use
 Left / Right to turn it. Back returns to the same page without moving you.
 In a journey the star and pennant take your colours. Each answered harbour
@@ -20,7 +31,9 @@ Escape or Skip lands immediately. Reduced motion omits the ride.
 YOUR FIRST MINUTE
 Press Enter to begin. Select New Journey. Guess your colour, then make
 three choices. The guess does not determine your result. Follow the Ray
-bridge. At the Starwell prompt press E, then keep walking onto the pier.
+bridge notes on foot or call them with F. At the Starwell prompt press E,
+then walk onto the pier. For the main story press J and follow a road.
+Wake the three story spirits and return to the Prism to find your Aura.
 
 WASD or arrows   Walk      Drag    Look        Space    Jump / glide
 E    Interact              Q       Cycle Lens   1/2/3    Select Lens

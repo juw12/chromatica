@@ -1,5 +1,5 @@
 /* Nightjar. One set of Blender meshes for the pier, the crossing and My Atlas.
-   A voyage is visual only: Harbours.land remains the sole owner of arrival and saving. */
+   The title, channel and album borrow the same hull. Only Harbours.land commits an arrival. */
 (() => {
   'use strict';
   const T = THREE;
@@ -10,7 +10,8 @@
   const N = CH.Nightjar = {};
   const duration = 5;
   let ship, vane, mooring, colours, coat, tags, lastSignature;
-  let view, reflection, lakeUniforms, trip, drag;
+  let view, reflection, lakeUniforms, trip, drag, front;
+  let brooches = [];
 
   function words(text, Type) {
     const raw = atob(text);
@@ -77,7 +78,8 @@
   N.sync = profile => {
     if (!ship) return;
     const lit = H.towns.slice(1).map(t=>!!H.complete(t));
-    const signature = [profile?.top,profile?.second,...lit].join(':');
+    const prizes = H.towns.map(t => CH.Wake.award(t));
+    const signature = [profile?.top,profile?.second,...lit,...prizes].join(':');
     if (signature === lastSignature) return;
     const swatch = id => id ? CH.col(CH.realmById(id).ui).toArray() : null;
     const sizes = data.counts;
@@ -92,7 +94,25 @@
     tint(cursor,sizes.vane,swatch(profile?.second));
     coat.geometry.attributes.color.needsUpdate = true;
     vane.geometry.attributes.color.needsUpdate = true;
+    brooches.forEach((pair,i) => {
+      pair[0].visible = prizes[i] > 0;
+      pair[1].visible = prizes[i] > 1;
+    });
     lastSignature = signature;
+  };
+  // Coloured ship bells hang on the existing Blender forestay; a perfect song gilds the rim.
+  N.bells = make => {
+    brooches = H.towns.map((port,i) => {
+      const pair = make(port);
+      const f = .25 + i*.161;
+      for (const m of pair) {
+        m.position.set(.125+4.26*f,7.42-4.842*f,.035);
+        ship.add(m);
+      }
+      return pair;
+    });
+    lastSignature = null;
+    N.sync(H.profile());
   };
   function pose(t) {
     const frame = (t%duration)*24;
@@ -126,27 +146,42 @@
   function makeView() {
     const scene = new T.Scene();
     const camera = new T.PerspectiveCamera(32,1,.1,310);
-    lakeUniforms = {uTime:{value:0},uAspect:{value:1},uLight:{value:new T.Color()}};
+    lakeUniforms = {
+      uTime:{value:0}, uAspect:{value:1}, uLight:{value:new T.Color()},
+      uHelm:{value:0}, uFlow:{value:0}, uVessel:{value:new T.Vector2()},
+      uGate:{value:new T.Vector3()}, uSun:{value:.69}, uSky:{value:.57}
+    };
     const sky = new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({
       depthTest:false,depthWrite:false,uniforms:lakeUniforms,
       vertexShader:`varying vec2 st;
         void main(){st=uv;gl_Position=vec4(position.xy,1.,1.);}`,
-      fragmentShader:`varying vec2 st; uniform float uTime,uAspect; uniform vec3 uLight;
+      fragmentShader:`varying vec2 st; uniform float uTime,uAspect,uSky,uSun,uHelm; uniform vec3 uLight;
         float rand(vec2 a){return fract(sin(dot(a,vec2(12.781,78.23)))*32349.55);}
         float wave(float v){return abs(fract(v)-.5);}
         void main(){
-          float y=st.y; float x=(st.x-.5)*uAspect;
-          vec3 navy=vec3(.005,.012,.045);
-          vec3 horizon=mix(vec3(.21,.08,.143),uLight,.135);
-          vec3 col=mix(horizon,vec3(.02,.04,.118),smoothstep(.54,.79,y));
-          col=mix(col,navy,smoothstep(.72,1.,y));
+          float x=(st.x-.5)*uAspect;
+          float y=(st.y-uSky)/(1.-uSky)*.43+.57;
+          vec3 navy=vec3(.002,.006,.027);
+          vec3 horizon=mix(vec3(.27,.089,.166),uLight,.20);
+          vec3 col=mix(horizon,vec3(.013,.03,.11),smoothstep(.55,.825,y));
+          col=mix(col,navy,smoothstep(.74,1.,y));
+          // A folding silk curtain above the mountain ridge.
+          float veil=.845+.038*sin(x*6.+uTime*.12)+.019*sin(13.*x-.14*uTime)+x*.06;
+          float f=y-veil;
+          float rays=.64+.13*sin(80.*x+y*6.)+.13*sin(171.*x+sin(x*84.)+y*13.);
+          col+=mix(vec3(.026,.25,.21),uLight*.21,.32)*rays*.5*exp(-abs(f)*(f<0.?54.:17.));
+          vec2 disk=vec2((st.x-uSun)*uAspect,st.y-mix(uSky,1.,.475));
+          float radius=mix(.057,.038,uHelm)*min(1.,uAspect*1.6);
+          float ring=length(disk)/radius;
+          col+=uLight*(.15*exp(-.53*ring)+.38*exp(-abs(1.34-ring)*94.)+.11*exp(-abs(1.73-ring)*73.));
+          col+=mix(uLight,vec3(1.),.5)*1.84*(1.-smoothstep(.973,1.,ring));
           vec2 stars=vec2(x+.002*uTime,y)*23.;
           float seed=rand(floor(stars));
           vec2 d=fract(stars)-vec2(.2+.6*seed,.5+.28*sin(76.*seed));
           float spark=(1.-smoothstep(.002,.042,length(d)))*step(.73,seed);
           col+=spark*vec3(.85,.93,1.)*(.7+.29*sin(uTime+53.*seed));
           for(int i=0;i<3;i++){
-            float k=float(i); float u=x+.023*(1.+k)*uTime+k*.88;
+            float k=float(i); float u=x+mix(.012,.0007,uHelm)*(1.+k)*uTime+k*.88;
             float h=.641-.045*k+.038*sin(7.3*u)+.061*wave(5.2*u)+.048*wave(10.4*u);
             vec3 shade=mix(vec3(.072,.046,.122),vec3(.008,.022,.072),k*.5);
             col=mix(col,shade,1.-smoothstep(h,h+.0017,y));
@@ -180,11 +215,12 @@
       vertexShader:`varying vec3 w;
         void main(){w=(modelMatrix*vec4(position,1.)).xyz;
           gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`,
-      fragmentShader:`varying vec3 w; uniform float uTime; uniform vec3 uLight;
+      fragmentShader:`varying vec3 w; uniform float uTime,uFlow,uHelm;
+        uniform vec3 uLight,uGate; uniform vec2 uVessel;
         void main(){
           vec2 p=w.xz;
-          float u=p.x+2.18*uTime;
-          float z=p.y+.18*sin(.73*u);
+          float u=p.x+mix(2.18,.26,uHelm)*uTime;
+          float z=p.y-uFlow+.18*sin(.73*u);
           float f=sin(17.*z+1.32*u)+sin(4.17*u-32.1*z)+.7*cos(7.*z+uTime);
           float glint=smoothstep(2.07,2.68,f)*(1.-smoothstep(7.,32.,length(p)));
           float deep=smoothstep(5.,78.,length(p));
@@ -194,6 +230,19 @@
           base+=.26*stripe*(.13+glint)*uLight;
           float wake=abs(abs(p.y)-1.162+.226*p.x+.044*f);
           float edge=(1.-smoothstep(.0,.16,wake))*(1.-smoothstep(2.9,9.,abs(p.x)));
+          if(uHelm>.5){
+            // Diverging bow waves, foam and the closest gate reflected in the channel.
+            float side=p.x-uVessel.x+uVessel.y*max(p.y,0.);
+            float angle=abs(side)-.5-.306*p.y;
+            edge=(1.-smoothstep(.03,.28,abs(angle+.068*f)))*smoothstep(-1.75,-.32,p.y);
+            float foam=exp(-abs(side)*2./max(.4,p.y))*smoothstep(.35,2.3,p.y);
+            base+=mix(vec3(.036,.24,.32),uLight,.11)*(foam*(.35+.2*f)+glint*.66);
+            float rx=abs(abs(p.x-uGate.x)-uGate.z+.07*f);
+            float rz=p.y-uGate.y;
+            base+=uLight*exp(-4.7*rx-abs(rz)*.27)*(.52+.19*f);
+            base+=uLight*.085*(1.-smoothstep(.0,.11,abs(rz)))*step(abs(p.x-uGate.x),uGate.z);
+            base+=uLight*exp(-abs(p.x-2.4+.55*f))*(.085+.04*f);
+          }
           base+=vec3(.12,.449,.447)*edge*(.45+.19*f);
           gl_FragColor=vec4(base,.798+.162*deep+.032*f);
         }`
@@ -214,8 +263,76 @@
     }
     lights.frustumCulled=false;
     scene.add(lights);
-    view={scene,camera,lights};
+    view={scene,camera,lights,reflection,uniforms:lakeUniforms};
   }
+
+  // Present the actual player-coloured vessel behind menus; this is the same lens and
+  // shared mesh as the album. Offset the frustum, not the boat or its waterline.
+  function portrait(t,tint,chart=false) {
+    const aspect=CH.R.camera.aspect;
+    const narrow=aspect<.87;
+    const column=chart ? .73 : .71;
+    const shiftX=narrow ? .5 : column;
+    const shiftY=narrow ? .205 : .48;
+    const span=narrow ? Math.max(22.8,12.8/aspect) : Math.max(13.1,21.9/aspect);
+    const distance=span/(2*Math.tan(16*Math.PI/180));
+    const cam=view.camera;
+    cam.fov=32;
+    const angle=.37+.114*Math.sin(t*.31);
+    cam.position.set(.28+distance*Math.sin(angle),3.47+.084*distance,distance*Math.cos(angle));
+    cam.lookAt(.28,3.47,0);
+    cam.setViewOffset(aspect,1,aspect*(.5-shiftX),.5-shiftY,aspect,1);
+    lakeUniforms.uSun.value=narrow?.786:.884;
+    lakeUniforms.uSky.value=narrow?.82:.57;
+    lakeUniforms.uTime.value=t;
+    lakeUniforms.uLight.value.set(tint);
+    lakeUniforms.uAspect.value=aspect;
+    view.lights.position.x=7*Math.sin(t*.076);
+    pose(t);
+    const mirror=reflection.children[0];
+    mirror.position.copy(ship.position);
+    mirror.quaternion.copy(ship.quaternion);
+    return view;
+  }
+  function resetLens() {
+    view.camera.fov=32;
+    view.camera.clearViewOffset();
+    lakeUniforms.uSun.value=.77;
+    lakeUniforms.uSky.value=.57;
+    lakeUniforms.uHelm.value=lakeUniforms.uFlow.value=0;
+    view.lights.visible=reflection.visible=true;
+  }
+  N.title = dt => {
+    if (!front) {
+      if (!view) makeView();
+      N.sync(H.profile());
+      view.scene.add(ship);
+      front={time:0};
+    }
+    if (!CH.Save.settings.reduceMotion) front.time+=dt;
+    return portrait(front.time,'#ffd28b');
+  };
+  N.closeTitle = () => {
+    if (!front) return;
+    front=null;
+    mooring.add(ship);
+    resetLens();
+  };
+  N.helm = () => {
+    N.closeTitle();
+    if (!view) makeView();
+    N.sync(H.profile());
+    N.view=view;
+    return {
+      view,ship,pose,resetLens,
+      portrait(t,tint) { portrait(t,tint,true); },
+      release() {
+        mooring.add(ship);
+        N.view=undefined;
+        resetLens();
+      }
+    };
+  };
 
   function depart(town,done) {
     if (trip) return;
@@ -223,7 +340,7 @@
     N.sync(H.profile());
     const reduced = !!CH.Save.settings.reduceMotion;
     const preview = !town;
-    trip = {done,reduced,preview,angle:.31,elapsed:0};
+    trip = {town,done,reduced,preview,angle:.31,elapsed:0};
     CH.Game.state = 'sailing';
     CH.Player.enabled = false;
     const panel = $('s-nightjar');
@@ -234,6 +351,7 @@
     $('nj-route').textContent=preview?tr('The lantern skiff','Perahu lentera'):tr('Sailing to','Berlayar ke');
     $('nj-name').textContent=preview?'Nightjar':town.name;
     $('nj-end').textContent=preview?tr('Back','Kembali'):tr('Skip','Lewati');
+    $('nj-helm').textContent=tr('Take the helm','Kemudikan');
     $('nj-instruction').textContent=tr('Drag to turn','Geser untuk memutar');
     $('nj-lights').textContent=tr('Lights aboard','Lentera menyala')+'   '+H.total()+' / 3';
     CH.UI.show('s-nightjar');
@@ -295,6 +413,12 @@
   function bind() {
     const panel=$('s-nightjar');
     $('nj-end').onclick=N.finish;
+    $('nj-helm').onclick=()=>{
+      if (!trip) return;
+      const {town,done}=trip;
+      trip=drag=null;
+      CH.Wake.open(town,done);
+    };
     panel.onpointerdown=e=>{
       if (!trip?.preview || e.target.closest('button')) return;
       drag={x:e.clientX,id:e.pointerId,angle:trip.angle};

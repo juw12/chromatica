@@ -1,5 +1,5 @@
 /* Chromatica offline worker: network first for pages, cache first for everything else. */
-const CACHE = 'chromatica-22';
+const CACHE = 'chromatica-23';
 const SHELL = [
   './',
   'index.html',
@@ -30,11 +30,14 @@ const SHELL = [
   'lab/ferry/lake.js',
   'lab/ferry/ferry.js',
   'css/atlas.css',
+  'css/wake.css',
   'docs/media/prism-hero.jpg',
   'docs/media/prism-pocket.jpg',
   'lab/ferry/ferry.css',
   'src/09k-nightjar-data.js',
   'src/09k-nightjar.js',
+  'src/09l-wake.js',
+  'src/09m-channel.js',
   'src/10-game.js',
   'src/11-main.js',
   'fonts/Unbounded.woff2',
