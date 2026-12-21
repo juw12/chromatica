@@ -49,6 +49,17 @@
     FX.budget = () => Math.floor(MAX * CH.R.cfg().particles);
   };
 
+  // These two region effects own their geometry and material. Detaching a Three.js object
+  // alone leaves its GPU buffers allocated across repeated crossings.
+  function disposeSky(name) {
+    const effect = FX[name];
+    if (!effect) return;
+    CH.R.scene.remove(effect);
+    effect.geometry.dispose();
+    effect.material.dispose();
+    FX[name] = null;
+  }
+
   FX.clear = () => {
     FX.count = 0;
     FX.rings.forEach((r) => {
@@ -62,12 +73,10 @@
     });
     FX.bolts.length = 0;
     if (FX.aurora) {
-      CH.R.scene.remove(FX.aurora);
-      FX.aurora = null;
+      disposeSky('aurora');
     }
     if (FX.nebula) {
-      CH.R.scene.remove(FX.nebula);
-      FX.nebula = null;
+      disposeSky('nebula');
     }
     FX.shakeAmt = FX.flashAmt = FX.hurtAmt = FX.caAmt = 0;
   };
@@ -187,13 +196,11 @@
     const wantNebula = realm.ambient === 'nebula' && w.mood.center < 0.6;
     if (wantAurora && !FX.aurora) makeAurora(ca, cb);
     if (!wantAurora && FX.aurora) {
-      CH.R.scene.remove(FX.aurora);
-      FX.aurora = null;
+      disposeSky('aurora');
     }
     if (wantNebula && !FX.nebula) makeNebula(ca, cb);
     if (!wantNebula && FX.nebula) {
-      CH.R.scene.remove(FX.nebula);
-      FX.nebula = null;
+      disposeSky('nebula');
     }
     if (FX.aurora) {
       const out = new V(Math.sin(realm.angle), 0, Math.cos(realm.angle));

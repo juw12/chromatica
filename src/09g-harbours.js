@@ -144,7 +144,7 @@
   });
   function discover(t) {
     if (known(t)) return;
-    D().havens[t.id] = {seen: true, clues: 0};
+    D().havens[t.id] = {seen: true, clues: 0, open: false};
     CH.Audio.chime();
     CH.UI.toast(t.name + '  ·  ' + tx(t.culture));
     CH.Game.saveNow();

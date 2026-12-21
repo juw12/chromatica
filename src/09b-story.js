@@ -203,7 +203,8 @@
       });
     const step = (n) => {
       const list = K.CHAPTERS.prism;
-      if (n >= list.length) {
+      // A power loss can leave the final answer saved before the completion flag.
+      if (n < 0 || n >= list.length) {
         CH.Save.data.prologue = true;
         CH.Save.save();
         onDone();

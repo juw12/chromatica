@@ -9,6 +9,7 @@
 
   UI.applyText = () => {
     document.documentElement.lang = CH.lang();
+    CH.Save.notify(CH.Save.notice);
     document.querySelectorAll('[data-t]').forEach((el) => {
       el.textContent = CH.t(el.getAttribute('data-t'));
     });
@@ -452,8 +453,9 @@
 
   /* ---------- keyboard and gamepad menu navigation ---------- */
   const focusables = () => {
-    const scr = document.querySelector('#ui .screen.on:not(.hud):not(.card-screen)');
-    if (!scr) return [];
+    // The previous panel stays visible below a confirmation. Only the top panel owns focus.
+    const scr = $(UI.current);
+    if (!scr || !scr.classList.contains('on')) return [];
     return Array.from(scr.querySelectorAll('button, input')).filter((el) => !el.hidden && !el.disabled && el.offsetParent !== null);
   };
   UI.nav = (dir) => {
@@ -467,7 +469,7 @@
   };
   UI.activate = () => {
     const el = document.activeElement;
-    if (el && el.tagName === 'BUTTON') el.click();
+    if (el && el.tagName === 'BUTTON' && $(UI.current)?.contains(el) && !el.disabled && el.offsetParent !== null) el.click();
   };
   UI.padMenu = (p) => {
     if (UI.current === 's-hud' || CH.Game.state === 'explore') return;
@@ -486,7 +488,8 @@
     if (p.b) CH.Game.back();
   };
   document.addEventListener('keydown', (e) => {
-    if (CH.Game.state === 'explore') return;
+    if (CH.Game.state === 'explore' || e.defaultPrevented) return;
+    if (e.repeat && (e.code === 'Escape' || e.code === 'Backspace')) return;
     if (e.target.closest?.('input.duet-entry') && e.code !== 'Escape') return;
     if (e.code === 'ArrowDown') {
       if (document.activeElement && document.activeElement.type === 'range') return;

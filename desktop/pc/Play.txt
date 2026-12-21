@@ -1,4 +1,4 @@
-CHROMATICA  /  THE POCKET GARDEN   ·   WINDOWS PLAYTEST 01
+CHROMATICA  /  THE POCKET GARDEN   ·   WINDOWS PLAYTEST 02
 
 Extract the entire archive to a regular folder. Open Chromatica.exe.
 Keep the three Microsoft libraries and the notices alongside it.
@@ -25,8 +25,15 @@ My Atlas > Growth: choose one of 36 optional activities away from the game.
 Rest and an honest check-in count just as much as a helpful outcome.
 My Atlas > Friends: compare colour names with a friend. No account needed.
 
+Controller mapping (standard layout, simulated input tested only):
+Left stick moves, right stick looks. A jumps or interacts; X chimes; Y opens
+the map. LB changes Lens, RB opens Journal, Start pauses, B returns.
+
 The desktop player uses its own local PC save, separate from the browser.
 It does not import your web progress. Use Continue after a restart.
+If the last save cannot be read, Continue can recover a prior checkpoint.
+Keep this build on one Windows account. Back up its profile only with the
+player closed: %LOCALAPPDATA%\Chromatica\PC-Preview\Profile.
 The garden is kept separately from a journey and is private to this Windows
 profile, not encrypted. A full reset clears it. There is no Steam Cloud or
 Steam achievement integration; achievements live in the game.

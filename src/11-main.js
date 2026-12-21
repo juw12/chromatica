@@ -56,7 +56,7 @@
       return;
     }
     CH.Audio.tick(dt);
-    const pad = CH.Player.pollPad();
+    const pad = CH.Player.pollPad(dt);
     if (pad.any && CH.Game.state === 'boot') CH.Game.begin();
     else {
       if (pad.start) {
@@ -87,6 +87,8 @@
   }
 
   function boot() {
+    // Validate saved choices against the loaded colour catalogue before creating the world.
+    CH.Save.load();
     const status = $('boot-status');
     if (!window.THREE || !CH.R.init($('gl'))) {
       // This chapter runs on a 2D canvas with its own save, even without the 3D renderer.

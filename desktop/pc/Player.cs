@@ -13,9 +13,9 @@ using Microsoft.Web.WebView2.WinForms;
 [assembly: AssemblyTitle("Chromatica — The Pocket Garden")]
 [assembly: AssemblyProduct("Chromatica PC Playtest")]
 [assembly: AssemblyCompany("Juwen Lie")]
-[assembly: AssemblyVersion("4.0.0.3")]
-[assembly: AssemblyFileVersion("4.0.0.3")]
-[assembly: AssemblyInformationalVersion("4.0.0-preview.3 PC.1")]
+[assembly: AssemblyVersion("4.0.0.4")]
+[assembly: AssemblyFileVersion("4.0.0.4")]
+[assembly: AssemblyInformationalVersion("4.0.0-preview.4 PC.2")]
 [assembly: AssemblyCopyright("Copyright 2026 Juwen Lie")]
 
 namespace Chromatica {

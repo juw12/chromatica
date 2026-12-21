@@ -1,6 +1,17 @@
 {
   "releases": [
     {
+      "version": "4.0.0-preview.4",
+      "date": "2026-12-21",
+      "title": "PC playtest · Keep your place",
+      "changes": [
+        "A local checkpoint now offers recovery if the latest journey cannot be read. Full reset clears the checkpoint.",
+        "Losing an active controller pauses exploration. A blocked Gamepad API no longer interrupts keyboard play.",
+        "The right bumper opens the Journal, and Escape no longer immediately reopens the pause menu.",
+        "The Windows playtest adds an offline player, fullscreen and a quick save. Its local profile is separate from the browser."
+      ]
+    },
+    {
       "version": "4.0.0-preview.3",
       "date": "2026-12-21",
       "title": "The Pocket Garden",

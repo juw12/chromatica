@@ -41,8 +41,7 @@
     const d = CH.Save.data;
     if (fresh) {
       const keep = { settings: d.settings, merits: d.merits, showCrown: d.showCrown, aura: d.aura, lastAura: d.aura || d.lastAura, runs: d.started ? (d.runs || 1) + 1 : d.runs || 1 };
-      CH.Save.reset();
-      Object.assign(CH.Save.data, keep);
+      CH.Save.reset(keep);
       CH.Spirits.list.forEach((sp) => {
         sp.state = 'asleep';
         sp.segs.visible = false;
@@ -58,8 +57,8 @@
     CH.Side.reset();
     UI().fade(true);
     setTimeout(() => {
-      d.started = true;
       CH.Save.data.started = true;
+      if (CH.Save.notice==='recoveredJourney') CH.Save.notify('');
       const p = CH.Save.data.pos;
       if (p && !fresh) CH.Player.place(p[0], p[2], CH.Save.data.yaw);
       else CH.Player.place(0, 34, 0);
@@ -491,6 +490,8 @@
     if (document.hidden && Game.state === 'explore') Game.pause();
   });
   window.addEventListener('keydown', (e) => {
+    // UI.back may just have resumed play on this same Escape event. Do not pause again.
+    if (e.defaultPrevented || e.repeat) return;
     if ((e.code === 'Escape' || e.code === 'KeyP') && Game.state === 'explore') {
       Game.pause();
       e.preventDefault();
@@ -596,7 +597,8 @@
     });
     on('b-new', () => {
       A.ui('select');
-      if (CH.Save.data.started) UI().confirm(CH.t('confirmNew'), () => Game.start(true));
+      if (CH.Save.notice==='damagedJourney') UI().confirm(CH.t('replaceDamaged'), () => Game.start(true));
+      else if (CH.Save.data.started) UI().confirm(CH.t('confirmNew'), () => Game.start(true));
       else Game.start(true);
     });
     on('b-aura', () => {
@@ -636,7 +638,7 @@
       const rows = [
         ['ctrlMove', ['WASD', CH.t('ctrlStick'), CH.t('ctrlLeftStick')]], ['ctrlLook', [CH.t('ctrlDrag'), CH.t('ctrlRightStick'), CH.t('ctrlDragTouch')]],
         ['ctrlJump', ['Space', 'A', CH.t('ctrlArrow')]], ['ctrlAct', ['E', 'A', CH.t('ctrlTap')]], ['ctrlLens', ['Q · 1 2 3', 'LB', CH.t('ctrlEye')]],
-        ['ctrlChime', ['F', 'X', CH.t('ctrlBell')]], ['ctrlMap', ['M', 'Y', CH.t('ctrlMapBtn')]], ['ctrlJournal', ['J', '—', CH.t('ctrlBook')]],
+        ['ctrlChime', ['F', 'X', CH.t('ctrlBell')]], ['ctrlMap', ['M', 'Y', CH.t('ctrlMapBtn')]], ['ctrlJournal', ['J', 'RB', CH.t('ctrlBook')]], ['atlas', ['T', 'Start → Atlas', CH.t('atlas')]],
         ['ctrlAnswer', ['1 – 9', 'A', CH.t('ctrlTap')]], ['ctrlPause', ['Esc · P', 'Start', CH.t('ctrlPauseBtn')]],
       ];
       $('help-list').innerHTML = rows.map(([k, v]) => '<dt>' + v[dev] + '</dt><dd>' + CH.t(k) + '</dd>').join('');
@@ -722,21 +724,28 @@
       $('ui').appendChild(scr);
     }
     const prev = CH.UI.current;
+    const source = document.activeElement;
+    const beneath = $(prev);
+    if (beneath) beneath.inert = true;
+    scr.setAttribute('role','alertdialog');
+    scr.setAttribute('aria-modal','true');
+    scr.setAttribute('aria-labelledby','cf-text');
     $('cf-text').textContent = text;
     $('cf-yes').textContent = CH.lang() === 'id' ? 'Ya' : 'Yes';
     $('cf-no').textContent = CH.lang() === 'id' ? 'Batal' : 'Cancel';
     CH.UI.closeConfirm = () => {
       scr.classList.remove('on');
       CH.UI.current = prev;
+      if (beneath) beneath.inert = false;
+      if (source?.offsetParent) source.focus({preventScroll:true});
     };
     $('cf-yes').onclick = () => {
-      scr.classList.remove('on');
-      CH.UI.current = prev;
+      CH.UI.closeConfirm();
       onYes();
     };
     $('cf-no').onclick = () => CH.UI.closeConfirm();
     scr.classList.add('on');
     CH.UI.current = 's-confirm';
-    if (!CH.flags.touch) setTimeout(() => $('cf-no').focus(), 30);
+    if (!CH.flags.touch) $('cf-no').focus({preventScroll:true});
   };
 })();

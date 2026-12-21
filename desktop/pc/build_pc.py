@@ -48,7 +48,7 @@ def main():
     compiler = Path(os.environ['WINDIR'])/'Microsoft.NET'/'Framework64'/'v4.0.30319'/'csc.exe'
     game = ROOT/'Chromatica.html'
     text = game.read_text(encoding='utf-8')
-    if "CH.VERSION = '4.0.0-preview.3'" not in text or 'class="shores-link"' in text or 'CH.Garden=' not in text:
+    if "CH.VERSION = '4.0.0-preview.4'" not in text or 'class="shores-link"' in text or 'CH.Garden=' not in text:
         raise ValueError('Use the unlinked Pocket Garden build')
     refs = libraries(args.sdk)
     for lib in refs:

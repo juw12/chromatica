@@ -384,6 +384,18 @@
     },
   };
 
+  Object.assign(UI.en,{
+    recoveredJourney:'Last save unreadable. Continue from the previous checkpoint.',
+    damagedJourney:'No readable checkpoint. Starting a new journey will replace the damaged save.',
+    replaceDamaged:'Replace the unreadable save? Cancel to keep it for recovery.',
+    storageOff:'Progress is not saving on this device. Keep the game open and check storage.',
+  });
+  Object.assign(UI.id,{
+    recoveredJourney:'Simpanan terakhir tidak terbaca. Lanjut dari titik sebelumnya.',
+    damagedJourney:'Simpanan rusak. Perjalanan baru akan menggantikannya.',
+    replaceDamaged:'Ganti simpanan yang rusak? Pilih Batal untuk mempertahankannya.',
+    storageOff:'Progres tidak tersimpan. Biarkan gim terbuka dan periksa penyimpanan.',
+  });
   CH.UI_TEXT = UI;
   CH.LORE = LORE;
   CH.lang = () => (CH.Save.settings.lang === 'id' ? 'id' : 'en');

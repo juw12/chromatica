@@ -2,6 +2,13 @@
 
 Generated from versions.json by scripts/make_changelog.py. Do not edit by hand.
 
+## 4.0.0-preview.4 (2026-12-21): PC playtest · Keep your place
+
+- A local checkpoint now offers recovery if the latest journey cannot be read. Full reset clears the checkpoint.
+- Losing an active controller pauses exploration. A blocked Gamepad API no longer interrupts keyboard play.
+- The right bumper opens the Journal, and Escape no longer immediately reopens the pause menu.
+- The Windows playtest adds an offline player, fullscreen and a quick save. Its local profile is separate from the browser.
+
 ## 4.0.0-preview.3 (2026-12-21): The Pocket Garden
 
 - Carry a real-life practice home from a Waystar or choose any colour from My Atlas → Growth.

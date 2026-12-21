@@ -277,3 +277,4 @@
   .grow-options .garden-action {flex:auto}
 }
 @media(max-width:420px) { .grow-palette {grid-template-columns:1fr} }
+#save-warning {position:fixed;z-index:15;bottom:max(8px,var(--sab));right:max(8px,var(--sar));width:min(390px,94vw);margin:0;padding:10px 14px;background:#111d36f2;border:1px solid #ffce89;color:#ffe8c5;font:600 15px/1.45 var(--body);pointer-events:none}

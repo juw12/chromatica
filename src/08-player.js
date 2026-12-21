@@ -38,7 +38,16 @@
       if (/^Digit[123]$/.test(e.code) && !e.repeat) P.lensPress = ['ember', 'cerulean', 'rose'][Number(e.code.slice(5)) - 1];
     });
     window.addEventListener('keyup', (e) => keys.delete(e.code));
-    window.addEventListener('blur', () => keys.clear());
+    // A lost key-up or touch release must not move the traveller after returning.
+    window.addEventListener('blur', () => {
+      keys.clear();
+      if (stick) up({pointerId:stick.id});
+      drag = null;
+      P.touchMove = P.padMove = null;
+      P.touchJump = P.padJump = P.jumpPress = false;
+      P.interactPressed = P.chimePressed = P.mapPressed = P.journalPressed = false;
+      P.lensPress = null;
+    });
     const gl = document.getElementById('gl');
     window.addEventListener('pointerdown', (e) => {
       if (!inPlay() || (e.target.closest && e.target.closest('button, .prompt'))) return;
@@ -112,15 +121,33 @@
     tb('b-t-lens', () => (P.lensPress = 'cycle'));
   };
 
-  P.pollPad = () => {
-    const pads = navigator.getGamepads ? navigator.getGamepads() : [];
+  let deniedUntil = 0;
+  P.pollPad = (seconds = 1 / 60) => {
     let pad = null;
-    for (const p of pads) if (p && p.connected) pad = pad || p;
+    // An embedded browser may deny this API. Keep keyboard and touch responsive.
+    if (performance.now() >= deniedUntil) {
+      try {
+        for (const p of navigator.getGamepads?.() || []) {
+          if (p?.connected) { pad = p; break; }
+        }
+      } catch {
+        deniedUntil = performance.now() + 2000;
+      }
+    }
     const out = { up: false, down: false, left: false, right: false, a: false, b: false, start: false, any: false };
     if (!pad) {
+      const wasActive = P.device === 'pad' && P.padConnected;
       P.padMove = null;
+      P.padJump = false;
+      P.padPrev = P.padAxPrev = null;
+      P.padConnected = false;
+      if (wasActive) {
+        P.device = CH.flags.touch ? 'touch' : 'mouse';
+        if (inPlay()) CH.Game.pause();
+      }
       return out;
     }
+    P.padConnected = true;
     const b = pad.buttons.map((x) => x.pressed);
     const prev = P.padPrev || [];
     const edge = (i) => b[i] && !prev[i];
@@ -145,8 +172,8 @@
       if (mx || my || lx || ly || b.some((x) => x)) P.device = 'pad';
       P.padMove = mx || my ? { x: mx, y: -my } : null;
       if (lx || ly) {
-        P.yaw -= lx * 2.4 * CH.Save.settings.lookSpeed / 60;
-        P.pitch = U.clamp(P.pitch + ly * 1.6 * CH.Save.settings.lookSpeed / 60 * (CH.Save.settings.invertY ? -1 : 1), -0.2, 1.15);
+        P.yaw -= lx * 2.4 * CH.Save.settings.lookSpeed * seconds;
+        P.pitch = U.clamp(P.pitch + ly * 1.6 * CH.Save.settings.lookSpeed * seconds * (CH.Save.settings.invertY ? -1 : 1), -0.2, 1.15);
         P.lastLook = CH.G.uTime.value;
       }
       if (edge(0)) {
@@ -157,6 +184,7 @@
       if (edge(2)) P.chimePressed = true;
       if (edge(3)) P.mapPressed = true;
       if (edge(4)) P.lensPress = 'cycle';
+      if (edge(5)) P.journalPressed = true;
     }
     P.padPrev = b;
     return out;
