@@ -186,6 +186,7 @@
     scarf.frustumCulled = false;
     CH.R.scene.add(scarf);
     P.av = { g, cloak, head, scarf, trail: [] };
+    P.refreshScarf(); // A saved Aura or the Atlas can open before starting the walk.
     g.visible = false;
     scarf.visible = false;
   };
@@ -413,11 +414,5 @@
   P.show = (on) => {
     P.av.g.visible = on;
     P.av.scarf.visible = on;
-  };
-
-  P.clearHud = () => {
-    const c = document.getElementById('hud');
-    const ctx = c.getContext('2d');
-    ctx.clearRect(0, 0, c.width, c.height);
   };
 })();

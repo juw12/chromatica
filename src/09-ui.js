@@ -36,6 +36,10 @@
 
   let toastTimer = 0;
   UI.toast = (text, ms) => {
+    if ($('s-intro').classList.contains('on')) {
+      CH.Quest.say(text, ms);
+      return;
+    }
     const el = $('h-toast');
     el.textContent = text;
     el.classList.toggle('long', text.length > 34);
@@ -59,6 +63,7 @@
     $('b-continue').hidden = !d.started;
     $('continue-meta').textContent = d.started ? CH.t('awakeCount', { n: CH.Save.restoredCount() }) : '';
     $('b-aura').hidden = !d.aura;
+    $('atlas-count').textContent = CH.Atlas.earned() + ' / 12';
   };
 
   /* ---------- exploring HUD ---------- */
@@ -206,6 +211,8 @@
     card.style.animation = 'none';
     void card.offsetWidth;
     card.style.animation = '';
+    // Do not print an outgoing hint across the new region's name.
+    $('h-toast').classList.remove('on');
     $('s-intro').classList.add('on');
     clearTimeout(UI.introTimer);
     UI.introTimer = setTimeout(() => $('s-intro').classList.remove('on'), 3300);
@@ -405,6 +412,7 @@
       Promise.all([document.fonts.load('300 112px Unbounded'), document.fonts.load('400 38px Figtree')]).then(draw, draw);
     } else draw();
     $('au-note').textContent = '';
+    $('b-ferry').hidden = !CH.Save.data.finale;
     if (CH.Side) CH.Side.fitButtons();
     UI.show('s-aura');
   };

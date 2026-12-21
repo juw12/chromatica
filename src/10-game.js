@@ -40,7 +40,7 @@
   Game.start = (fresh) => {
     const d = CH.Save.data;
     if (fresh) {
-      const keep = { settings: d.settings, aura: d.aura, lastAura: d.aura || d.lastAura, runs: d.started ? (d.runs || 1) + 1 : d.runs || 1 };
+      const keep = { settings: d.settings, merits: d.merits, showCrown: d.showCrown, aura: d.aura, lastAura: d.aura || d.lastAura, runs: d.started ? (d.runs || 1) + 1 : d.runs || 1 };
       CH.Save.reset();
       Object.assign(CH.Save.data, keep);
       CH.Spirits.list.forEach((sp) => {
@@ -102,6 +102,7 @@
   };
   Game.update = (dt) => {
     const P = CH.Player;
+    if (Game.state === 'atlas') return;
     const exploring = Game.state === 'explore';
     if (Game.state === 'title' || Game.state === 'boot' || Game.state === 'settings' || Game.state === 'about') {
       /* a slow flight around the Prism behind the menus */
@@ -168,6 +169,8 @@
       }
     });
     const stone = CH.Story.update(dt, P.pos);
+    const waystar = CH.Waystars.update(P.pos);
+    CH.Atlas.moveCrown();
 
     /* what you can do here */
     Game.prompt = null;
@@ -190,6 +193,9 @@
       Game.prompt = { text: Q.solveText(puzzle.ch), action: () => Q.solve(puzzle.ch) };
     } else if (Math.hypot(P.pos.x, P.pos.z) < 16 && Q.finaleReady()) {
       Game.prompt = { text: CH.t('enterPrism'), action: () => Game.scene(() => Q.finale()) };
+    } else if (waystar && (CH.Waystars.answer(waystar.r.id) === null || !CH.Side.near())) {
+      const key = CH.Waystars.answer(waystar.r.id) === null ? 'starVisit' : 'starRead';
+      Game.prompt = { text: CH.t(key, { name: waystar.r.name }), action: () => Game.scene(done => CH.Waystars.visit(waystar, done)) };
     } else if ((sideStory = CH.Side.near())) {
       const run = sideStory.run;
       Game.prompt = { text: sideStory.text, action: () => Game.scene(run) };
@@ -245,6 +251,7 @@
       });
     }
     marks.push({ angle: ang(0, 0), cls: 'mark', label: '&#9671;', color: '#ffffff' });
+    CH.Atlas.direction(P.pos, marks, ang);
     UI().hud({
       region: id, motes: id ? CH.Save.moteCount(id) : 0, awake: CH.Save.restoredCount(), prompt: Game.prompt, yaw: P.yaw, marks,
     });
@@ -464,6 +471,7 @@
     const cur = UI().current;
     A.ui('back');
     if (Game.state === 'explore') return Game.pause();
+    if (cur === 's-atlas') return CH.Atlas.close();
     if (cur === 's-settings') return Game.closeSettings();
     if (cur === 's-pause' || cur === 's-map') return Game.resume();
     if (Game.state === 'mirror') return Game.closeMirror();
@@ -656,6 +664,28 @@
       CH.Save.reset();
       location.reload();
     }));
+    on('b-ferry', () => {
+      if (Game.state !== 'aura' || !CH.Save.data.finale) return;
+      const ui = $('ui');
+      ui.inert = true;
+      Game.state = 'ferry';
+      A.pause(true);
+      Game.ferry = CH.Ferry.open($('ferry'), {
+        journey: CH.Save.data,
+        muted: CH.flags.mute,
+        onEnding() {
+          CH.Save.data.ferryHome = true;
+          CH.Save.save();
+        },
+        onClose() {
+          Game.ferry = null;
+          Game.state = 'aura';
+          ui.inert = false;
+          A.pause(false);
+          $('b-ferry').focus({ preventScroll: true });
+        },
+      });
+    });
     on('b-au-save', UI().saveAura);
     on('b-au-copy', () => CH.Side.copyResult());
     on('b-au-again', () => {

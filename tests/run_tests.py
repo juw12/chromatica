@@ -222,9 +222,21 @@ def browser_checks(quick, shots):
         moved = page.evaluate("CH.Player.pos.toArray()")
         dist = ((moved[0] - start[0]) ** 2 + (moved[2] - start[2]) ** 2) ** 0.5
         check("G3 W walks forward", dist > 5, {"start": start, "end": moved})
+        # Observe the jump at its source. On a busy host the 250 ms sample can arrive after landing.
+        page.wait_for_function("CH.Player.grounded")
+        page.evaluate("""() => {
+            const y = CH.Player.pos.y;
+            window.jumpObserved = false;
+            const observe = () => {
+                if (CH.Player.airTime > 0 && !CH.Player.grounded && CH.Player.pos.y > y + 0.2) {
+                    window.jumpObserved = true;
+                } else if (performance.now() < stop) requestAnimationFrame(observe);
+            };
+            const stop = performance.now() + 5000;
+            requestAnimationFrame(observe);
+        }""")
         page.keyboard.press("Space")
-        page.wait_for_timeout(250)
-        check("G3 Space jumps", page.evaluate("CH.Player.airTime > 0 || !CH.Player.grounded"))
+        check("G3 Space jumps", wait_for(page, "window.jumpObserved === true", 5000))
         px = page.evaluate("""(() => { CH.Player.camHold = true; CH.R.camera.position.set(47, 28, 54); CH.R.camera.lookAt(0, 20, 0); CH.R.render();
             const gl = CH.R.renderer.getContext(); const p = new Uint8Array(4); gl.readPixels(Math.floor(CH.R.post.w / 2), Math.floor(CH.R.post.h / 2), 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, p);
             CH.Player.camHold = false; CH.Player.camInit = false; return Array.from(p); })()""")
@@ -336,7 +348,7 @@ def browser_checks(quick, shots):
         for i in realms:
             page.evaluate(f"CH.debug.collect({i}); CH.debug.toShrine({i})")
             if not wait_for(page, f"!!(CH.Game.prompt && CH.Game.prompt.action && CH.Game.prompt.text.indexOf(CH.REALMS[{i}].name) >= 0)", 5000):
-                bad.append((i, "no prompt"))
+                bad.append((i, "no prompt", page.evaluate("CH.debug.state()"), errors[:1]))
                 continue
             page.evaluate("CH.Game.prompt.action()")
             if not wait_for(page, "CH.UI.current === 's-reflect'", 5000):

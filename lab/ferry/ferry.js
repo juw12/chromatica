@@ -125,6 +125,7 @@
     let audible = settings.sfx !== 0 && !options.muted && cache?.audible !== false;
     const sound = chimes(settings.sfx ?? 0.8);
     const say = (en, id) => lang === 'id' ? id : en;
+    const goBack = () => journey ? say('Return to the Aura', 'Kembali ke Aura') : say('Back to start', 'Kembali ke awal');
     const text = obj => obj[lang];
     const ring = tones => {
       if (audible) sound.ring(tones);
@@ -270,6 +271,7 @@
       const { route } = state;
       state.ending = index;
       completed.add(route.id + index);
+      options.onEnding?.();
       ring(index ? [...route.notes].reverse() : route.notes);
       go('end');
     }
@@ -317,7 +319,7 @@
       root.style.setProperty('--f-light', route?.colour || '#ffce87');
       nav.hidden = step === 'pier' && !options.onClose;
       let returnLabel = say('Return to the pier', 'Kembali ke dermaga');
-      if (step === 'pier') returnLabel = say('Return to the Aura', 'Kembali ke Aura');
+      if (step === 'pier') returnLabel = goBack();
       if (step === 'card' || step === 'shore') returnLabel = say('Back', 'Kembali');
       nav.setAttribute('aria-label', returnLabel);
       nav.title = returnLabel;
@@ -363,7 +365,7 @@
         describe(route.name + '  ·  ' + text(route.place), text(end.title), text(end.text), seen.length === 3 ? text(route.secret) : '');
         choice(say('Make a postcard', 'Buat kartu pos'), () => go('card'), true);
         choice(say('Another crossing', 'Berlayar lagi'), home);
-        if (options.onClose) choice(say('Return to the Aura', 'Kembali ke Aura'), leave);
+        if (options.onClose) choice(goBack(), leave);
         foot.textContent = say(`${completed.size} of 6 endings found.`, `${completed.size} dari 6 akhir ditemukan.`);
       } else if (step === 'card') {
         describe(text(route.place), say('A note from ', 'Pesan dari ') + route.name, '');
@@ -427,7 +429,16 @@
     nav.onclick = back;
     document.addEventListener('keydown', keys, true);
     render();
-    return { leave, back };
+    function pad(input) {
+      const buttons = [...root.querySelectorAll('button')].filter(b => !b.hidden && b.offsetParent !== null);
+      const i = buttons.indexOf(document.activeElement);
+      if (input.b) back();
+      else if (input.a) buttons[i]?.click();
+      else if (input.up || input.left || input.down || input.right) {
+        buttons[(i + (input.up || input.left ? -1 : 1) + buttons.length) % buttons.length]?.focus();
+      }
+    }
+    return { leave, back, pad };
   }
   CH.Ferry = { open };
 })();

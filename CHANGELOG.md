@@ -2,6 +2,13 @@
 
 Generated from versions.json by scripts/make_changelog.py. Do not edit by hand.
 
+## 4.0.0-preview.1 (2026-12-21): The Living Atlas · exploration preview
+
+- Twelve Waystars on the shores, with a choice and a consequence at each.
+- My Atlas: follow a star, read your choices and test a different answer without changing your story.
+- Twelve achievements and a wearable orbit of lights. Earned achievements carry over to the next journey.
+- The Last Ferry follows the Aura. Take Cinder, Kestrel or Briar home to one of six endings.
+
 ## 3.7.0 (2026-12-21): A difficulty curve, your colours along the way, footsteps that sound like the ground
 
 - The people in the shadows grow less patient as you go: the first you reach has 6 patience, the second 5, the third 4

@@ -1,6 +1,17 @@
 {
   "releases": [
     {
+      "version": "4.0.0-preview.1",
+      "date": "2026-12-21",
+      "title": "The Living Atlas · exploration preview",
+      "changes": [
+        "Twelve Waystars on the shores, with a choice and a consequence at each.",
+        "My Atlas: follow a star, read your choices and test a different answer without changing your story.",
+        "Twelve achievements and a wearable orbit of lights. Earned achievements carry over to the next journey.",
+        "The Last Ferry follows the Aura. Take Cinder, Kestrel or Briar home to one of six endings."
+      ]
+    },
+    {
       "version": "3.7.0",
       "date": "2026-12-21",
       "title": "A difficulty curve, your colours along the way, footsteps that sound like the ground",

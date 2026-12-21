@@ -51,6 +51,10 @@
     requestAnimationFrame(frame);
     const dt = last ? Math.min(0.05, Math.max(0.001, (ts - last) / 1000)) : 1 / 60;
     last = ts;
+    if (CH.Game.state === 'ferry') {
+      CH.Game.ferry?.pad(CH.Player.pollPad());
+      return;
+    }
     CH.Audio.tick(dt);
     const pad = CH.Player.pollPad();
     if (pad.any && CH.Game.state === 'boot') CH.Game.begin();
@@ -83,8 +87,21 @@
   function boot() {
     const status = $('boot-status');
     if (!window.THREE || !CH.R.init($('gl'))) {
+      // This chapter runs on a 2D canvas with its own save, even without the 3D renderer.
+      CH.UI.applyText();
+      const start = $('b-begin');
       status.textContent = CH.t('noWebgl');
-      $('b-begin').disabled = true;
+      start.textContent = CH.t('ferryOnly');
+      start.onclick = () => {
+        $('ui').inert = true;
+        CH.Ferry.open($('ferry'), {
+          muted: CH.flags.mute,
+          onClose() {
+            $('ui').inert = false;
+            start.focus({ preventScroll: true });
+          },
+        });
+      };
       return;
     }
     CH.FX.init();
@@ -93,7 +110,11 @@
     CH.Story.build(CH.World.group);
     CH.Quest.build(CH.World.group);
     CH.Side.build(CH.World.group);
+    CH.Waystars.build(CH.World.group);
     CH.Player.init();
+    CH.Atlas.buildCrown();
+    CH.Atlas.bind();
+    CH.Atlas.check(false);
     CH.Player.initInput();
     CH.R.resize();
     CH.UI.applyText();
@@ -105,7 +126,7 @@
         CH.Game.begin();
       }
     });
-    if ('serviceWorker' in navigator && location.protocol.startsWith('http') && !CH.flags.test) {
+    if (!window.CH_VERSIONS && 'serviceWorker' in navigator && location.protocol.startsWith('http') && !CH.flags.test) {
       navigator.serviceWorker.register('sw.js').catch(() => {});
     }
     /* test hooks: only with ?test in the address */

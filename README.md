@@ -1,5 +1,13 @@
 # Chromatica
 
+> **The Living Atlas · 4.0.0-preview.1.** This tree is a Windows-built standalone preview based on 3.7.0, not an update to the separate Mac builds. Open the bundled `Chromatica.html` in a current WebGL browser to try the preview. Public links below are for the earlier release.
+>
+> Start a journey, answer the prologue and open **My Atlas** with **T** or the pause menu. Track a Waystar and follow the arrow to a glowing ring just beyond a bridge. Each of twelve optional shore stories leaves a mark in the world. Waystar tendencies are separate from the 21 story choices used in the Aura. **My colours** shows evidence and a reversible “What if?” experiment. It is a story about choices, not a clinical personality test.
+>
+> Every three of the twelve achievements add a visible star to your traveller, up to four. A new journey keeps the achievements; resetting the game in Settings clears them. After the Aura, take Cinder, Kestrel or Briar on **The Last Ferry**. The chapter can also run alone when WebGL cannot start. In that case it does not edit your 3D journey.
+>
+> Rebuild with `python build.py`. Run `python tests/run_tests.py`, `python tests/test_atlas.py` and `python lab/ferry/test_ferry.py` with Python, Playwright and Chromium installed. Third-party notices are in `vendor/notices.txt` and in the offline build. No purchase, tracking or remote resource is needed.
+
 **A calm 3D story game in a world of twelve colours.** Walk, jump and glide across an island shaped like a colour
 wheel, where each of the twelve regions is one of the Chromatica colour archetypes (Ray, Citrine, Ember, Rose, Bloom,
 Violet, Indigo, Cerulean, Teal, Jade, Stone and Dusk), asleep and drained of colour. Three story roads (Emberfall,
