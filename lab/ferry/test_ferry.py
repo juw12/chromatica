@@ -95,7 +95,7 @@ def play(browser, chapter, folder):
     with page.expect_download() as event:
         page.get_by_role('button', name='Simpan kartu pos').click()
     download = event.value
-    assert download.suggested_filename == 'Chromatica-Tirta-1-id.png'
+    assert download.suggested_filename == 'Chromatica-Kestrel-1-id.png'
     destination = folder / download.suggested_filename
     download.save_as(destination)
     assert destination.read_bytes()[:8] == bytes.fromhex('89504e470d0a1a0a')

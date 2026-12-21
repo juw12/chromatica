@@ -4,7 +4,7 @@
   const { L } = CH.Colours;
   CH.FerryStories = [
     {
-      id: 'bara', name: 'Bara', moment: 4, colour: '#ffae65', notes: [220, 330, 440],
+      id: 'bara', name: 'Cinder', moment: 4, colour: '#ffae65', notes: [220, 330, 440],
       place: L('Emberfall', 'Emberfall'),
       invitation: L('A hammer on the seat', 'Palu di bangku'),
       memory: [
@@ -18,12 +18,12 @@
         L('A tin cup, still warm. A second, smaller cup fits inside it.', 'Cangkir kaleng yang masih hangat. Ada cangkir lebih kecil terselip di dalamnya.'),
         L('A child has drawn a bed in the soot on the back of the bell.', 'Ada gambar tempat tidur buatan anak kecil pada jelaga di balik lonceng.'),
       ],
-      question: L('“The new apprentice asked me what the morning bell sounds like from bed.” Bara puts the rope in your hands.', '“Anak magang baru menanyaiku seperti apa bunyi lonceng pagi dari tempat tidur.” Bara menyerahkan talinya padamu.'),
+      question: L('“The new apprentice asked me what the morning bell sounds like from bed.” Cinder puts the rope in your hands.', '“Anak magang baru menanyaiku seperti apa bunyi lonceng pagi dari tempat tidur.” Cinder menyerahkan talinya padamu.'),
       endings: [
         {
           action: L('Wrap the clapper in your scarf.', 'Balut pemukulnya dengan syalmu.'),
           title: L('Sunday, at last', 'Akhirnya, Minggu'),
-          text: L('The bell swings without a sound. One by one the forge windows go dark. Bara takes the long way home, her hammer asleep on your seat.', 'Lonceng berayun tanpa suara. Jendela bengkel padam satu per satu. Bara memilih jalan pulang yang panjang. Palunya tertidur di bangkumu.'),
+          text: L('The bell swings without a sound. One by one the forge windows go dark. Cinder takes the long way home, her hammer asleep on your seat.', 'Lonceng berayun tanpa suara. Jendela bengkel padam satu per satu. Cinder memilih jalan pulang yang panjang. Palunya tertidur di bangkumu.'),
           line: L('For once, the morning waits for us.', 'Kali ini, pagilah yang menunggu kita.'),
         },
         {
@@ -33,10 +33,10 @@
           line: L('An hour from each of us. A morning for her.', 'Kita berbagi giliran, ia punya waktu sepagi penuh.'),
         },
       ],
-      secret: L('The little cup is yours. Bara has scratched your next day off into the rim.', 'Cangkir kecil itu milikmu. Bara mengukir tanggal liburmu di bibirnya.'),
+      secret: L('The little cup is yours. Cinder has scratched your next day off into the rim.', 'Cangkir kecil itu milikmu. Cinder mengukir tanggal liburmu di bibirnya.'),
     },
     {
-      id: 'tirta', name: 'Tirta', moment: 10, colour: '#79ddff', notes: [246.94, 369.99, 554.37],
+      id: 'tirta', name: 'Kestrel', moment: 10, colour: '#79ddff', notes: [246.94, 369.99, 554.37],
       place: L('Cerulean Spires', 'Menara Cerulean'),
       invitation: L('The last blank square', 'Kotak kosong terakhir'),
       memory: [
@@ -55,20 +55,20 @@
         {
           action: L('The way up the hill.', 'Jalan naik ke bukit.'),
           title: L('A path above water', 'Jalan di atas air'),
-          text: L('Tirta sets lights into the hillside. From the lake they look uneven. From a child’s height on the low bank, they form a single line.', 'Tirta memasang lampu di lereng bukit. Dari danau, letaknya tampak tak beraturan. Setinggi mata anak di bantaran, semuanya segaris.'),
+          text: L('Kestrel sets lights into the hillside. From the lake they look uneven. From a child’s height on the low bank, they form a single line.', 'Kestrel memasang lampu di lereng bukit. Dari danau, letaknya tampak tak beraturan. Setinggi mata anak di bantaran, semuanya segaris.'),
           line: L('We drew the map from the wrong height.', 'Kita menggambar peta dari ketinggian yang salah.'),
         },
         {
           action: L('A sign that everyone is home.', 'Tanda bahwa semua sudah pulang.'),
           title: L('Every window', 'Setiap jendela'),
-          text: L('Each family gets a blue lamp to hang when they reach high ground. Tirta folds the chart before the last lamp comes on. You count together.', 'Tiap keluarga mendapat lampu biru untuk digantung begitu sampai di tempat tinggi. Tirta melipat peta sebelum lampu terakhir menyala. Kalian menghitung bersama.'),
+          text: L('Each family gets a blue lamp to hang when they reach high ground. Kestrel folds the chart before the last lamp comes on. You count together.', 'Tiap keluarga mendapat lampu biru untuk digantung begitu sampai di tempat tinggi. Kestrel melipat peta sebelum lampu terakhir menyala. Kalian menghitung bersama.'),
           line: L('There. That last light is my mother’s.', 'Itu. Lampu terakhir itu milik ibuku.'),
         },
       ],
-      secret: L('On the tile, beside your two thumbprints, Tirta leaves a blank space for the river.', 'Di sebelah kedua cap jempol kalian, Tirta menyisakan ruang kosong untuk sungai.'),
+      secret: L('On the tile, beside your two thumbprints, Kestrel leaves a blank space for the river.', 'Di sebelah kedua cap jempol kalian, Kestrel menyisakan ruang kosong untuk sungai.'),
     },
     {
-      id: 'kasih', name: 'Kasih', moment: 15, colour: '#ff9ab9', notes: [196, 293.66, 493.88],
+      id: 'kasih', name: 'Briar', moment: 15, colour: '#ff9ab9', notes: [196, 293.66, 493.88],
       place: L('Rose Hearth', 'Perapian Rose'),
       invitation: L('A basket for two', 'Keranjang untuk berdua'),
       memory: [
@@ -82,7 +82,7 @@
         L('A piece of the old dividing fence, worn smooth where children climbed over.', 'Sepotong pagar pemisah yang lama, licin karena sering dipanjat anak-anak.'),
         L('An apple cut into two unequal halves. Each grandmother insists the bigger one is for the other.', 'Apel dibelah tak sama besar. Kedua nenek bersikeras memberi bagian yang lebih besar kepada yang lain.'),
       ],
-      question: L('Kasih has the last two lengths of fence in her basket. “We could make something for the orchard. What would you make?”', 'Di keranjang Kasih ada dua bilah pagar terakhir. “Kita bisa membuat sesuatu untuk kebun. Kamu mau bikin apa?”'),
+      question: L('Briar has the last two lengths of fence in her basket. “We could make something for the orchard. What would you make?”', 'Di keranjang Briar ada dua bilah pagar terakhir. “Kita bisa membuat sesuatu untuk kebun. Kamu mau bikin apa?”'),
       endings: [
         {
           action: L('A bench beneath the old trees.', 'Bangku di bawah pohon tua.'),
@@ -93,11 +93,11 @@
         {
           action: L('A little boat for the seeds.', 'Perahu kecil untuk biji-bijinya.'),
           title: L('The third orchard', 'Kebun ketiga'),
-          text: L('Kasih lets go. The little boat settles in the mud on an island without a name. Years later, both families row there for the first harvest.', 'Kasih melepaskannya. Perahu kecil itu menepi di lumpur sebuah pulau tanpa nama. Bertahun-tahun kemudian, kedua keluarga mendayung ke sana untuk panen perdana.'),
+          text: L('Briar lets go. The little boat settles in the mud on an island without a name. Years later, both families row there for the first harvest.', 'Briar melepaskannya. Perahu kecil itu menepi di lumpur sebuah pulau tanpa nama. Bertahun-tahun kemudian, kedua keluarga mendayung ke sana untuk panen perdana.'),
           line: L('Nobody thought to build a fence.', 'Tak seorang pun terpikir membuat pagar.'),
         },
       ],
-      secret: L('A slice of apple waits in your pocket. Kasih winks.', 'Ada sepotong apel lagi di sakumu. Kasih mengedipkan mata.'),
+      secret: L('A slice of apple waits in your pocket. Briar winks.', 'Ada sepotong apel lagi di sakumu. Briar mengedipkan mata.'),
     },
   ];
 })();

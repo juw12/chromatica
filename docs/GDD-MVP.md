@@ -13,11 +13,11 @@ Juwen asked me to decide everything open, so the decisions in section 1 are made
 | D1 | **The twelve recovered names and colours are canon** (Ray #F59E0B ... Dusk #3730A3). Your provisional meanings are mapped onto them: Ember Red, Ray Orange, Citrine Yellow, Jade Green, Teal Cyan, Cerulean Blue, Violet Purple, Rose Pink, Dusk Black. Stone, Indigo and Bloom are new. White is the Prism, not a type. | They are the only recovered canon. The mapping keeps all of your meanings. Names like Ember and Jade read better than "Red" and are easier to own. |
 | D2 | **Direction A, The Wanderer**: a narrative exploration RPG with companions whose colours combine. No combat; **Resonance encounters** instead. | Fits the confirmed essence (self-reflection). One person can build it. |
 | D3 | **The MVP is built on the existing web code** (three.js, `src/`). The personality engine and all story content are engine-independent data and pure functions. | The world, the colours, saves, two languages and the release path already exist. Moving to Godot later stays cheap. |
-| D4 | **MVP content**: a prologue plus three regions (Emberfall, Cerulean Spires, Rose Hearth), three companions (Bara, Tirta, Kasih), three Lenses, two blends, three encounters, 60 to 90 minutes. | Act, think and feel make an easy first triangle. Cerulean and Rose are an opposite pair, which tests compatibility. |
+| D4 | **MVP content**: a prologue plus three regions (Emberfall, Cerulean Spires, Rose Hearth), three companions (Cinder, Kestrel, Briar), three Lenses, two blends, three encounters, 60 to 90 minutes. | Act, think and feel make an easy first triangle. Cerulean and Rose are an opposite pair, which tests compatibility. |
 | D5 | **The colour system is tested on paper before the MVP**: M0, `lab/m0.html` (built). | It is the cheapest way to learn whether players feel read fairly. |
 | D6 | **English and Bahasa Indonesia** from the first build. | Your audience, and both of your recent games. |
 | D7 | **Ray and Citrine are kept apart** (the open D-08): Ray is amber and sunrise, Citrine is lemon, lime and noon, and each has its own glyph. | Closes the confirmed open decision with what the game already does. |
-| D8 | **Names**: the player is the Unhued; the grey is the Murk; the factions are the Pure and the Blend. The companions are Bara (Indonesian for embers), Tirta (water) and Kasih (love), names that work in both languages. | They read as fantasy names in English and carry meaning in Indonesian. |
+| D8 | **Names**: the player is the Unhued; the grey is the Murk; the factions are the Pure and the Blend. The companions are Cinder (Indonesian for embers), Kestrel (water) and Briar (love), names that work in both languages. | They read as fantasy names in English and carry meaning in Indonesian. |
 | D9 | **Not in the MVP**: combat, inventory, economy, voice acting, online features, System.GPT and monetisation. | Scope. Each comes back only if the MVP proves the core. |
 | D10 | **Lenses arrive with the story.** The bridge you choose in the prologue gives the first Lens; the first stone of each story road gives every Lens that road's puzzle needs (Emberfall: Ember and Cerulean; Cerulean Spires: Cerulean and Rose; Rose Hearth: Rose and Cerulean). | Every road's puzzle can be solved on that road, in any order. All three puzzles need Cerulean, so a fixed set of starting Lenses would have locked some orders out. |
 | D11 | **Trust thresholds scaled to what the MVP can give:** a companion walks with you at 20, shares their Lens free at 40, and can blend with you at 55 (section 4.3 said 20 / 60 / 80). | The 18 moments move one companion by at most +26 to +30. With the puzzle (+10), the Camp (+15 or +8) and walking together (+1 a minute, up to +8), 40 is reachable by caring about someone and 55 by investing in them; 60 and 80 were out of reach. |
@@ -54,9 +54,9 @@ Prologue at the dark Prism (10 min)
         |
         v
 The three bridges, in any order (each region 20-25 min)
-    Emberfall     -> Ember Lens,    Bara joins,  encounter: Captain Varr
-    Cerulean Sp.  -> Cerulean Lens, Tirta joins, encounter: the Chief Measurer
-    Rose Hearth   -> Rose Lens,     Kasih joins, encounter: Grandmother Melati
+    Emberfall     -> Ember Lens,    Cinder joins,  encounter: Captain Varr
+    Cerulean Sp.  -> Cerulean Lens, Kestrel joins, encounter: the Chief Measurer
+    Rose Hearth   -> Rose Lens,     Briar joins, encounter: Grandmother Elowen
         |
         |   after the second region: Camp, where two companions clash (choice of sides, trust changes)
         v
@@ -154,7 +154,7 @@ Each system below covers what it does, why it exists, how players use it, what i
 **Two-Lens puzzles** (one per region):
 - **Emberfall:** Cerulean shows the forge's pressure valve is jammed. Ember shows the ledge to reach it.
 - **Cerulean Spires:** Cerulean shows the levee crack. Rose shows the archivist is hiding the old record out of grief.
-- **Rose Hearth:** Rose shows Grandmother Melati still loves the other family's elder. Cerulean shows the boundary stone was moved by hand.
+- **Rose Hearth:** Rose shows Grandmother Elowen still loves the other family's elder. Cerulean shows the boundary stone was moved by hand.
 
 **How to build it:**
 - Each object has an optional `lens` field. Objects with one are shown only while that Lens is on.
@@ -181,7 +181,7 @@ Each system below covers what it does, why it exists, how players use it, what i
 
 **Why it exists.** It gives relationships mechanical weight, which is Persona's lesson used at small scale.
 
-**What makes it interesting.** Companions react to your *Shown* palette, not your words: Bara warms to Ember choices but respects Stone; Tirta trusts Cerulean and Indigo; Kasih trusts Rose and Jade. Opposites start lower but give the biggest Growth, and that is the tension of the game.
+**What makes it interesting.** Companions react to your *Shown* palette, not your words: Cinder warms to Ember choices but respects Stone; Kestrel trusts Cerulean and Indigo; Briar trusts Rose and Jade. Opposites start lower but give the biggest Growth, and that is the tension of the game.
 
 ### 4.4 Blends: light, not paint [BUILT in 3.0.0, simplified by D14]
 
@@ -189,8 +189,8 @@ Each system below covers what it does, why it exists, how players use it, what i
 
 | Blend | Colours | Needs | Effect |
 |---|---|---|---|
-| Resolve | Ember and Cerulean | Bara or Tirta at trust 80, and you have used both Lenses | Act on a clear plan: in an encounter it clears a "frozen" knot; in the world it opens a timed path (cross the failing levee) |
-| Candour | Cerulean and Rose (opposites) | Tirta or Kasih at trust 80 | The truth told with care: opens a conversation that is locked, and resolves the Rose Hearth encounter without anyone losing face |
+| Resolve | Ember and Cerulean | Cinder or Kestrel at trust 80, and you have used both Lenses | Act on a clear plan: in an encounter it clears a "frozen" knot; in the world it opens a timed path (cross the failing levee) |
+| Candour | Cerulean and Rose (opposites) | Kestrel or Briar at trust 80 | The truth told with care: opens a conversation that is locked, and resolves the Rose Hearth encounter without anyone losing face |
 
 **Forcing a blend.** You can blend at trust 50 to 79, but the result is muddy: the effect works half the time and costs trust. That is the lesson of light and paint, felt rather than told.
 
@@ -236,13 +236,13 @@ Acts are stored raw, so a better engine later can re-read old saves.
 
 ### Companions
 
-| | Bara | Tirta | Kasih |
+| | Cinder | Kestrel | Briar |
 |---|---|---|---|
 | From | Emberfall | Cerulean Spires | Rose Hearth |
 | Palette | Ember 5, Stone 2, Citrine 1, Rose 1 | Cerulean 5, Indigo 2, Stone 1, Jade 1 | Rose 5, Jade 2, Bloom 1, Teal 1 |
 | Wants | one day of rest without guilt | to be believed at 80 % | to love without choosing sides |
 | Shadow | works until she breaks | waits for certainty | holds on too tight |
-| Clashes with | Tirta (act or test) | Kasih (facts or feelings) | Bara (blunt or careful) |
+| Clashes with | Kestrel (act or test) | Briar (facts or feelings) | Cinder (blunt or careful) |
 
 ### The 21 moments
 
@@ -275,7 +275,7 @@ The moments are written and tagged in `lab/m0.html`: 3 in the prologue and 6 in 
 
 ## 7. Art and sound
 
-- **Art.** Keep the 2.0.0 language: dark land with glowing contour lines, edge-lit geometry, colour flooding back. Characters are luminous figures with a colour aura and a signature silhouette (Bara a broad cloak and hammer, Tirta a tall scroll-staff, Kasih a lantern), so no faces or complex animation are needed.
+- **Art.** Keep the 2.0.0 language: dark land with glowing contour lines, edge-lit geometry, colour flooding back. Characters are luminous figures with a colour aura and a signature silhouette (Cinder a broad cloak and hammer, Kestrel a tall scroll-staff, Briar a lantern), so no faces or complex animation are needed.
 - **Sound.** The existing live score. Each region plays in its key (Emberfall D harmonic minor, Cerulean C# major, Rose Hearth A major). Each Lens adds a filtered layer. An encounter tightens the rhythm, and loosening a knot resolves a chord.
 
 ---
@@ -298,7 +298,7 @@ Results come back as the "copy my result" text, so no server and no tracking are
 |---|---|---|
 | M0 | Text prototype of the colour system | **built**: twelve colours reachable, random spread 6-12 %, a full run in both languages; waiting on testers |
 | M1 | Engine and content pipeline in the game: act data, validator, Mirror screen, trust | **built in 2.1.0**: the 21 moments play inside the 3D game and the Mirror matches M0 for the same choices (a test) |
-| M2 | Emberfall in grey boxes: Lenses, Strain, one two-Lens puzzle, Bara | **built in 3.0.0** (beyond grey boxes); the M2 playtest is waiting on testers |
+| M2 | Emberfall in grey boxes: Lenses, Strain, one two-Lens puzzle, Cinder | **built in 3.0.0** (beyond grey boxes); the M2 playtest is waiting on testers |
 | M3 | Cerulean Spires, Rose Hearth, Camp, three encounters, two blends, finale | **built in 3.0.0**: the MVP plays start to finish in the test suite |
 | M4 | Polish and playtest | **built in 3.0.0 and 3.1.0**: everything in this design is in the game; the playtest with 5 to 10 people is next, against the three success criteria |
 
@@ -326,7 +326,7 @@ Results come back as the "copy my result" text, so no server and no tracking are
   Cerulean, reached by Ember ledges), Cerulean Spires' hidden record (seen through Rose, Cerulean ledges) and Rose
   Hearth's moved boundary stone (seen through Cerulean, Rose ledges). Seven ledges, 2 units apart, exist and carry
   you only while their Lens is open; a full climb costs about 35 Strain when the Lens is not free. Solving one gives its companion +10 trust.
-- **Companions** Bara, Tirta and Kasih: luminous figures (a hammer, a scroll-staff, a lantern) who join after their
+- **Companions** Cinder, Kestrel and Briar: luminous figures (a hammer, a scroll-staff, a lantern) who join after their
   meeting moment and walk beside you.
 - **Three Resonance encounters** with knots, patience 5, look closer, shadow colours that cost two patience, stretch
   answers, friend colours and the two blends (D14).
@@ -343,15 +343,15 @@ Results come back as the "copy my result" text, so no server and no tracking are
   answer for you, and the Journal counts what you have seen.
 - **Sound:** each Lens adds a held, filtered chord in the key of the region (Ember a pulsing saw, Cerulean clear
   sines, Rose a soft triangle); loosening a knot plays a suspended chord that resolves (section 7).
-- **Side stories** (section 5, D19): The Unfinished Map (Sena, three blank places in Emberfall), Two True Stories (Arka and
-  Laras in Cerulean Spires, each truth seen through a different Lens), The Quiet Bell (a grave only the Rose Lens
+- **Side stories** (section 5, D19): The Unfinished Map (Quill, three blank places in Emberfall), Two True Stories (Flint and
+  Wren in Cerulean Spires, each truth seen through a different Lens), The Quiet Bell (a grave only the Rose Lens
   shows, then the bell in Rose Hearth).
-- **Heart-to-hearts** with Bara, Tirta and Kasih (D20), **the Murk** (D21) and **the Journal** (section 6): the
+- **Heart-to-hearts** with Cinder, Kestrel and Briar (D20), **the Murk** (D21) and **the Journal** (section 6): the
   roads, the side stories, the companions, the Camp and the Lens lines, from J, a HUD button or the pause menu.
 - **Tests:** 11 more checks, 80 in all.
 
 **Added in 3.2.0:** each Lens its own look (Ember heat shimmer and sparks, Cerulean blueprint grid, Rose threads to the
-people near you; the shimmer is off with Reduce motion); Captain Varr, the Chief Measurer and Grandmother Melati
+people near you; the shimmer is off with Reduce motion); Captain Varr, the Chief Measurer and Grandmother Elowen
 standing at their shrines; the Wanderer's sway, squash and stretch; number keys in every dialogue; and the playtest
 kit for section 8: a 1 to 5 fit rating on the Aura screen, a copied result (shown and picked colour, fit, Lenses used
 and opened, roads, side stories, trust, minutes) and Walk again with a run counter, which measures success criteria

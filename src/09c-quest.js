@@ -1,5 +1,5 @@
 /* Chromatica quests (M2 to M4 in docs/GDD-MVP.md): the three Lenses and Strain, a two-Lens puzzle on each story
-   road, Bara, Tirta and Kasih walking with you, Resonance encounters at the three story shrines, the Camp, and the
+   road, Cinder, Kestrel and Briar walking with you, Resonance encounters at the three story shrines, the Camp, and the
    finale at the Prism. */
 (() => {
   'use strict';
@@ -62,7 +62,7 @@
         'Kepala Pengukur melipat grafiknya satu per satu dan mencap perintah untuk membangun. Roh Menara Cerulean bergerak di atas air.'),
       knots: [
         knot('ember', false, L('permission to act before he is sure', 'izin untuk bertindak sebelum ia yakin'),
-          L('"Act at eighty percent..." He looks at Tirta\'s numbers again. "It held because someone did."', '"Bertindak di delapan puluh persen..." Ia melihat angka Tirta sekali lagi. "Tanggul itu bertahan karena ada yang bertindak."')),
+          L('"Act at eighty percent..." He looks at Kestrel\'s numbers again. "It held because someone did."', '"Bertindak di delapan puluh persen..." Ia melihat angka Kestrel sekali lagi. "Tanggul itu bertahan karena ada yang bertindak."')),
         knot('violet', true, L('a picture of what comes after', 'gambaran tentang apa yang datang sesudahnya'),
           L('"A city on the high ground." He sketches it in the margin of a chart. "I had stopped imagining anything."', '"Kota di tanah yang tinggi." Ia membuat sketsanya di pinggir grafik. "Aku sudah berhenti membayangkan apa pun."')),
         knot('rose', true, L('to grieve the last flood', 'berduka atas banjir yang lalu'),
@@ -70,12 +70,12 @@
       ],
     },
     rose: {
-      who: L('Grandmother Melati', 'Nenek Melati'), shadow: 'rose', patience: 5,
-      intro: L('Grandmother Melati sits on the boundary with her arms crossed. "Twenty years I have guarded this row. If I let go now, what was it all for?"',
-        'Nenek Melati duduk di batas kebun dengan tangan terlipat. "Dua puluh tahun aku menjaga barisan ini. Kalau aku melepaskannya sekarang, untuk apa semua itu?"'),
+      who: L('Grandmother Elowen', 'Nenek Elowen'), shadow: 'rose', patience: 5,
+      intro: L('Grandmother Elowen sits on the boundary with her arms crossed. "Twenty years I have guarded this row. If I let go now, what was it all for?"',
+        'Nenek Elowen duduk di batas kebun dengan tangan terlipat. "Dua puluh tahun aku menjaga barisan ini. Kalau aku melepaskannya sekarang, untuk apa semua itu?"'),
       shadowLine: L('"Love? I love this family. That is why I will never forgive them." She holds on tighter.', '"Cinta? Aku mencintai keluarga ini. Karena itulah aku tak akan pernah memaafkan mereka." Ia menggenggam makin erat.'),
-      win: L('Melati walks to the other family\'s side of the orchard and sits down beside their elder. The spirit of Rose Hearth wakes in the blossom.',
-        'Melati berjalan ke sisi kebun keluarga yang lain dan duduk di samping tetua mereka. Roh Rose Hearth terjaga di antara bunga-bunga.'),
+      win: L('Elowen walks to the other family\'s side of the orchard and sits down beside their elder. The spirit of Rose Hearth wakes in the blossom.',
+        'Elowen berjalan ke sisi kebun keluarga yang lain dan duduk di samping tetua mereka. Roh Rose Hearth terjaga di antara bunga-bunga.'),
       knots: [
         knot('cerulean', false, L('the truth about the boundary stone', 'kebenaran tentang batu batas'),
           L('"Moved by hand. Given, not taken." She reads the carving again. "That is my mother\'s hand."', '"Dipindahkan dengan tangan. Diberikan, bukan diambil." Ia membaca ukirannya sekali lagi. "Itu tulisan tangan ibuku."')),

@@ -2,11 +2,11 @@
 
 An offline companion chapter in English and Bahasa Indonesia. Who will you take across the lake? It is a separate preview, not a replacement for your current game. It never overwrites your main save or changes your Aura.
 
-**Play:** Open the one-file edition in a modern browser. Pick Bara, Tirta or Kasih, remember one decision from their road, then sail to any two lights. The third light is optional. On shore you can leave a different ending, save a postcard, or walk the pier again. The dots of light on your hull count the objects you found. Your browser remembers visited endings when local storage is available.
+**Play:** Open the one-file edition in a modern browser. Pick Cinder, Kestrel or Briar, remember one decision from their road, then sail to any two lights. The third light is optional. On shore you can leave a different ending, save a postcard, or walk the pier again. The dots of light on your hull count the objects you found. Your browser remembers visited endings when local storage is available.
 
 **Controls:** tap or click, or use the arrow keys and Enter. Numbers choose answers or numbered lights. Escape returns. The top buttons change language and sound. The chapter honours the device’s reduced-motion setting. No account, external downloads or tracking.
 
-**Bermain:** Pilih Bara, Tirta, atau Kasih. Ingat satu keputusan, lalu datangi dua cahaya mana saja di danau. Cahaya ketiga menyimpan rahasia. Di darat, pilih akhir ceritamu dan simpan kartu pos. Gunakan sentuhan, tombol angka, atau tombol panah dan Enter. Tekan Escape untuk kembali. Tombol di atas mengatur bahasa dan suara. Progres disimpan di peramban jika tersedia.
+**Bermain:** Pilih Cinder, Kestrel, atau Briar. Ingat satu keputusan, lalu datangi dua cahaya mana saja di danau. Cahaya ketiga menyimpan rahasia. Di darat, pilih akhir ceritamu dan simpan kartu pos. Gunakan sentuhan, tombol angka, atau tombol panah dan Enter. Tekan Escape untuk kembali. Tombol di atas mengatur bahasa dan suara. Progres disimpan di peramban jika tersedia.
 
 ## Build from the source pack
 

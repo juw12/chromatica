@@ -58,7 +58,7 @@
       "title": "Polish and a playtest kit: every Lens its own look, the people in the shadows stand at their shrines",
       "changes": [
         "Each Lens looks like its idea: Ember a heat shimmer and sparks around you, Cerulean a blueprint grid, Rose glowing threads to the people near you",
-        "Captain Varr, the Chief Measurer and Grandmother Melati stand at their shrines once their road is walked, and turn to face you",
+        "Captain Varr, the Chief Measurer and Grandmother Elowen stand at their shrines once their road is walked, and turn to face you",
         "The Wanderer sways from foot to foot, squashes when it lands and stretches on the way up",
         "The playtest kit: the Aura asks how well it fits you (1 to 5) and copies a short result to send back; Walk again starts a new journey and the Light remembers your last colours",
         "Number keys answer any dialogue (1 is the first answer); an encounter's music tightens when patience runs low"
@@ -72,7 +72,7 @@
         "Every one of the 18 road moments hides one thing only a Lens shows (a worker who is the foreman's son, a crack that will not hold, a letter rewritten many times): look before you choose",
         "Each Lens adds its own layer to the music in the key of the region; loosening a knot in an encounter resolves a chord",
         "Three side stories, one per road: The Unfinished Map (Emberfall), Two True Stories (Cerulean Spires) and The Quiet Bell (Rose Hearth). Helping counts a little for a colour, and the Mirror shows it",
-        "A heart-to-heart with Bara, Tirta and Kasih once their road is walked and they trust you",
+        "A heart-to-heart with Cinder, Kestrel and Briar once their road is walked and they trust you",
         "Losing an encounter lets the Murk thicken on that road until its spirit wakes, with a hint about what was still hidden",
         "The Journal (J, the book button or the pause menu): the three roads, the side stories, your companions, the Camp and how many Lens lines you have seen",
         "M and J now close the map and the Journal instead of opening them again"
@@ -86,8 +86,8 @@
         "Three Lenses (Ember: dares, Cerulean: structure, Rose: bonds): the bridge you choose in the prologue gives the first, every story road gives the ones its puzzle needs. Q, 1 2 3, LB or the eye button",
         "Strain: moving through a Lens that is not one of your three strongest colours tires the eyes; standing still holds it, closing the Lens rests it, and a trusted friend of that colour makes it free",
         "A two-Lens puzzle on every story road: one Lens shows what is hidden on an old tower (the jammed valve, the archivist's record, the moved boundary stone), another shows the ledges up to it",
-        "Bara, Tirta and Kasih join you after you meet them and walk beside you; walking together, the puzzles and the Camp move their trust",
-        "Resonance encounters replace the plain wake at the three story shrines: Captain Varr, the Chief Measurer and Grandmother Melati. Look closer through a Lens, answer what they need with your colours, a friend's colour, a stretch, or a blend (Resolve, Candour)",
+        "Cinder, Kestrel and Briar join you after you meet them and walk beside you; walking together, the puzzles and the Camp move their trust",
+        "Resonance encounters replace the plain wake at the three story shrines: Captain Varr, the Chief Measurer and Grandmother Elowen. Look closer through a Lens, answer what they need with your colours, a friend's colour, a stretch, or a blend (Resolve, Candour)",
         "The Camp: after two story roads, two companions disagree on the Prism island and you choose a side, or both",
         "The finale at the Prism opens once the three story spirits are awake; the other nine regions are optional. The Light names who you listened to, then your Aura",
         "Time you choose to spend in a Lens counts a little in your reading (up to 30 seconds per Lens), and the Mirror shows it"
@@ -102,7 +102,7 @@
         "Eighteen story moments on the roads of Emberfall, Cerulean Spires and Rose Hearth, at standing stones",
         "The spirits of those three regions wake when you have walked their road, not by collecting motes",
         "The Mirror (from the HUD or the pause menu): the colours your choices show, why, your blind spots, the colour you picked beside it",
-        "Trust with Bara, Tirta and Kasih grows with what you choose; the Aura at the Prism now comes from your choices",
+        "Trust with Cinder, Kestrel and Briar grows with what you choose; the Aura at the Prism now comes from your choices",
         "The colour engine is shared with the colour test (lab/m0.html), so both read the same choices the same way"
       ]
     },

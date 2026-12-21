@@ -43,9 +43,9 @@ The Windows, Mac and Android apps are the web app in its own window ([`desktop/`
   still or close it to rest. A companion of that colour who trusts you (40) makes it free.
 - **A two-Lens puzzle on every road:** one Lens shows something hidden high on an old tower, another shows the
   ledges up to it.
-- **Companions.** Bara (Emberfall), Tirta (Cerulean Spires) and Kasih (Rose Hearth) join after you meet them and walk
+- **Companions.** Cinder (Emberfall), Kestrel (Cerulean Spires) and Briar (Rose Hearth) join after you meet them and walk
   beside you. Trust grows with what you choose, what you solve and time together.
-- **Resonance encounters** at the three story shrines: Captain Varr, the Chief Measurer and Grandmother Melati.
+- **Resonance encounters** at the three story shrines: Captain Varr, the Chief Measurer and Grandmother Elowen.
   Look closer through a Lens to see what they need, answer with one of your colours, a friend's, a stretch or a
   blend (Resolve, Candour), and avoid their own shadow colour. Win and the region's spirit wakes.
 - **The Camp** after two roads: two companions disagree and you take a side, or both. **The finale** at the Prism:
@@ -61,7 +61,7 @@ The Windows, Mac and Android apps are the web app in its own window ([`desktop/`
 - **For playtests:** the Aura screen asks how well it fits you (1 to 5) and copies a short result to send back;
   **Walk again** starts a new journey, and the Light remembers what your choices showed last time.
 
-![Through the Ember Lens: ledges up the old forge tower, the jammed valve on top, Bara beside you](docs/media/lens-puzzle.jpg)
+![Through the Ember Lens: ledges up the old forge tower, the jammed valve on top, Cinder beside you](docs/media/lens-puzzle.jpg)
 
 ![Captain Varr's encounter: his patience, what he needs, and the colours you can answer with](docs/media/encounter.jpg)
 
@@ -144,11 +144,11 @@ come out on top, random answers spread out, a full run in Indonesian) and the ga
 chiming, collecting motes, waking spirits, the prologue, story moments and the Mirror, the map, pause and settings,
 saving across a reload, the Prism and the Aura card, touch walking on a phone viewport, the pixel-ratio rule, phone
 tap targets and text sizes, and the GPU cost the world adds to a frame. The story systems are played through in a
-journey of their own: the first Lens, the grade, Strain, Lens time in the reading, the Lenses a road gives, Bara
+journey of their own: the first Lens, the grade, Strain, Lens time in the reading, the Lenses a road gives, Cinder
 joining and following, the two-Lens puzzle (hidden, found, ledges that hold you only through their Lens, solved),
 Captain Varr's encounter played to the end, the shadow colour, a blend, the Camp, the finale and a climb of every
 tower with the real jump physics. A third journey plays the rest: a Lens line in a moment, the Lens layer in the
-music, all three side stories, a heart-to-heart with Bara, the Murk after a lost encounter, and the Journal.
+music, all three side stories, a heart-to-heart with Cinder, the Murk after a lost encounter, and the Journal.
 
 ## Files
 
