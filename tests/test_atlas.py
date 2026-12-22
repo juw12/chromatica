@@ -42,7 +42,7 @@ def exercise(browser, target, shots):
     page.evaluate('CH.Game.tut = null; CH.UI.tutorial(null)')
     page.keyboard.press('KeyT')
     page.click('[data-region="ray"]')
-    page.wait_for_function("!!CH.Waystars.target() && !document.querySelector('#star-direction').hidden")
+    page.wait_for_function("!!CH.Waystars.target() && !document.querySelector('#b-trail').hidden")
     assert page.evaluate("CH.Waystars.target().r.id") == 'ray'
     page.keyboard.down('w')
     try:

@@ -4,7 +4,63 @@ Request (19 Dec 2026): "my chromatica, can u make that into aa grade game". Chro
 name of the colour-archetype idea (twelve archetypes: Ray, Citrine, Ember, Rose, Bloom, Violet, Indigo, Cerulean,
 Teal, Jade, Stone, Dusk; colour archetypes and self-reflection).
 
-## Run queue
+## Run queue · Keepsakes (21 Dec, Mac)
+
+Intent: the first difficult choice on a road leaves a place and a sound a player can recognise later. Assumed: optional, no right answer, no new personality points; the main ending stays the same length. Preserve build 15 on its previous branch and in its release archive. Use the same frozen E1 rubric below (8.2 self-judged baseline; no new independent judge available).
+
+- [x] Three short, authored roadside scenes, four materially different outcomes on each; eligible legacy saves work without replay.
+- [x] Carry one memory by choice. Revisit, exchange or put it back. A personal chime and terrain-safe footlights guide without rotating the camera. Muting, reduced motion, both languages and score invariance are gates.
+- [x] Journal and saved Aura card reflect the same actual choice. Keyboard/touch affordances must remain usable on a small screen.
+- [x] Remove avoidable HUD layout churn and ineffective adaptive resolution changes. Compare actual measurements at the same settings; never lower the sharpness floor or the fixed GPU target.
+- [x] Preserve all 111 earlier checks, run full controls, new branch/persistence and fair baseline comparisons; package the exact tested bytes with editable source. Check the existing public versions and discoverability; publication and related profile/portfolio/landing updates must respect the selected account. Update Cairn's local record. Human response is not an automated gate we can claim to pass.
+
+The night sampler completed 24 of 24 functional cases in two browser engines, with no missing slots. Some frame samples exceeded 180 ms; not evidence of smooth phone play.
+
+### Keepsakes verdict (frozen E1 rubric, local build 17)
+
+| Round | Change | Checks | Score / comparison | Kept? |
+|---|---|---|---|---|
+| Baseline | 3.8.0 (build 15) | Last full suite 111/111. Night sampler finished 24/24 functional cases. | 8.2, self-judged | rollback commit bff5bc7 |
+| K1 | Twelve sculptures, witness writing, chimes and a pin; first scene inspection | Initial framing hid some of the objects behind the avatar. Back did not leave the prototype close-up. | Not scored; hard failure | no |
+| K2 | Voluntary framed views, slope-fit masonry, open cups/bowls, reversible Back and compact field notes. Retained compass nodes and more economical resizing. | 126/126 with all legacy checks. Three offline control runs, each with 21 main decisions; two sampled every new witness and one skipped them. Touch WebKit in Indonesian kept a pin after reload. UI audit, version history and audio mute passed. | 8.5, self-judged. Functional comparison preferred 3.9 in both label orders. | local release |
+
+Discovery 8.6: chimes show the safe first stretch, need no sound and leave the camera alone. Consequence 9.2: the first action changes what stands on the road, what a witness remembers, what the player can wear and what can appear on the final card. Presentation 8.6: twelve purpose-built silhouettes and calls, plus individually framed bilingual close-ups on desktop and phone layouts. Reliability 7.4: strong save/input evidence, but uneven frame times. The fixed Balanced desktop check reported a best median of 14.2 ms; the last full sample's 90th percentile was 149.6 ms. A best median and a tail sample are not a steady 60 fps. No new player or physical phone has rated this release.
+
+The order-swapped comparison used the same water-and-shade action, location, 60 turns of the compass and three unchanged-size requests. Each version retained its personality reading. The 3.9 build kept the mark in the Journal and share text and preserved the original compass node on all 60 rotations, versus none in 3.8. No compass child replacements versus 60. No resize notifications versus three. This is a functional comparison and not an independent artistic judgement.
+
+Stop: local target for this pass met. Publication remains blocked by the selected identity, not the code. Game, profile, portfolio and landing page are unchanged publicly. Existing four public platform links and two discoverable pages checked; new marketing patches remain local. Before release, the owner must select the authorised write account in Cairn and re-run `python3 ~/.vector/skills/hone/push_as.py check --dir .` from the game checkout. Then PR the branch, verify the deployed version, and only then apply the staged public updates. First-time observation and real phone frame pacing remain open. No ASUS work.
+
+## Run queue · exploration release (continues run 5)
+
+Intent: a player can find a road, make choices there, and see them change the Wheel. No combat, analytics or AI service.
+
+- [x] Navigation, camera, reachable choices on touch and keyboard, stable progress.
+- [x] The quiet regions have playable decisions after waking, with individual consequences.
+- [x] Performance, audio, scoped offline updates and round-trip saves. Keep watching long frames.
+- [x] Source and one-file checks, small-screen and visual review. See the E1 results below.
+- [x] Check existing published Windows, Mac, iPhone, Android links and two discoverable pages (not native execution).
+- [x] Prepare and check compatible page, profile and portfolio patches against their current public files.
+- [ ] Checked public PR and release pages for this build: needs the owner's approved write account.
+- [ ] Observe fresh players, especially at the towers and on interpreting their Aura. No player scores inferred.
+
+### Assumptions
+
+Assumed: keep the three existing story roads central. Optional content must not lengthen the path to a first Aura. All personalities are fiction. Test on the Mac, not the other computer.
+
+### Rubric E1 (frozen separately from the retired shooter and previous self-scores)
+
+Required: keep every previous check including Balanced frame cost, no bypass of a road, no regressions to the saved journey, keyboard and narrow-screen access, EN/ID parity. A failed gate trumps a score. Verify published artifacts separately.
+
+| Weight | Dimension | 4 | 7 | 10 |
+|---|---|---|---|---|
+|30%|Discovery|guess where to go|understand one road|unprompted new players can navigate, revisit and finish|
+|30%|Consequence|pick a label|multiple ways to affect a reading|distinct local and lasting effects the player recognises without help|
+|20%|Presentation|illegible or cut off|readable and consistent|every scene expressive across input types with player evidence|
+|20%|Reliability|progress is lost|resumable, some device issues|offline, smooth and interruption-tested including real target devices|
+
+3.7 baseline: 5 / 7 / 7 / 6, weighted 6.2, self-judged. The first path ignores the chosen bridge; optional landmarks are props; dialogues have two timers and no bounded scroll; a new GPU check also missed the fixed target. This is a different rubric, not an upgrade of the previous estimate.
+
+## Historical queue (early prototype, superseded)
 
 - [x] Build the game: 12 realms, 12 Hollows, live-synthesised score, interface, saves, EN and ID
 - [x] Gate suite `tests/run_tests.py`, every gate passing
@@ -182,9 +238,7 @@ stop: plateau for what one session can add without people; next: the playtest.
 
 ## Run 5 (20 to 21 Dec 2026, overnight): "keep refining till 10/10 till i get back"
 
-Handoff if this run is cut off: work in `/Users/juwenlie/Documents/Vector/2026-12-19_20-43-23/chromatica`, tests with
-`<playwright python> -u tests/run_tests.py [--quick]`, build with `python3 build.py`, push as juw12 (Cairn push-as)
-then back to juwpegatron. Each round below is committed and pushed on its own.
+Rebuild with `python3 build.py`. Tests: `<playwright python> -u tests/run_tests.py`.
 
 | Round | Change | Gates | Score | Kept? |
 |---|---|---|---|---|
@@ -193,3 +247,41 @@ then back to juwpegatron. Each round below is committed and pushed on its own.
 | v10 | 3.5.0: a landmark for each of the nine other regions (grey until its spirit wakes) | 90/90 full, 15.6 ms | 9.0, self-judged (C1 9.3, C2 8.6, C3 9, C4 9, C5 9.3) | yes |
 | v11 | 3.6.0: the tutorial teaches the Lens once; a Controls page; the Aura's full song; no resting colour fringe (frame 15.2 ms) | 92/92 full | 9.1, self-judged (C1 9.3, C2 8.7, C3 9, C4 9.4, C5 9.3) | yes |
 | v12 | 3.7.0: a difficulty curve (patience 6, 5, 4), your colours along the way in the Mirror, footsteps by ground; tests wait on conditions instead of fixed times | 93/94 full (G5 48 ms while the GPU was shared: empty frame 30.8 ms, against 11.1 ms in v11) | 9.2, self-judged (C1 9.3, C2 8.9, C3 9.3, C4 9.4, C5 9.5) | yes |
+
+## Exploration E1 result · Echoes of the Wheel, 3.8.0
+
+The original colour definitions have not been recovered. These stories and psychological metaphors are proposals for the game. An Echo is an optional choice made in the world. It never requires combat or a network connection.
+
+| Round | Change | Gates | Judge | Pairwise | Kept? |
+|---|---|---|---|---|---|
+| E0 | 3.7.0 comparison | 93/94 in prior run; direction, Escape and short dialogues need fixes | 6.2 self | baseline | rollback point |
+| E1 | Trail guidance, scrollable dialogue and mixer | 91/94 quick: glyph, hidden tutorial and GPU time | not scored | not eligible | no |
+| E2 | Echoes, Wanderer, dry routes, cache scope and fixes to the glyph and tutorial | 105/106; 19.6 ms median | not scored | not eligible | no |
+| E3 | Frustum-culled terrain, precomputed colour weights, menu, Aura references, improved inputs | 107/108; 27.9 ms, even empty reference 34.1 ms | not scored | not eligible | not cleared on this run |
+| E4 | Final validation including a new 120-target reachability regression | 109/109, 14.5 ms median in the fixed test; both UI and version checks passed | 8.2 self | winner in both orders | local |
+
+Timing is variable. E4 did not lower the threshold, pixel ratio or antialiasing, and did not change the runtime from E3 to obtain the passing sample. The test takes the best of three medians, not steady frame rate. On this Mac the final Balanced benchmark at 1920 by 1200 reported 14.5 ms median and 36.5 ms at the 90th percentile; intermittent slow frames remain. A cold-start sample is a different measurement.
+
+The automated comparison used the public 3.7.0 and local 3.8.0 single-file builds with the labels withheld from the decision rule. At 680 by 320 it checked forward direction for each bridge, single-Escape return and a bounded scrollable choice list. The 3.8.0 build passed all three checks for all three bridges, the earlier one none. Componentwise dominance picked the same label in both orders. This is functional evidence, not an independent artistic review.
+
+Self-judged E1: discovery 8.5 (three paths walked from first choices), consequence 8.5 (all 18 signal endings; thread, journal and return), presentation 8 (bilingual screens sampled, not physical phones), reliability 7.5 (storage, service-worker, pause and sound verified but variable frame pacing). English and Bahasa Indonesia were each inspected at six viewport sizes. Chrome and WebKit opened the local build. No first-time human response has been measured.
+
+Stop: local candidate kept; public shipping blocked by the write-account preflight. No owner or account changed. Preserve the working local build independently of deployment.
+
+## Control acceptance · build 15
+
+The first end-to-end control walk stalled on tower landings. Keep the puzzles and their Lens requirements; assist only the next adjacent, lit landing after discovery. The player still jumps once per step and can steer away in the air. The approach to the first platform now follows the local slope, including at Rose Hearth.
+
+| Candidate | Result | Decision |
+|---|---|---|
+| Build 13 | Three-road scripted walk reached the Aura, but the full suite was 107/109: rapid Lens cycling and The Quiet Bell failed. The initial foothold on the low Rose approach was also unreliable. | Do not package. |
+| Build 14 | Deterministic isolated before/after: four same-frame taps went from one counted / Ember still playing, to three activations and both Lens and layer off. Entering the grave's radius after closing Rose no longer discovers it, while using Rose still discovers and remembers it. | Keep the Lens fixes; adjust the tower approach. |
+| Build 15 | 111/111 full checks. Fixed Balanced probe: median 15.1 ms; 90th percentile 20.4 ms. Three different opening roads to the Aura using the ordinary controls; 21 main decisions, all eight landings at all three towers and the Camp in each run. No uncaught page errors. | Local release candidate. |
+
+The control driver reads positions, sends keyboard, mouse and dialogue actions and can use the normal Wheel to move bridges. No teleports, state writes, grants or debug commands in these three walks; this is an informed scripted player, not evidence that a person knows where to go. Steering cancellation and Lens eligibility are assertions. The full suite's separate fixture-based checks remain useful for coverage. Do not raise the previous self-review score on the strength of automation. The nine Echoes are still optional and combat-free.
+
+### Handoff
+
+Done: tested gameplay, offline file, release notes, update patches for the three public surfaces. In progress: time-bounded Mac-only samples of cold starts, first-stone walks, reloading saves and landmark branches. A suspended machine or closed session can leave gaps.
+
+Left: re-check the approved GitHub identity, push the checked branch by PR, verify Pages and then update the three public surfaces. The live build at the time of this note is 3.7.0. Retain the target of 5–10 first-time players in the MVP plan. Next local check from the repository root: `python3 tests/run_tests.py` with Playwright and Chrome available.

@@ -2,6 +2,12 @@
 
 Generated from versions.json by scripts/make_changelog.py. Do not edit by hand.
 
+## 4.0.0-preview.8 (2026-12-22): Lanternwake · one journey
+
+- Everything in 3.9 is here too: the twelve keepsakes, the nine voices beyond the shrines, the new names and towers you climb one lit step at a time.
+- One guide now: the pill at the top names the next step, how far it is and which way. Press R or RB, or tap it, to face it.
+- The walk begins on the Ray boardwalk, beside Starwell and Nightjar. The trail then points to the road you chose.
+
 ## 4.0.0-preview.7 (2026-12-21): Lanternwake · harbours and currents
 
 - Each crossing has its own skyline and a moment at the halfway arch: sky lanterns over Starwell, kiln fire at Kilnwick, Windmere's great kite and Thornwake's floating orchard.
@@ -47,6 +53,26 @@ Generated from versions.json by scripts/make_changelog.py. Do not edit by hand.
 - My Atlas: follow a star, read your choices and test a different answer without changing your story.
 - Twelve achievements and a wearable orbit of lights. Earned achievements carry over to the next journey.
 - The Last Ferry follows the Aura. Take Cinder, Kestrel or Briar home to one of six endings.
+
+## 3.9.0 (2026-12-22): What Remains
+
+- The first stone on each story road leaves a physical keepsake ahead. Twelve answers make twelve different objects and witness stories.
+- Choose one memory to pin to your cloak. Its four-note chime, Journal entry and engraved Aura card recall the action you actually took. It never changes your reading.
+- Chime to light a short stretch of safe ground toward the next trail marker, without turning your camera. Works without sound and with reduced motion.
+- The compass reuses its markers. Automatic quality now skips resolution changes that would make no difference at the screen sharpness floor.
+- The seven travellers have new names in both languages: Cinder, Kestrel, Briar, Quill, Flint, Wren and Elowen. Saved journeys carry on.
+- The bell keeper's bell is a sculpted model, and every part of the twelve keepsakes now rests on something.
+
+## 3.8.0 (2026-12-21): Echoes of the Wheel
+
+- Walk beyond a restored shrine to meet nine new voices. Choose on foot between a diamond and a ring. Each choice leaves a different story, scarf thread and return path.
+- The opening bridge is now the one you chose. Press R, tap the trail or use RB to face the next step. The map can take you to any bridge.
+- The Wanderer wears a folded mantle and a glowing crest. The map counts stones on story roads and motes elsewhere.
+- Scrollable dialogue and menus on short screens, more reliable pause and resume, independent music and effect levels, and more efficient glow.
+- Carry earlier settings and interrupted stories forward. Offline updates stay with one build and leave other apps alone.
+- The Aura now pairs a real moment from your walk with a different answer you could try. Blocked device storage shows a warning.
+- Once you uncover a tower, jump one lit step at a time. Aiming assistance catches the landing unless you steer away.
+- Quick Lens taps now register separately. A fading Lens cannot discover hidden things after you close it.
 
 ## 3.7.0 (2026-12-21): A difficulty curve, your colours along the way, footsteps that sound like the ground
 

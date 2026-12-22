@@ -26,7 +26,7 @@
   <section class="screen on" id="s-boot">
     <div class="boot">
       <div class="boot-sign"><div class="wheel-ring" aria-hidden="true"></div><p class="kicker" data-t="bootKicker">A world of twelve colours</p></div>
-      <div class="boot-name">Chromatica</div>
+      <h1 class="boot-name">Chromatica</h1>
       <p class="boot-story" data-t="bootStory">Walk a world of twelve colours. Find yourself in the choices you make.</p>
       <button class="btn primary big" id="b-begin" data-t="begin">Press to begin</button>
       <p class="note" data-t="bootNote">Best with headphones. A calm game: no enemies, no timer, nothing to lose.</p>
@@ -36,7 +36,7 @@
 
   <section class="screen" id="s-title">
     <div class="title-col">
-      <h1 class="logo" aria-label="Chromatica"><span class="logo-word">CHROMATICA</span></h1>
+      <div class="logo" role="heading" aria-level="1" aria-label="Chromatica"><span class="logo-word">CHROMATICA</span></div>
       <p class="tagline" data-t="tagline">Twelve colours are asleep. Walk their world, wake them, and find the one that is yours.</p>
       <nav class="menu" aria-label="Main menu">
         <button class="btn" id="b-continue"><span data-t="continue">Continue</span><small id="continue-meta"></small></button>
@@ -53,8 +53,11 @@
 
   <!-- While exploring -->
   <section class="screen hud" id="s-hud">
-    <div id="star-direction" hidden><i aria-hidden="true">↑</i><span></span></div>
     <div class="compass" id="h-compass" aria-hidden="true"><div class="compass-strip" id="h-strip"></div><i class="compass-tick"></i></div>
+    <button id="b-trail" class="trail" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 21 21 12 17 3 21Z"/></svg>
+      <span id="h-dest"></span><span id="h-distance"></span><kbd id="h-orient"></kbd>
+    </button>
     <div class="hud-tl">
       <p class="hud-region"><span class="glyph" id="h-glyph"></span><span id="h-region"></span></p>
       <div class="motes" id="h-motes"></div>
@@ -68,8 +71,9 @@
     </div>
     <div class="hud-bl"><p class="restored" id="h-restored"></p></div>
     <div class="prompt" id="h-prompt" hidden></div>
-    <div class="toast" id="h-toast"></div>
-    <div class="tutorial" id="h-tut" hidden></div>
+    <div class="refrain" id="h-refrain" role="status" hidden></div>
+    <div class="toast" id="h-toast" role="status" aria-live="polite"></div>
+    <div class="tutorial" id="h-tut" role="status" aria-live="polite" hidden></div>
     <div class="touch" id="h-touch" hidden>
       <div class="stick" id="h-stick"><i id="h-knob"></i></div>
       <button class="tbtn" id="b-t-lens" aria-label="Lens" hidden><svg viewBox="0 0 24 24"><path d="M2.5 12s3.6-6 9.5-6 9.5 6 9.5 6-3.6 6-9.5 6-9.5-6-9.5-6z"/><circle cx="12" cy="12" r="2.8"/></svg></button>
@@ -89,10 +93,12 @@
   </section>
 
   <!-- A spirit speaks -->
-  <section class="screen" id="s-reflect">
+  <section class="screen" id="s-reflect" role="dialog" aria-modal="true" aria-labelledby="rf-name" aria-describedby="rf-reader rf-question" tabindex="-1">
     <div class="dialog">
       <p class="speaker"><span class="glyph" id="rf-glyph"></span><span id="rf-name"></span></p>
-      <p class="speech" id="rf-speech"></p>
+      <h2 class="object-title" id="rf-object" hidden></h2>
+      <p class="sr-only" id="rf-reader" aria-live="polite" aria-atomic="true"></p>
+        <p class="speech" id="rf-speech" aria-hidden="true"></p>
       <p class="question" id="rf-question"></p>
       <div class="answers" id="rf-answers"></div>
       <p class="note dim" id="rf-note" data-t="reflectNote">Answer honestly. There is no wrong colour.</p>
@@ -108,7 +114,8 @@
         <h2 id="mp-title"></h2>
         <p class="note" id="mp-line"></p>
         <ul class="map-list" id="mp-list"></ul>
-        <div class="row"><button class="btn primary" id="b-map-back"><span data-t="back">Back</span></button></div>
+        <div class="row map-actions"><button class="btn" id="b-home" data-t="mapReturn">Return to the Prism</button>
+          <button class="btn primary" id="b-map-back"><span data-t="back">Back</span></button></div>
       </div>
     </div>
   </section>
@@ -201,6 +208,14 @@
         <p class="aura-second" id="au-second"></p>
         <p class="aura-desc" id="au-desc"></p>
         <p class="aura-traits" id="au-traits"></p>
+        <p class="note carried" id="au-kept" hidden></p>
+        <details class="reflection" id="au-thread" hidden>
+          <summary data-t="whyThread">A moment you carried</summary>
+          <p id="au-why"></p>
+          <p class="kicker" data-t="whyNext">A different step to try</p>
+          <p id="au-try"></p>
+          <p class="note" data-t="whyNote">A story about choices, not a psychological test.</p>
+        </details>
         <div class="row">
           <button class="btn primary" id="b-au-save"><span data-t="saveCard">Save the card</span></button>
           <button class="btn" id="b-au-done"><span data-t="keepWalking">Keep walking</span></button>
@@ -305,6 +320,7 @@
 <script src="src/09c-quest.js"></script>
 <script src="src/09d-bell.js"></script>
 <script src="src/09d-side.js"></script>
+<script src="src/09e-keepsakes.js"></script>
 <script src="src/09e-waystars.js"></script>
 <script src="src/09f-atlas.js"></script>
 <script src="src/09g-harbours.js"></script>

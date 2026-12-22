@@ -23,7 +23,7 @@
   let stick = null;
   P.initInput = () => {
     window.addEventListener('keydown', (e) => {
-      if (!inPlay()) return;
+      if (!inPlay() || e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey) return;
       keys.add(e.code);
       if (['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) {
         P.device = 'mouse';
@@ -33,9 +33,10 @@
       if (e.code === 'KeyE' && !e.repeat) P.interactPressed = true;
       if ((e.code === 'KeyF' || e.code === 'KeyC') && !e.repeat) P.chimePressed = true;
       if (e.code === 'KeyM' && !e.repeat) P.mapPressed = true;
-      if (e.code === 'KeyQ' && !e.repeat) P.lensPress = 'cycle';
+      if (e.code === 'KeyQ' && !e.repeat) CH.Quest.useLens('cycle');
+      if (e.code === 'KeyR' && !e.repeat) CH.Game.orient();
       if (e.code === 'KeyJ' && !e.repeat) P.journalPressed = true;
-      if (/^Digit[123]$/.test(e.code) && !e.repeat) P.lensPress = ['ember', 'cerulean', 'rose'][Number(e.code.slice(5)) - 1];
+      if (/^Digit[123]$/.test(e.code) && !e.repeat) CH.Quest.useLens(['ember', 'cerulean', 'rose'][Number(e.code.slice(5)) - 1]);
     });
     window.addEventListener('keyup', (e) => keys.delete(e.code));
     // A lost key-up or touch release must not move the traveller after returning.
@@ -118,7 +119,7 @@
       P.touchJump = true;
     }, () => (P.touchJump = false));
     tb('b-t-chime', () => (P.chimePressed = true));
-    tb('b-t-lens', () => (P.lensPress = 'cycle'));
+    tb('b-t-lens', () => CH.Quest.useLens('cycle'));
   };
 
   let deniedUntil = 0;
@@ -186,8 +187,9 @@
       P.padJump = b[0];
       if (edge(2)) P.chimePressed = true;
       if (edge(3)) P.mapPressed = true;
-      if (edge(4)) P.lensPress = 'cycle';
-      if (edge(5)) P.journalPressed = true;
+      if (edge(4)) CH.Quest.useLens('cycle');
+      if (edge(5)) CH.Game.orient();
+      if (edge(8)) P.journalPressed = true;
     }
     P.padPrev = b;
     return out;
@@ -197,37 +199,42 @@
   const SCARF = 26;
   P.init = () => {
     const g = new THREE.Group();
-    const cloak = new THREE.Mesh(CH.Mat.bary(new THREE.ConeGeometry(0.8, 2.1, 6)), CH.Mat.edge({ color: '#ffe2b9', glow: 1.46, fres: 0.38, fill: '#112340', noFog: true }));
-    cloak.position.y = 1.05;
-    const head = new THREE.Mesh(CH.Mat.bary(new THREE.IcosahedronGeometry(0.36, 0)), CH.Mat.edge({ color: '#ffffff', glow: 2.8, fres: 1.4, fill: '#d8d4ff', noFog: true }));
-    head.position.y = 2.42;
-    // Brass hems, a stitched wind rose on the back and a clasp at the scarf.
-    // Following the cloak transform keeps the trim attached in a glide.
-    const gilt = new THREE.MeshBasicMaterial({color:CH.col('#ffd287').multiplyScalar(1.53)});
-    const trim = (radius, y, thickness, material=gilt) => {
-      const ring=new THREE.Mesh(new THREE.TorusGeometry(radius,thickness,5,6),material);
-      ring.rotation.set(Math.PI/2,0,Math.PI/2);
-      ring.position.y=y;
-      cloak.add(ring);
-    };
-    trim(.75,-.921,.019);
-    trim(.715,-.827,.009);
-    const collar=new THREE.Mesh(new THREE.CylinderGeometry(.215,.267,.155,10),
-      new THREE.MeshBasicMaterial({color:CH.col('#ee6847').multiplyScalar(1.22)}));
-    collar.position.y=2.005;
-    g.add(collar);
-    const device=new THREE.Group();
-    device.position.set(0,-.14,-.465);
-    device.rotation.x=.365;
-    const badge = new THREE.Mesh(new THREE.TorusGeometry(.155,.012,4,24),gilt);
-    device.add(badge);
-    for (const scale of [[.044,.263,.03],[.182,.041,.03]]) {
-      const ray=new THREE.Mesh(new THREE.OctahedronGeometry(1),gilt);
-      ray.scale.fromArray(scale);
-      device.add(ray);
+    const M = CH.Mat;
+    // Faceted travelling mantle: a deep folded hem, luminous shoulder clasp,
+    // a cowl which reads in silhouette and two pleats that open when gliding.
+    const cloth = M.edge({ color: '#b9cbff', glow: 1.15, width: 1.2, fres: 0.6, fill: '#181635', noFog: true });
+    const enamel = M.edge({ color: '#ffefd9', glow: 1.9, fres: 0.5, fill: '#987143', noFog: true });
+    const seam = M.edge({ color: '#ffe09e', glow: 1.6, fres: 0.3, fill: '#362454', noFog: true });
+    const cloak = new THREE.Mesh(M.bary(new THREE.CylinderGeometry(0.31, 0.82, 1.62, 8), true), cloth);
+    cloak.position.y = 1.16;
+    const head = new THREE.Mesh(M.bary(new THREE.DodecahedronGeometry(0.47, 0), true),
+      M.edge({ color: '#eceaff', glow: 1.4, fres: 0.85, fill: '#39335b', noFog: true }));
+    head.position.y = 2.36;
+    head.scale.set(1.02, 1.12, 1);
+    const collar = new THREE.Mesh(M.bary(new THREE.CylinderGeometry(0.34, 0.67, 0.38, 8), true), enamel);
+    collar.position.y = 1.87;
+    const lantern = new THREE.Mesh(M.bary(new THREE.OctahedronGeometry(0.18, 0)), seam);
+    lantern.position.set(0, 1.57, -0.52);
+    lantern.scale.y = 1.45;
+    const crest = new THREE.Mesh(M.bary(new THREE.TorusGeometry(0.57, 0.026, 4, 6), true), enamel);
+    crest.position.set(0, 2.48, -0.05);
+    crest.rotation.x = -0.27;
+    const sleeves = [];
+    for (const s of [-1, 1]) {
+      const sail = new THREE.Mesh(M.bary(new THREE.OctahedronGeometry(1, 0)), seam);
+      sail.scale.set(0.21, 0.8, 0.28);
+      sail.position.set(s * 0.53, 1.14, -0.14);
+      sail.rotation.z = s * 0.28;
+      const boot = new THREE.Mesh(M.bary(new THREE.OctahedronGeometry(0.18, 0)), cloth);
+      boot.position.set(0.24 * s, 0.25, 0.02);
+      boot.scale.set(0.84, 1.5, 1.3);
+      const eye = new THREE.Mesh(M.bary(new THREE.OctahedronGeometry(0.054, 0)), enamel);
+      eye.position.set(0.14 * s, 2.34, 0.427);
+      eye.scale.y = 1.5;
+      g.add(sail, boot, eye);
+      sleeves.push({ sail, boot, s });
     }
-    cloak.add(device);
-    g.add(cloak, head);
+    g.add(cloak, head, collar, lantern, crest);
     CH.R.scene.add(g);
     const sgeo = new THREE.BufferGeometry();
     sgeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(SCARF * 2 * 3), 3).setUsage(THREE.DynamicDrawUsage));
@@ -242,14 +249,23 @@
     const scarf = new THREE.Mesh(sgeo, smat);
     scarf.frustumCulled = false;
     CH.R.scene.add(scarf);
-    P.av = { g, cloak, head, scarf, trail: [] };
+    P.av = { g, cloak, head, scarf, seam, crest, sleeves, trail: [] };
     P.refreshScarf(); // A saved Aura or the Atlas can open before starting the walk.
     g.visible = false;
     scarf.visible = false;
   };
 
-  P.place = (x, z, yaw) => {
-    P.pos.set(x, CH.World.height(x, z) + 0.05, z);
+  P.place = (x, z, yaw, savedY) => {
+    let ground = CH.World.height(x, z);
+    if (Number.isFinite(savedY)) {
+      const top = CH.World.platformTop(x, z, savedY);
+      if (Number.isFinite(top) && top > ground && top <= savedY + 0.5) ground = top;
+    }
+    P.pos.set(x, ground + 0.05, z);
+    P.grounded = true;
+    P.gliding = false;
+    P.landing = null;
+    P.airTime = 0;
     P.vel.set(0, 0, 0);
     if (yaw !== undefined) P.yaw = P.facing = yaw;
     P.av.trail = [];
@@ -261,14 +277,38 @@
     scarfCols.length = 0;
     CH.REALMS.forEach((r) => {
       if (CH.Save.data.restored[r.id]) scarfCols.push(CH.col(r.glow));
+      const note = CH.Side.outcome(r.id);
+      if (note) scarfCols.push(CH.col(CH.realmById(note.hue).glow));
     });
     if (!scarfCols.length) scarfCols.push(CH.col('#ff8354'),CH.col('#ffcf81'));
+    const worn = CH.Keepsakes.worn();
+    CH.Keepsakes.refreshPin(worn);
+    if (worn) scarfCols.push(CH.col(CH.realmById(CH.Keepsakes.hue(worn.road,worn.k)).glow));
+    const hue = CH.Save.data.declared;
+    const r = CH.realmById(hue);
+    const tint = r ? CH.col(r.glow) : scarfCols[scarfCols.length - 1];
+    P.av.seam.uniforms.uColor.value.copy(tint);
   };
 
   const tmp = new V();
   const fwd = new V();
   const right = new V();
+  P.release = () => {
+    keys.clear();
+    P.mapPressed = P.interactPressed = P.chimePressed = P.journalPressed = false;
+    P.touchMove = P.padMove = null;
+    P.padJump = P.touchJump = P.jumpPress = false;
+    stick = null;
+    drag = null;
+    document.getElementById('h-stick').removeAttribute('style');
+    document.getElementById('h-knob').style.transform = '';
+    if (P.gliding) CH.Audio.glide(0);
+  };
   P.update = (dt, active) => {
+    if (!active) {
+      if (!P.camHold && !P.camInit) P.updateCamera(dt);
+      return;
+    }
     const s = CH.Save.settings;
     let mx = 0;
     let my = 0;
@@ -312,6 +352,7 @@
     const holding = keys.has('Space') || P.touchJump || P.padJump || (CH.flags.autoplay && P.airTime < 0.6);
     if (P.jumpPress && active) {
       if (P.grounded) {
+        P.landing = CH.Quest.foothold(P.pos);
         P.vel.y = JUMP;
         P.grounded = false;
         CH.Audio.jump();
@@ -329,6 +370,25 @@
       }
     }
     CH.Audio.glide(P.gliding ? 0.5 + Math.hypot(P.vel.x, P.vel.z) / 20 : 0);
+
+    if (P.landing) {
+      const { id, goal, lens } = P.landing;
+      const dx = goal.x - P.pos.x;
+      const dz = goal.z - P.pos.z;
+      const distance = Math.hypot(dx, dz);
+      const away = distance > 0.35 && want.x * dx + want.z * dz < -2 * distance;
+      if (away || CH.Quest.lens !== lens || CH.Quest.solved(id) || goal.on === false) {
+        P.landing = null;
+      } else {
+        // Aim the horizontal part of the arc for the descending crossing of
+        // the next ledge. Gravity, height checks and collision stay physical.
+        const disc = P.vel.y * P.vel.y + 2 * GRAVITY * (P.pos.y - goal.top);
+        const remaining = (P.vel.y + Math.sqrt(Math.max(0, disc))) / GRAVITY;
+        const duration = Math.max(dt, remaining, distance / RUN);
+        P.vel.x = dx / duration;
+        P.vel.z = dz / duration;
+      }
+    }
 
     /* move, keep out of deep water and inside the colliders */
     const ox = P.pos.x;
@@ -356,6 +416,11 @@
         P.landHard = Math.min(1, -P.vel.y / 18);
       }
       P.pos.y = ground;
+      if (P.landing) {
+        P.landing = null;
+        P.vel.x = 0;
+        P.vel.z = 0;
+      }
       P.vel.y = 0;
       P.grounded = true;
       P.airTime = 0;
@@ -377,12 +442,8 @@
         CH.Audio.step(Math.min(1, hs / RUN), realm ? realm.land : 'bridge');
       }
     }
-    /* the camera turns gently behind the walker when you are not steering it */
-    const t = CH.G.uTime.value;
-    if (active && hs > 2 && t - P.lastLook > 1.6 && !CH.flags.autoplay) {
-      const d = Math.atan2(Math.sin(P.facing - P.yaw), Math.cos(P.facing - P.yaw));
-      P.yaw += d * Math.min(1, dt * 0.8);
-    }
+    // Movement is camera relative. Rotating the camera towards a strafe each
+    // frame makes a held direction trace a circle, especially on a bridge.
     P.updateAvatar(dt, hs);
     if (!P.camHold) P.updateCamera(dt);
   };
@@ -434,14 +495,26 @@
     const squash = Math.exp(-P.landT * 12) * (0.1 + 0.12 * (P.landHard || 0));
     const stretch = !P.grounded && P.vel.y > 3 ? 0.07 : 0;
     av.cloak.scale.y = U.damp(av.cloak.scale.y, 1 - squash + stretch, 18, dt);
-    av.head.rotation.y = t * 0.8;
+    av.crest.rotation.z = Math.PI / 6 + Math.sin(t * 0.8) * 0.1 * calm;
+    av.head.rotation.y = Math.sin(t * 1.5) * 0.08 * calm;
+    av.seam.uniforms.uGlow.value = 1.45 + CH.G.uPulse.value * 0.42;
+    for (const { sail, boot, s } of av.sleeves) {
+      const phase = Math.sin(P.stride * Math.PI) * foot * s;
+      boot.position.z = P.grounded ? phase * Math.min(0.34, hs * 0.04) : -0.15;
+      boot.position.y = 0.25 + (P.grounded ? Math.max(0, phase) * 0.16 * Math.min(1, hs / 6) : 0);
+      sail.position.x = U.damp(sail.position.x, s * (P.gliding ? 1.05 : 0.54), 9, dt);
+      sail.rotation.z = U.damp(sail.rotation.z, s * (P.gliding ? 1.48 : 0.28 + phase * 0.06), 9, dt);
+      sail.scale.y = U.damp(sail.scale.y, P.gliding ? 1.28 : 0.8, 9, dt);
+      sail.position.z = -0.14 - Math.min(0.27, hs * 0.02) + phase * 0.1 * calm;
+    }
 
     /* scarf: a ribbon through the last positions of the neck */
     const neck = tmp.set(P.pos.x, P.pos.y + 1.95 + bob, P.pos.z);
     const tr = av.trail;
-    if (!tr.length || tr[0].distanceTo(neck) > 0.16) {
-      tr.unshift(neck.clone());
-      if (tr.length > SCARF) tr.pop();
+    // Take samples relative to the previous anchor, not the previous frame.
+    // Otherwise the ribbon never grows on a high-refresh display.
+    if (tr.length < 2 || tr[1].distanceTo(neck) > 0.18) {
+      tr.unshift(tr.length === SCARF ? tr.pop().copy(neck) : neck.clone());
     } else tr[0].copy(neck);
     const pos = av.scarf.geometry.attributes.position;
     const col = av.scarf.geometry.attributes.color;
@@ -455,7 +528,7 @@
       if (dir.lengthSq() < 1e-6) dir.set(Math.sin(P.facing), 0, Math.cos(P.facing));
       side.subVectors(cam, p).cross(dir).normalize();
       const k = i / (SCARF - 1);
-      const w = 0.16 * (1 - k * 0.85);
+      const w = 0.21 * (1 - k * 0.78);
       const slack = CH.Save.settings.reduceMotion ? 0 : Math.sin(t*3.6+i*.43)*.12*k;
       const sag = k*k*.48+slack;
       const wind = k*(.61+Math.max(0,1-hs/4)*.72);

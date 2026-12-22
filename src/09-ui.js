@@ -21,7 +21,10 @@
 
   UI.show = (id, opts) => {
     opts = opts || {};
+    if (UI.current === 's-hud' && id !== 's-hud') CH.Player.release();
+    if (UI.current === 's-reflect' && UI.cancelSpeech) UI.cancelSpeech();
     document.querySelectorAll('#ui .screen').forEach((s) => {
+      s.inert = s.id !== id;
       const keep = !!(opts.keep && opts.keep.includes(s.id));
       s.classList.toggle('on', s.id === id || keep);
     });
@@ -30,7 +33,9 @@
     if (!opts.noFocus) {
       const scr = $(id);
       const first = scr && scr.querySelector('.btn:not([hidden]):not([disabled]), .seg button, input');
-      if (first && !CH.flags.touch) setTimeout(() => first.focus({ preventScroll: true }), 30);
+      if (first && !CH.flags.touch) setTimeout(() => {
+        if (UI.current === id && first.isConnected) first.focus({ preventScroll: true });
+      }, 30);
     }
   };
 
@@ -86,10 +91,12 @@
       UI.setAccent(r ? r.ui : '#e9e6ff');
     });
     set('motes', s.region + ':' + s.motes, () => {
-      $('h-motes').innerHTML = s.region ? Array.from({ length: 5 }, (_, i) => '<i class="' + (i < s.motes ? 'on' : '') + '"></i>').join('') : '';
+      $('h-motes').innerHTML = s.region && !CH.Story.isStory(s.region) ? Array.from({ length: 5 }, (_, i) => '<i class="' + (i < s.motes ? 'on' : '') + '"></i>').join('') : '';
     });
     set('awake', s.awake, (v) => ($('h-restored').textContent = CH.t('awakeCount', { n: v })));
-    set('prompt', s.prompt ? s.prompt.text : '', (v) => {
+    const promptText = s.prompt ? s.prompt.text : '';
+    set('prompt', promptText + ':' + CH.Player.device + ':' + !!s.prompt?.action, () => {
+      const v = promptText;
       const el = $('h-prompt');
       el.hidden = !v;
       if (v) {
@@ -102,21 +109,69 @@
     UI.compass(s.yaw, s.marks);
   };
   /* compass: the 12 regions as letters of the Wheel, plus markers */
+  // Percentage positions resize with the strip. Reuse the few visible markers;
+  // turning the camera should not force layout or reparse a line of HTML each frame.
+  const compassPool = [];
   UI.compass = (yaw, marks) => {
     const strip = $('h-strip');
-    const w = strip.clientWidth || 300;
-    const span = Math.PI * 0.9;
-    let html = '';
-    const put = (ang, inner, cls, color) => {
-      let d = Math.atan2(Math.sin(ang - yaw), Math.cos(ang - yaw));
-      if (Math.abs(d) > span / 2) return;
-      const x = w / 2 - (d / span) * w;
-      html += cls === 'mark' ? '<span style="left:' + x.toFixed(1) + 'px;color:' + color + '">' + inner + '</span>' : '<b class="' + cls + '" style="left:' + x.toFixed(1) + 'px;background:' + color + ';color:' + color + '"></b>';
-    };
-    (marks || []).forEach((m) => put(m.angle, m.label || '', m.cls, m.color));
-    if (strip.dataset.marks !== html) {
-      strip.dataset.marks = html;
-      strip.innerHTML = html;
+    const span = Math.PI * .9;
+    let index = 0;
+    for (const mark of marks || []) {
+      const difference = Math.atan2(Math.sin(mark.angle-yaw),Math.cos(mark.angle-yaw));
+      if (Math.abs(difference) > span*.5) continue;
+      const tag = mark.cls === 'mark' ? 'SPAN' : 'B';
+      let slot = compassPool[index];
+      if (!slot || slot.node.tagName !== tag) {
+        const node = document.createElement(tag);
+        if (slot) strip.replaceChild(node,slot.node);
+        else strip.appendChild(node);
+        slot = compassPool[index] = {node};
+      }
+      const el = slot.node;
+      if (el.hidden) el.hidden=false;
+      const position = (50-100*difference/span).toFixed(2)+'%';
+      if (slot.position !== position) el.style.left = slot.position = position;
+      if (slot.colour !== mark.color) {
+        el.style.color = slot.colour = mark.color;
+        if (tag==='B') el.style.backgroundColor=mark.color;
+      }
+      const cls = tag === 'B' ? mark.cls || '' : '';
+      if (slot.cls !== cls) el.className = slot.cls = cls;
+      const label = mark.label === '&#9671;' ? '\u25c7' : mark.label || '';
+      if (tag === 'SPAN' && slot.label !== label) el.textContent = slot.label = label;
+      index++;
+    }
+    for (let i=index; i<compassPool.length; i++) {
+      if (!compassPool[i].node.hidden) compassPool[i].node.hidden=true;
+    }
+  };
+
+  UI.trail = (g, player) => {
+    const el = $('b-trail');
+    const shortcut = player.device === 'touch' ? '' : player.device === 'pad' ? 'RB' : 'R';
+    const id = g.text + shortcut + !!g.wheel;
+    if (lastHud.trail !== id) {
+      lastHud.trail = id;
+      el.hidden = false;
+      el.classList.toggle('wheel', !!g.wheel);
+      el.style.setProperty('--dest', g.color);
+      el.title = (g.wheel ? CH.t('routeMapKey') : CH.t('routeFace')) + (shortcut ? ' · ' + shortcut : '');
+      el.setAttribute('aria-label', el.title + ': ' + g.text);
+      $('h-dest').textContent = g.text;
+      $('h-orient').textContent = shortcut;
+      $('h-orient').hidden = !shortcut;
+    }
+    const dx = g.x - player.pos.x;
+    const dz = g.z - player.pos.z;
+    const dist = g.wheel ? '' : Math.round(Math.hypot(dx, dz)) + ' m';
+    if (lastHud.dist !== dist) {
+      lastHud.dist = dist;
+      $('h-distance').textContent = dist;
+    }
+    const angle = g.wheel ? 0 : Math.round((player.yaw - Math.atan2(dx, dz)) * 180 / Math.PI);
+    if (lastHud.bearing !== angle) {
+      lastHud.bearing = angle;
+      el.querySelector('svg').style.transform = 'rotate(' + angle + 'deg)';
     }
   };
 
@@ -167,12 +222,18 @@
       ctx.font = '600 22px Unbounded, sans-serif';
       ctx.textAlign = 'center';
       ctx.fillText(r.numeral, c + Math.sin(r.angle) * (W.coastR - 30) * k, c - Math.cos(r.angle) * (W.coastR - 30) * k + 8);
-      /* found motes as small dots by the shrine */
-      const n = CH.Save.moteCount(r.id);
-      for (let m = 0; m < 5; m++) {
+      const { n, total, story } = CH.Game.roadProgress(r);
+      if (story) {
+        ctx.strokeStyle = r.ui;
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.arc(sx, sy, 15, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      for (let m = 0; m < total; m++) {
         ctx.fillStyle = m < n ? r.ui : 'rgba(255,255,255,0.25)';
         ctx.beginPath();
-        ctx.arc(sx + (m - 2) * 11, sy + 18, 3.2, 0, Math.PI * 2);
+        ctx.arc(sx + (m - (total - 1) / 2) * 11, sy + 26, 3.2, 0, Math.PI * 2);
         ctx.fill();
       }
     });
@@ -201,9 +262,31 @@
     ctx.restore();
     const awakeN = CH.Save.restoredCount();
     $('mp-title').textContent = CH.t('awakeCount', { n: awakeN });
-    $('mp-line').textContent = CH.t('mapLine');
-    $('mp-list').innerHTML = CH.REALMS.map((r) => '<li><i style="background:' + (CH.Save.data.restored[r.id] ? r.main : 'transparent') + ';border:1.5px solid ' + r.ui + '"></i><b>' + r.name + '</b> ' + CH.Save.moteCount(r.id) + '/5</li>').join('');
-    UI.show('s-map');
+    $('mp-line').textContent = CH.t(CH.Side.echoCount() ? 'echoMapHint' : 'mapRoads');
+    const list = $('mp-list');
+    list.replaceChildren();
+    for (const r of CH.REALMS) {
+      const { story, n, total, awake } = CH.Game.roadProgress(r);
+      const li = document.createElement('li');
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.dataset.road = r.id;
+      b.className = 'road' + (story ? ' story' : '') + (awake ? ' awake' : '');
+      b.style.setProperty('--hue', r.ui);
+      const echo = CH.Save.data.echoes[r.id];
+      const count = echo ? CH.t('echoLinked') : awake ? CH.t('routeAwake') : n + '/' + total;
+      b.innerHTML = '<i></i><b>' + r.name + '</b><span>' + count + '</span>';
+      const status = echo ? CH.t('echoHome', { place: CH.Side.echoes[r.id].place[CH.lang()] })
+        : awake ? CH.t('routeAwake') : CH.t(story ? 'routeStone' : 'routeMote', { n, m: total });
+      b.setAttribute('aria-label', r.name + ' · ' + status);
+      b.title = r.numeral + ' · ' + r.name + ' · ' + status;
+      b.addEventListener('click', () => CH.Game.travel(r.id));
+      li.appendChild(b);
+      list.appendChild(li);
+    }
+    UI.show('s-map', { noFocus: true });
+    $('s-map').scrollTop = 0;
+    if (!CH.flags.touch) $('b-map-back').focus({ preventScroll: true });
   };
 
   /* ---------- intro card ---------- */
@@ -225,54 +308,14 @@
   };
 
   /* ---------- reflection ---------- */
-  UI.reflect = (realm, onAnswer) => {
-    UI.show('s-reflect', { noFocus: true });
-    $('rf-note').textContent = CH.t('reflectNote');
-    $('rf-question').classList.remove('status');
-    $('rf-glyph').innerHTML = CH.glyph(realm.id);
-    $('rf-name').textContent = realm.name + ' · ' + CH.lore(realm.id, 'epithet');
-    const speech = CH.lore(realm.id, 'speech');
-    const el = $('rf-speech');
-    const q = $('rf-question');
-    const ans = $('rf-answers');
-    el.textContent = '';
-    q.classList.remove('on');
-    q.textContent = CH.lore(realm.id, 'question');
-    ans.innerHTML = '';
-    const words = speech.split(' ');
-    let i = 0;
-    const showAnswers = () => {
-      clearInterval(UI.typeTimer);
-      el.textContent = speech;
-      q.classList.add('on');
-      if (ans.childElementCount) return;
-      CH.LORE[realm.id].answers.forEach((a, k) => {
-        const b = document.createElement('button');
-        b.className = 'btn';
-        b.innerHTML = '<b>' + String.fromCharCode(65 + k) + '</b><span></span>';
-        b.querySelector('span').textContent = a[0][CH.lang()];
-        b.addEventListener('click', () => {
-          CH.Audio.ui('select');
-          onAnswer(k);
-        });
-        ans.appendChild(b);
-      });
-      if (!CH.flags.touch) setTimeout(() => ans.firstChild && ans.firstChild.focus(), 30);
-    };
-    clearInterval(UI.typeTimer);
-    UI.typeTimer = setInterval(() => {
-      if (i >= words.length) {
-        clearInterval(UI.typeTimer);
-        setTimeout(showAnswers, 500);
-        return;
-      }
-      el.textContent += (i ? ' ' : '') + words[i++];
-      CH.Audio.word();
-    }, CH.flags.speed > 1 ? 10 : 90);
-    $('s-reflect').onclick = (e) => {
-      if (!e.target.closest('button')) showAnswers();
-    };
-  };
+  UI.reflect = (realm, onAnswer) => UI.panel({
+    glyph: realm.id,
+    speaker: realm.name + ' · ' + CH.lore(realm.id, 'epithet'),
+    text: CH.lore(realm.id, 'speech'),
+    question: CH.lore(realm.id, 'question'),
+    choices: CH.LORE[realm.id].answers.map((a, value) => ({ text: a[0][CH.lang()], value })),
+    onChoose: onAnswer,
+  });
 
   /* ---------- settings ---------- */
   const SEGS = {
@@ -377,6 +420,13 @@
     ctx.globalAlpha = 1;
     ctx.textAlign = 'center';
     ctx.fillStyle = 'rgba(255,255,255,0.78)';
+    const kept = CH.Keepsakes.worn();
+    if (kept) {
+      CH.Keepsakes.drawSeal(ctx,kept,cx,cy,105);
+      ctx.font = '500 28px Figtree, sans-serif';
+      ctx.fillStyle = '#fff1c7';
+      ctx.fillText(kept.memory.title[L],cx,570,W-100);
+    }
     ctx.font = '600 30px Unbounded, sans-serif';
     ctx.fillText(CH.t('cardTitle').toUpperCase().split('').join(String.fromCharCode(8202)), cx, 640);
     ctx.fillStyle = '#ffffff';
@@ -412,7 +462,36 @@
     $('au-name').textContent = top.name;
     $('au-second').textContent = CH.lore(top.id, 'epithet') + ', ' + CH.t('auraWith', { name: sec.name });
     $('au-desc').textContent = CH.lore(top.id, 'aura');
+    const kept = CH.Keepsakes.worn();
+    const caption = $('au-kept');
+    caption.textContent = kept ? CH.t('ksCard',{item:kept.memory.title[CH.lang()]}) : '';
+    caption.hidden = !kept;
     $('au-traits').textContent = CH.LORE[top.id].traits[CH.lang()].join(' · ');
+    // Quote an actual choice, then one unchosen answer to that same moment.
+    // Prefer an alternative tied to the secondary colour, not a 'better' answer.
+    const K = CH.Colours;
+    const thread = $('au-thread');
+    thread.open = false;
+    thread.hidden = true;
+    const evidence = CH.Story.acts().map((act) => {
+      const m = K.MOMENTS[act.i];
+      const option = m && m.o[act.k];
+      const weight = option && option.tags[res.top];
+      if (!weight) return null;
+      const alternatives = m.o.filter((o) => o !== option);
+      alternatives.sort((a, b) => (b.tags[res.second] || 0) - (a.tags[res.second] || 0));
+      const other = alternatives[0];
+      if (!other) return null;
+      const priority = weight + (other.tags[res.second] || 0) + (act.i >= 3 ? 1 : 0);
+      return { m, option, other, priority };
+    }).filter(Boolean).sort((a, b) => b.priority - a.priority)[0];
+    if (evidence) {
+      const lang = CH.lang();
+      const { m, option, other } = evidence;
+      $('au-why').textContent = m.at[lang] + ' · ' + m.q[lang] + '  “' + option.t[lang] + '”';
+      $('au-try').textContent = other.t[lang];
+      thread.hidden = false;
+    }
     const draw = () => UI.drawAura(res);
     if (document.fonts && document.fonts.load) {
       Promise.all([document.fonts.load('300 112px Unbounded'), document.fonts.load('400 38px Figtree')]).then(draw, draw);
@@ -421,6 +500,7 @@
     $('b-ferry').hidden = !CH.Save.data.finale;
     if (CH.Side) CH.Side.fitButtons();
     UI.show('s-aura');
+    $('s-aura').scrollTop = 0;
   };
   UI.saveAura = () => {
     const cv = $('aura-card');
@@ -461,7 +541,7 @@
     // The previous panel stays visible below a confirmation. Only the top panel owns focus.
     const scr = $(UI.current);
     if (!scr || !scr.classList.contains('on')) return [];
-    return Array.from(scr.querySelectorAll('button, input')).filter((el) => !el.hidden && !el.disabled && el.offsetParent !== null);
+    return Array.from(scr.querySelectorAll('button, input, summary')).filter((el) => !el.hidden && !el.disabled && el.offsetParent !== null);
   };
   UI.nav = (dir) => {
     const els = focusables();
@@ -474,7 +554,7 @@
   };
   UI.activate = () => {
     const el = document.activeElement;
-    if (el && el.tagName === 'BUTTON' && $(UI.current)?.contains(el) && !el.disabled && el.offsetParent !== null) el.click();
+    if (el && ['BUTTON', 'SUMMARY'].includes(el.tagName) && $(UI.current)?.contains(el) && !el.disabled && el.offsetParent !== null) el.click();
   };
   UI.padMenu = (p) => {
     if (UI.current === 's-hud' || CH.Game.state === 'explore') return;
@@ -489,7 +569,8 @@
         } else UI.nav(p.left ? -1 : 1);
       }
     }
-    if (p.a) UI.activate();
+    if (p.a && UI.current === 's-reflect' && !$('rf-answers').childElementCount) $('s-reflect').click();
+    else if (p.a) UI.activate();
     if (p.b) CH.Game.back();
   };
   document.addEventListener('keydown', (e) => {
@@ -506,8 +587,9 @@
       e.preventDefault();
     } else if (e.code === 'Escape' || e.code === 'Backspace') {
       if (e.target && e.target.tagName === 'INPUT' && e.code === 'Backspace') return;
-      CH.Game.back();
+      if (!e.repeat) CH.Game.back();
       e.preventDefault();
+      e.stopPropagation();
     }
   });
 })();

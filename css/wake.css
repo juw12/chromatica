@@ -164,7 +164,6 @@
 }
 #s-hud #h-tut {background:linear-gradient(90deg,transparent,#050c1cdb 12%,#050c1cdb 88%,transparent);border:0;color:#fff7df;text-shadow:0 1px 3px #091327}
 #s-hud #h-prompt {background:#071128e6;border:1px solid #ffc979aa;box-shadow:0 2px 14px #0307177a;border-radius:2px}
-#s-hud #star-direction {background:#08132bcd;border:1px solid #b7caec4f;color:#ffde9f;padding:5px 11px}
 #s-hud #h-tut,#s-hud #h-prompt {bottom:calc(11vh + var(--sab))}
 #s-hud #h-prompt:not([hidden]) ~ #h-tut {display:none}
 #s-pause .panel {background:#071127ee;border:1px solid #97b2ce4a;border-top:2px solid #fbd291}
@@ -184,7 +183,7 @@
   #wake-target {font-size:14px}
   #wake-song {top:88px}
   #wake-echo {top:calc(130px + var(--sat))}
-  #s-hud #h-tut,#s-hud #h-prompt {bottom:calc(180px + var(--sab))}
+  #s-hud #h-tut,#s-hud #h-prompt {bottom:calc(194px + var(--sab))}
   #s-hud #h-toast.on {top:calc(152px + var(--sat));width:min(96vw,490px);font-size:14px}
   #s-hud #h-tut {font-size:15px;max-width:87vw}
 }
@@ -201,8 +200,8 @@
   #s-helm #wake-helm {bottom:calc(88px + var(--sab))}
 }
 
-/* Put the active Lens and the waypoint on opposite sides of the same row.
-   The direction label stays readable when the Cerulean Lens has a long subtitle. */
+/* Put the active Lens and the trail on opposite sides of the same row.
+   The trail stays readable when the Cerulean Lens has a long subtitle. */
 @media (max-width:900px) {
   #s-hud .hud-tr {gap:4px;right:calc(8px + var(--sar));top:calc(8px + var(--sat))}
   #s-hud .hud-tl {left:calc(10px + var(--sal));top:calc(10px + var(--sat))}
@@ -211,8 +210,8 @@
   #s-hud #h-motes {margin-top:6px;gap:5px}
   #s-hud #h-motes i {height:9px;width:9px}
   #s-hud #h-compass {top:calc(55px + var(--sat));width:min(78vw,360px);height:25px}
-  #s-hud #b-lens,#s-hud #star-direction {top:calc(86px + var(--sat));transform:none;margin:0;position:fixed}
-  #s-hud #star-direction {left:auto;right:calc(10px + var(--sar));width:auto;max-width:calc(49vw - 10px - var(--sar));min-height:44px;font-size:13px;padding:5px 8px;gap:6px;white-space:normal;line-height:1.2}
+  #s-hud #b-lens,#s-hud #b-trail {top:calc(86px + var(--sat));transform:none;margin:0;position:fixed}
+  #s-hud #b-trail {left:auto;right:calc(10px + var(--sar));max-width:calc(49vw - 10px - var(--sar));font-size:13px;padding:5px 10px;gap:7px}
   #s-hud #b-lens {left:calc(10px + var(--sal));padding:4px 7px;column-gap:5px;max-width:calc(49vw - 10px - var(--sal))}
   #s-hud #b-lens .lname,#s-hud #b-lens .lsub {font:600 12px/1.18 var(--body);letter-spacing:0;white-space:normal;text-transform:none}
   #s-hud #b-lens .lsub {font-weight:500;gap:4px}
@@ -224,7 +223,7 @@
 @media (min-aspect-ratio:87/100) and (max-width:900px) {
   #s-hud #h-compass {top:calc(13px + var(--sat));left:43%;width:min(32vw,255px)}
   #s-hud #b-lens {top:calc(49px + var(--sat))}
-  #s-hud #star-direction {top:calc(58px + var(--sat))}
+  #s-hud #b-trail {top:calc(58px + var(--sat))}
   #s-hud #h-toast.on {top:calc(107px + var(--sat));line-height:1.28;max-width:68vw;padding-block:4px}
 }
 @media (min-width:901px) and (max-width:1110px) {
@@ -233,7 +232,7 @@
   #s-hud #h-compass {width:36vw}
 }
 @media(max-height:630px) and (max-aspect-ratio:87/100) {
-  #s-hud #h-tut,#s-hud #h-prompt {bottom:calc(153px + var(--sab));font-size:14px;line-height:1.24;padding:6px 9px}
+  #s-hud #h-tut,#s-hud #h-prompt {bottom:calc(190px + var(--sab));font-size:14px;line-height:1.24;padding:6px 9px}
 }
 
 /* preview.7 — a steering cue sized from the screen, a miss that says which side,

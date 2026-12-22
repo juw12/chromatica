@@ -28,7 +28,7 @@
       K.CHAPTERS[ch].forEach((mi, n) => {
         const r = 150 + n * 30;
         const side = n % 2 ? 1 : -1;
-        const a = realm.angle + side * Math.atan(7 / r);
+        const a = realm.angle + side * Math.atan(4 / r);
         const x = Math.sin(a) * r;
         const z = Math.cos(a) * r;
         const y = CH.World.height(x, z);
@@ -46,9 +46,10 @@
   Story.update = (dt, pos) => {
     const t = CH.G.uTime.value;
     let near = null;
+    const next = STORY_REGIONS.map(Story.next);
     Story.stones.forEach((s) => {
       const done = Story.done(s.mi);
-      const active = !done && Story.next(s.ch) === s.mi;
+      const active = !done && next[STORY_REGIONS.indexOf(s.ch)] === s.mi;
       const u = s.mesh.material.uniforms;
       u.uGlow.value = done ? 0.9 : active ? 2.4 + Math.sin(t * 3) * 0.6 : 0.5;
       u.uFres.value = active ? 1.4 : 0.5;
@@ -85,6 +86,24 @@
     const q = $('rf-question');
     const ans = $('rf-answers');
     el.textContent = '';
+    const screen = $('s-reflect');
+    screen.classList.toggle('field-view', !!o.fieldTitle);
+    const title=$('rf-object');
+    title.hidden=!o.fieldTitle;
+    title.textContent=o.fieldTitle || '';
+    const box = screen.querySelector('.dialog');
+    box.scrollTop = 0;
+    $('rf-reader').textContent = o.text;
+    screen.focus({ preventScroll: true });
+    let active = true;
+    let ready = false;
+    let hold;
+    CH.UI.cancelSpeech = () => {
+      active = false;
+      clearInterval(CH.UI.typeTimer);
+      clearTimeout(hold);
+      screen.onclick = null;
+    };
     $('rf-note').textContent = o.note || CH.t('reflectNote');
     if (o.status) q.innerHTML = o.status;
     else q.textContent = o.question || '';
@@ -95,7 +114,9 @@
     const words = o.text.split(' ');
     let i = 0;
     const showChoices = () => {
-      if (CH.UI.panelToken !== token) return;
+      if (CH.UI.panelToken !== token || !active || ready) return;
+      ready = true;
+      clearTimeout(hold);
       clearInterval(CH.UI.typeTimer);
       el.textContent = o.text;
       q.classList.add('on');
@@ -110,12 +131,14 @@
         if (key !== undefined && key !== null) b.dataset.v = String(key);
         b.addEventListener('click', (e) => {
           e.stopPropagation();
+          if (!active) return;
+          CH.UI.cancelSpeech();
           CH.Audio.ui('select');
           o.onChoose(c.value);
         });
         ans.appendChild(b);
       });
-      if (!CH.flags.touch) setTimeout(() => ans.firstChild && ans.firstChild.focus(), 30);
+      if (!CH.flags.touch && ans.firstChild) ans.firstChild.focus({ preventScroll: true });
     };
     clearInterval(CH.UI.typeTimer);
     $('s-reflect').onclick = (e) => {
@@ -129,32 +152,26 @@
     CH.UI.typeTimer = setInterval(() => {
       if (i >= words.length) {
         clearInterval(CH.UI.typeTimer);
-        CH.UI.choiceTimer = setTimeout(showChoices, 350);
+        hold = CH.UI.choiceTimer = setTimeout(showChoices, 350);
         return;
       }
       el.textContent += (i ? ' ' : '') + words[i++];
       CH.Audio.word();
     }, CH.flags.speed > 1 ? 10 : 70 / speed);
-    $('s-reflect').onclick = (e) => {
-      if (!e.target.closest('button')) showChoices();
-    };
   };
 
   /* number keys choose an answer in any dialogue: 1 is the first */
   window.addEventListener('keydown', (e) => {
     if (CH.UI.current !== 's-reflect' || e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
     const n = Number(e.key);
-    if (!(n >= 1 && n <= 9)) return;
     const ans = $('rf-answers');
-    if (!ans.childElementCount) {
-      $('s-reflect').click();
-      return;
-    }
-    const b = ans.children[n - 1];
-    if (b) {
-      e.preventDefault();
-      b.click();
-    }
+    const digit = n >= 1 && n <= 9;
+    const skip = e.key === 'Enter' || e.code === 'Space';
+    if (!digit && !(skip && !ans.childElementCount)) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    if (!ans.childElementCount) $('s-reflect').click();
+    else if (digit && ans.children[n - 1]) ans.children[n - 1].click();
   });
 
   /* play one moment: record the act and any trust, then continue */
@@ -203,6 +220,7 @@
         choices: K.COLOURS.map((c) => ({ text: c.name, value: c.id, dot: c.hex })).concat([{ text: CH.t('unsure'), value: null }]),
         onChoose: (v) => {
           CH.Save.data.declared = v;
+          CH.Save.data.declaredOnce = true;
           CH.Save.save();
           step(0);
         },
@@ -218,7 +236,7 @@
       }
       Story.play(list[n], () => step(n + 1));
     };
-    if (CH.Save.data.declared === null && !Story.acts().length) declare();
+    if (!CH.Save.data.declaredOnce && CH.Save.data.declared === null && !Story.acts().length) declare();
     else step(K.CHAPTERS.prism.findIndex((i) => !Story.done(i)));
   };
 

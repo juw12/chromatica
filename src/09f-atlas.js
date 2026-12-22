@@ -106,21 +106,6 @@
       gem.position.set(0.93 * Math.sin(a), 2.35 + 0.12 * Math.cos(a + time), 0.93 * Math.cos(a));
     });
   }
-  function direction(pos, marks, angle) {
-    const el = $('star-direction');
-    const dest = CH.Harbours.target(pos) || CH.Side.guide(pos) || CH.Wake.bearing(pos);
-    el.hidden = !dest;
-    if (!dest) return;
-    const pt = dest;
-    const a = angle(pt.x, pt.z);
-    const d = a - CH.Player.yaw;
-    const m = Math.round(Math.hypot(pt.x - pos.x, pt.z - pos.z));
-    marks.push({ angle: a, cls: 'mark', label: '&#10022;', color: dest.tint });
-    const caption = dest.title + ' · ' + m + ' m';
-    if (el.lastElementChild.textContent !== caption) el.lastElementChild.textContent = caption;
-    el.firstElementChild.style.transform = 'rotate(' + (-d).toFixed(3) + 'rad)';
-  }
-
   const axisNames = [
     [['Act', 'Bertindak'], ['Observe', 'Amati']],
     [['Structure', 'Susunan'], ['Imagination', 'Imajinasi']],
@@ -389,5 +374,5 @@
       else if (CH.Game.state === 'explore') open();
     });
   }
-  CH.Atlas = { open, close, bind, check, badges, earned, bearings, alternative, buildCrown, moveCrown, direction };
+  CH.Atlas = { open, close, bind, check, badges, earned, bearings, alternative, buildCrown, moveCrown };
 })();

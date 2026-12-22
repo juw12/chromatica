@@ -25,7 +25,7 @@
       perf.fast = 0;
       if (perf.slow >= 2) {
         perf.slow = 0;
-        if (CH.R.dyn > 0.8) {
+        if (CH.R.dyn > 0.8 && CH.R.dprFor(.8) < CH.R.dpr - .001) {
           CH.R.dyn = 0.8;
           CH.R.resize();
         } else if (i < order.length - 1) {
@@ -50,9 +50,14 @@
   let lastPortrait = -Infinity;
   let previousFrame = '';
   CH.on('resize', () => { previousFrame = ''; });
+  let lastRender = 0;
   function frame(ts) {
     requestAnimationFrame(frame);
-    const dt = last ? Math.min(0.05, Math.max(0.001, (ts - last) / 1000)) : 1 / 60;
+    if (document.hidden) {
+      last = 0;
+      return;
+    }
+    const dt = last ? Math.min(0.12, Math.max(0.001, (ts - last) / 1000)) : 1 / 60;
     last = ts;
     if (CH.Game.state === 'ferry') {
       CH.Game.ferry?.pad(CH.Player.pollPad());
@@ -107,9 +112,17 @@
     const ph = beat - Math.floor(beat);
     CH.G.uPulse.value = Math.exp(-ph * 7);
     const t0 = performance.now();
-    CH.Game.update(dt);
+    // Short physics steps preserve jumping at lower frame rates. The clock
+    // still advances only once per animation frame, even after a tab switch.
+    const steps = CH.Game.state === 'explore' ? Math.ceil(dt / 0.0334) : 1;
+    for (let i = 0; i < steps; i++) CH.Game.update(dt / steps);
     const t1 = performance.now();
-    CH.R.render(CH.Nightjar.view);
+    // Menus cover a world at rest: a dozen frames a second is enough behind them.
+    const resting = ['paused', 'map', 'journal', 'mirror', 'settings', 'about', 'aura'].includes(CH.Game.state);
+    if (!resting || ts - lastRender >= 80) {
+      CH.R.render(CH.Nightjar.view);
+      lastRender = ts;
+    }
     const t2 = performance.now();
     const t3 = performance.now();
     const sp = perf.split || (perf.split = { update: 0, render: 0, hud: 0, n: 0 });
@@ -151,6 +164,7 @@
     CH.Waystars.build(CH.World.group);
     CH.Harbours.restore();
     CH.Lanterns.build(CH.World.group);
+    CH.Keepsakes.build(CH.World.group);
     CH.Player.init();
     CH.Atlas.buildCrown();
     CH.Atlas.bind();

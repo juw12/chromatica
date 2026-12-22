@@ -2,8 +2,8 @@
 (() => {
   'use strict';
   const CH = window.CH = window.CH || {};
-  CH.VERSION = '4.0.0-preview.7';
-  CH.BUILD = 24;
+  CH.VERSION = '4.0.0-preview.8';
+  CH.BUILD = 25;
 
   const U = CH.U = {
     clamp: (v, a, b) => (v < a ? a : v > b ? b : v),
@@ -95,6 +95,11 @@
     finale: false,
     seconds: 0,
     prologue: false,
+    declaredOnce: false,
+    trail: null,
+    restingLens: null,
+    echoes: {},
+    listening: {},
     declared: null,
     acts: [],
     trust: { bara: 20, tirta: 20, kasih: 20 },
@@ -116,6 +121,7 @@
     runs: 1,
     lastAura: null,
     fit: null,
+    keepsake: null,
     lensSwitches: 0,
     lensUsed: {},
     havens: {},
@@ -138,7 +144,7 @@
     if (!raw) return null;
     let parsed;
     try { parsed=JSON.parse(raw); } catch { return null; }
-    if (!isRecord(parsed) || parsed.v!==2 || !isRecord(parsed.settings) || typeof parsed.started!=='boolean') return null;
+    if (!isRecord(parsed) || (parsed.v ?? 2)!==2 || !isRecord(parsed.settings) || typeof parsed.started!=='boolean') return null;
     const base=defaults();
     const d={};
     for (const [key,fallback] of Object.entries(base)) {
@@ -163,7 +169,9 @@
     settings.lensStrength=U.clamp(settings.lensStrength,0,2);
     settings.textSpeed=U.clamp(settings.textSpeed,0,4);
     d.settings=settings;
-    if (!['ember','cerulean','rose'].includes(d.roadPin)) d.roadPin=null;
+    const lens=v=>['ember','cerulean','rose'].includes(v);
+    if (!lens(d.roadPin)) d.roadPin=null;
+    if (!lens(d.restingLens)) d.restingLens=null;
     if (!Number.isInteger(d.bridgeNotes) || d.bridgeNotes < 0 || d.bridgeNotes > 7) d.bridgeNotes=0;
     const {MOMENTS,IDS}=CH.Colours;
     const ids=new Set();
@@ -173,6 +181,7 @@
     }
     if (d.pos!==null && (!Array.isArray(d.pos) || d.pos.length!==3 || !d.pos.every(Number.isFinite) || Math.hypot(d.pos[0],d.pos[2])>650)) return null;
     if (d.declared!==null && !IDS.includes(d.declared)) return null;
+    if (d.trail!=='prism' && !IDS.includes(d.trail)) d.trail=null;
     if (Object.values(d.motes).some(a=>!Array.isArray(a)) || Object.values(d.encSeen).some(a=>!Array.isArray(a))) return null;
     if (Object.values(d.side).some(v=>!isRecord(v)) || (d.side.map?.marks && !Array.isArray(d.side.map.marks))) return null;
     for (const result of [d.aura,d.lastAura]) {
@@ -181,8 +190,8 @@
     for (const who of Object.keys(base.trust)) {
       if (!Number.isFinite(d.trust[who])) d.trust[who]=base.trust[who];
     }
-    d.lenses=d.lenses.filter(l=>['ember','cerulean','rose'].includes(l));
-    d.storyOrder=d.storyOrder.filter(ch=>['ember','cerulean','rose'].includes(ch));
+    d.lenses=d.lenses.filter(lens);
+    d.storyOrder=d.storyOrder.filter(lens);
     return d;
   }
   const Save = (CH.Save = {

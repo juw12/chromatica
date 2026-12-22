@@ -1,5 +1,5 @@
-/* Chromatica offline worker: network first for pages, cache first for everything else. */
-const CACHE = 'chromatica-24';
+/* One coherent build at a time. Never reclaim another project’s cache on a shared origin. */
+const CACHE = 'chromatica-25';
 const SHELL = [
   './',
   'index.html',
@@ -20,6 +20,7 @@ const SHELL = [
   'src/09c-quest.js',
   'src/09d-bell.js',
   'src/09d-side.js',
+  'src/09e-keepsakes.js',
   'src/09e-waystars.js',
   'src/09f-atlas.js',
   'src/09g-harbours.js',
@@ -44,31 +45,35 @@ const SHELL = [
   'fonts/Figtree.woff2',
   'icons/icon-192.png',
   'icons/icon-512.png',
+  'icons/icon-maskable-512.png',
   'icons/apple-touch-icon.png',
   'manifest.webmanifest',
   'versions.json'
 ];
-self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
+const files = new Set(SHELL.map((path) => new URL(path, self.registration.scope).href));
+self.addEventListener('install', (event) => {
+  // Let an existing client finish on its own worker. addAll commits atomically.
+  const requests = Array.from(files, (url) => new Request(url, { cache: 'reload' }));
+  event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(requests)));
 });
-self.addEventListener('activate', (e) => {
-  e.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
+self.addEventListener('activate', (event) => {
+  event.waitUntil((async () => {
+    const names = await caches.keys();
+    for (const name of names) {
+      if (name !== CACHE && /^chromatica-\d+$/.test(name)) await caches.delete(name);
+    }
+    await self.clients.claim();
+  })());
 });
-self.addEventListener('fetch', (e) => {
-  const req = e.request;
-  if (req.method !== 'GET') return;
-  const isPage = req.mode === 'navigate' || req.url.endsWith('.json');
-  if (isPage) {
-    e.respondWith(fetch(req).then((res) => {
-      const copy = res.clone();
-      caches.open(CACHE).then((c) => c.put(req, copy));
-      return res;
-    }).catch(() => caches.match(req).then((r) => r || caches.match('index.html'))));
-  } else {
-    e.respondWith(caches.match(req).then((r) => r || fetch(req).then((res) => {
-      const copy = res.clone();
-      caches.open(CACHE).then((c) => c.put(req, copy));
-      return res;
-    })));
-  }
+self.addEventListener('fetch', (event) => {
+  const request = event.request;
+  if (request.method !== 'GET') return;
+  const url = new URL(request.url);
+  // Preserve query parameters in the address bar, not in the cache key.
+  url.search = '';
+  if (!files.has(url.href)) return;
+  event.respondWith((async () => {
+    const cache = await caches.open(CACHE);
+    return (await cache.match(url.href)) || fetch(request);
+  })());
 });

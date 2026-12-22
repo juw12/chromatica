@@ -290,6 +290,12 @@ The moments are written and tagged in `lab/m0.html`: 3 in the prologue and 6 in 
 
 Results come back as the "copy my result" text, so no server and no tracking are needed.
 
+For the first full walk, avoid steering the player toward a particular bridge or colour. Note the last thing they
+saw before they asked for help, whether they switched Lenses without a second hint, and whether the tower's
+landing felt like their own jump. Keep voluntary restarts separate from continuing the same save. Include
+unfinished sessions and skipped fit ratings in the denominator notes; do not rate them on the player's behalf.
+
+
 ---
 
 ## 9. Milestones
@@ -364,3 +370,11 @@ black blocks.
 
 **Not built, by D9 or by choice:** combat, inventory, economy, voice, online features; a hold-and-release Lens ring
 (D13). The next step is the M4 playtest with people.
+
+## What remains (3.9, a new game-design proposal)
+
+The first choice on each story road now leaves a physical memento beyond the stone, not a second personality score. In Emberfall a place in the shift, water and shade, a question or a joke can leave a spare apron, a shelter with cups, a broken clock or a set of wind chimes. Cerulean and Rose have their own four outcomes. The objects are fictional narrative proposals, not recovered definitions of the twelve colours. A witness remembers something specific that happened, not a moral judgement on the player.
+
+The player walks to inspect the object, can pin or return it, and can carry only one at once. Pinning changes the cloak, chime and the seal on the shareable card. It does not change affinities, compatibility, trust or finale eligibility. The actual story answer controls the object, including when continuing from 3.8; the only new save field is the chosen road and option for the pin. The Journal keeps all outcomes from this journey. Always test the path without accepting the optional interaction.
+
+Accessibility: the twelve objects have distinct geometry, a readable name, a witness line in both supported languages and individual four-note contours. A short trail of non-solid footlights works even without sound. It stops before unsafe terrain; it is an orientation aid, not a claim that a straight line reaches every goal. A close-up is voluntary; Back or Keep walking restores the camera. On a first-time playtest ask, without naming the feature, what changed as a result of the first road decision.

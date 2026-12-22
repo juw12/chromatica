@@ -36,6 +36,29 @@ is saved on the device. Works offline.
 **Play it now: [juw12.github.io/chromatica](https://juw12.github.io/chromatica/)** (any browser, phone or computer;
 best with headphones).
 
+## What remains · 3.9
+
+At the first story stone, pay attention to what you choose. A few steps further on, someone has left a place changed by it. Give a worker shade and there are two cups under a little shelter. Give two families a place to eat and two different bowls stand on the same table. There are twelve distinct keepsakes across the three roads; each playthrough shows only the ones that follow from your answers.
+
+Approach one and listen. **Pin** it to carry its four-note call, or leave it there. **Chime** (F, the touch chime, or X on a controller) lights a short stretch of safe ground without turning the camera. A pin changes the sound and the mark engraved on the Aura card, never the personality calculation. Return to exchange it or put it back. No keepsake is required for the ending; old story answers work, too.
+
+![A cup in the shade: a witness beside the shelter your action left on the road.](docs/media/keepsake.jpg)
+
+## Your first walk
+
+Choose whichever bridge sounds right. Walk straight ahead to the first stone, then listen with **E** or tap its
+prompt. The arrow on the trail turns with you; **R** faces the next step. **M** opens the Wheel. Choose any bridge
+to start at its foot, or go home to the Prism. Story roads count six stones each, not motes. When the trail asks
+you to look, use the named Lens; the climb may need a different one. When the trail says **Jump**, release the
+stick and jump once per step. You can steer away to leave the guided arc. Your declared colour is a guess, not a class.
+
+**Echoes are optional.** Wake any of the other nine spirits with five motes, then walk beyond the shrine. Listen,
+carry the note, and walk to the diamond or the ring. Interacting there decides which story remains. The Wheel now
+returns you to this place, a second colour enters your scarf, and your Journal remembers the result. The action can
+count toward your Aura, within the same small-act cap as other side stories. There is no correct personality.
+
+![At Sunrise Gate, the Wanderer can carry a note to a diamond or a ring.](docs/media/echoes.jpg)
+
 ## Get it on your device
 
 - **Windows:** [`Chromatica-Windows-Setup.exe`](https://github.com/juw12/chromatica/releases/download/desktop/Chromatica-Windows-Setup.exe) (no admin needed; if Windows says it protected your PC, choose *More info → Run anyway*), or without installing [`Chromatica-Windows-Portable.zip`](https://github.com/juw12/chromatica/releases/download/desktop/Chromatica-Windows-Portable.zip).
@@ -110,11 +133,13 @@ The Windows, Mac and Android apps are the web app in its own window ([`desktop/`
 | Walk | WASD or the arrow keys (Shift to run) | the stick on the left | left stick |
 | Look | drag with the mouse, wheel to zoom | drag anywhere else | right stick |
 | Jump, glide | Space; hold it in the air | the arrow button; hold it | A; hold it |
+| Face the next step | R | tap the trail above | RB |
 | Chime | F | the bell button | X |
 | Lens: next, or one by number | Q, or 1 2 3 (or click the Lens in the HUD) | the eye button | LB |
-| Journal | J | the book button | from the pause menu |
+| Journal | J | the book button | View |
 | Listen, speak, solve, wake, enter the Prism | E | tap the prompt | A |
 | Map of the Wheel | M | the map button | Y |
+| My Atlas | T | the pause button, then My Atlas | from the pause menu |
 | Pause | Esc or P | the pause button | Start |
 
 Settings: music and effects volume, English or Bahasa Indonesia, graphics (Auto, High, Balanced, Battery), look speed,
@@ -155,9 +180,14 @@ button so results come back without a server.
 
 ## Tests
 
+The regression paths include all 18 Echo outcomes, continuing a legacy save, map and pause input, and the real
+service worker after an offline reload. Automated coverage uses fixtures and is not a substitute for observing a
+first-time player. A measured frame time is specific to that machine, resolution and workload.
+
 ```
 pip install playwright
 python tests/run_tests.py          # wakes all twelve; add --quick for four
+python tests/walk_story.py --first rose --pin  # an optional control-only walk with three keepsake visits
 ```
 
 Static checks (offline shell, manifest, text in both languages, versions), the M0 colour system (every colour can
@@ -186,7 +216,9 @@ music, all three side stories, a heart-to-heart with Cinder, the Murk after a lo
 | `design.md` | colours, type and voice |
 | `docs/CONCEPT.md`, `docs/GDD-MVP.md` | the concept and the MVP design, with every decision (D1 to D21) |
 | `lab/m0.html`, `lab/chromatica-colour-test.html` | the text prototype of the colour system; the second is one file to send to testers |
+| `src/09e-keepsakes.js` | branching roadside miniatures, witness voices, chime guide and wearable seals |
 | `tests/run_tests.py` | the test suite |
+| `tests/walk_story.py` | a fresh offline journey using only the player controls, with no grants or debug travel |
 
 Version 1.0.0 was a rhythm rail shooter; 2.0.0 replaced it with this exploration game. The shooter is in the git
 history.

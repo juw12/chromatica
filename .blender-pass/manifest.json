@@ -24,10 +24,18 @@
         "src/09m-channel.js"
       ],
       "source": "art/lanternwake/Lanternwake-Props.blend"
+    },
+    {
+      "products": [
+        "src/09e-keepsakes.js"
+      ],
+      "source": "art/keepsakes/Chromatica-Keepsakes.blend"
     }
   ],
   "version": 1,
   "watch": [
+    "art/keepsakes/build_props.py",
+    "art/keepsakes/export_props.py",
     "art/lanternwake/build_props.py",
     "art/lanternwake/export_props.py",
     "art/nightjar/export.py",
