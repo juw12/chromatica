@@ -15,13 +15,13 @@
   /* ---------- one thing in every road moment that only a Lens shows ---------- */
   const LENS_LINES = {
     3: ['rose', L('Through the Rose Lens: the foreman\'s hands are shaking. The worker on the ground is his son.', 'Melalui Lensa Rose: tangan sang mandor gemetar. Pekerja yang tumbang itu anaknya sendiri.')],
-    4: ['rose', L('Through the Rose Lens: Bara is not afraid of the captain. She is afraid of letting him down.', 'Melalui Lensa Rose: Bara tidak takut pada sang kapten. Ia takut mengecewakannya.')],
+    4: ['rose', L('Through the Rose Lens: Cinder is not afraid of the captain. She is afraid of letting him down.', 'Melalui Lensa Rose: Cinder tidak takut pada sang kapten. Ia takut mengecewakannya.')],
     5: ['cerulean', L('Through the Cerulean Lens: the cracks follow the old lava seams. The left edge will hold; the right will not.', 'Melalui Lensa Cerulean: retakannya mengikuti alur lava lama. Tepi kiri akan bertahan; tepi kanan tidak.')],
     6: ['ember', L('Through the Ember Lens: one young worker is mouthing other words. She wrote a verse of her own and never dared to sing it.', 'Melalui Lensa Ember: seorang pekerja muda menggumamkan kata-kata lain. Ia menulis baitnya sendiri dan tak pernah berani menyanyikannya.')],
     7: ['cerulean', L('Through the Cerulean Lens: the logbook on his desk. Forty-one days without a break, and more accidents every week.', 'Melalui Lensa Cerulean: buku catatan di mejanya. Empat puluh satu hari tanpa istirahat, dan kecelakaan bertambah setiap minggu.')],
-    8: ['rose', L('Through the Rose Lens: Bara keeps looking at the cold forge, then at you. She does not know how to be off duty, and she would like company.', 'Melalui Lensa Rose: Bara terus memandang tungku yang dingin, lalu memandangmu. Ia tak tahu cara bersantai, dan ia ingin ditemani.')],
+    8: ['rose', L('Through the Rose Lens: Cinder keeps looking at the cold forge, then at you. She does not know how to be off duty, and she would like company.', 'Melalui Lensa Rose: Cinder terus memandang tungku yang dingin, lalu memandangmu. Ia tak tahu cara bersantai, dan ia ingin ditemani.')],
     9: ['ember', L('Through the Ember Lens: a clerk at the back has a stamped order in her pocket. She needs one push to put it on the table.', 'Melalui Lensa Ember: seorang juru tulis di belakang menyimpan perintah yang sudah dicap di sakunya. Ia hanya butuh satu dorongan untuk meletakkannya di meja.')],
-    10: ['cerulean', L('Through the Cerulean Lens: Tirta\'s model is sound. The missing 19 percent is a gauge upriver that nobody has read in years.', 'Melalui Lensa Cerulean: model Tirta benar. Sembilan belas persen yang kurang itu adalah alat ukur di hulu yang bertahun-tahun tak dibaca siapa pun.')],
+    10: ['cerulean', L('Through the Cerulean Lens: Kestrel\'s model is sound. The missing 19 percent is a gauge upriver that nobody has read in years.', 'Melalui Lensa Cerulean: model Kestrel benar. Sembilan belas persen yang kurang itu adalah alat ukur di hulu yang bertahun-tahun tak dibaca siapa pun.')],
     11: ['rose', L('Through the Rose Lens: the archivist cannot look away from the record. Someone she loved is named in it.', 'Melalui Lensa Rose: sang pengarsip tak bisa mengalihkan pandangan dari catatan itu. Seseorang yang ia cintai disebut di dalamnya.')],
     12: ['cerulean', L('Through the Cerulean Lens: the six years were never one study. They were six studies, each started again from nothing.', 'Melalui Lensa Cerulean: enam tahun itu tak pernah satu kajian. Itu enam kajian, masing-masing dimulai lagi dari nol.')],
     13: ['cerulean', L('Through the Cerulean Lens: they want the same sandbags, in a different order. The argument is smaller than it sounds.', 'Melalui Lensa Cerulean: mereka menginginkan karung pasir yang sama, hanya urutannya berbeda. Perdebatan itu lebih kecil daripada kedengarannya.')],
@@ -31,32 +31,32 @@
     17: ['ember', L('Through the Ember Lens: a boy from each family is edging towards the middle. Both are waiting for one brave first step.', 'Melalui Lensa Ember: seorang anak dari tiap keluarga beringsut ke tengah. Keduanya menunggu satu langkah pertama yang berani.')],
     18: ['rose', L('Through the Rose Lens: the letter has been written many times. Every version starts the same way: "I am not choosing sides. I am choosing you."', 'Melalui Lensa Rose: surat itu sudah ditulis berkali-kali. Setiap versinya dimulai dengan cara yang sama: "Aku tidak memilih pihak. Aku memilihmu."')],
     19: ['cerulean', L('Through the Cerulean Lens: the deed and the boundary stone disagree by exactly one row. The stone was moved after the deed was signed.', 'Melalui Lensa Cerulean: akta dan batu batas berbeda tepat satu barisan. Batunya dipindahkan setelah akta ditandatangani.')],
-    20: ['ember', L('Through the Ember Lens: Kasih\'s hands are cold. She needs someone to stand close and say: go on.', 'Melalui Lensa Ember: tangan Kasih dingin. Ia butuh seseorang berdiri di dekatnya dan berkata: ayo.')],
+    20: ['ember', L('Through the Ember Lens: Briar\'s hands are cold. She needs someone to stand close and say: go on.', 'Melalui Lensa Ember: tangan Briar dingin. Ia butuh seseorang berdiri di dekatnya dan berkata: ayo.')],
   };
 
   /* ---------- side quests and the people in them ---------- */
   const PEOPLE = {
-    sena: { name: L('Sena, the cartographer', 'Sena, si pembuat peta'), region: 'ember', r: 206, off: -17, glow: '#ffc25e', prop: 'map' },
-    arka: { name: L('Arka, a witness', 'Arka, seorang saksi'), region: 'cerulean', r: 196, off: 16, glow: '#7fd0ff', prop: 'ledger' },
-    laras: { name: L('Laras, who lost her husband', 'Laras, yang kehilangan suaminya'), region: 'cerulean', r: 196, off: 23, glow: '#ff8fb0', prop: 'bowed' },
+    sena: { name: L('Quill, the cartographer', 'Quill, si pembuat peta'), region: 'ember', r: 206, off: -17, glow: '#ffc25e', prop: 'map' },
+    arka: { name: L('Flint, a witness', 'Flint, seorang saksi'), region: 'cerulean', r: 196, off: 16, glow: '#7fd0ff', prop: 'ledger' },
+    laras: { name: L('Wren, who lost her husband', 'Wren, yang kehilangan suaminya'), region: 'cerulean', r: 196, off: 23, glow: '#ff8fb0', prop: 'bowed' },
     keeper: { name: L('the bell keeper', 'penjaga lonceng'), region: 'rose', r: 204, off: -18, glow: '#a49bff', prop: 'staff' },
   };
   const SIDE = {
     map: {
       title: L('The Unfinished Map', 'Peta yang Belum Selesai'), colour: 'ray',
-      intro: L('Sena unrolls a map of Emberfall with three blank places on it. "I am too old for those climbs now. Stand on each blank place for me and tell me what you see. The map has waited forty years; it can wait for you."',
-        'Sena membentangkan peta Emberfall yang punya tiga tempat kosong. "Aku sudah terlalu tua untuk mendaki ke sana. Berdirilah di setiap tempat kosong itu untukku dan ceritakan apa yang kamu lihat. Peta ini sudah menunggu empat puluh tahun; ia bisa menunggumu."'),
-      end: L('Sena fills in the last blank place and holds the map up to the light. "A pass nobody has walked, and a spring nobody has named. The map was never finished because nobody went."',
-        'Sena mengisi tempat kosong terakhir dan mengangkat petanya ke arah cahaya. "Celah yang belum pernah dilalui, dan mata air yang belum bernama. Peta ini tak pernah selesai karena tak ada yang pergi ke sana."'),
+      intro: L('Quill unrolls a map of Emberfall with three blank places on it. "I am too old for those climbs now. Stand on each blank place for me and tell me what you see. The map has waited forty years; it can wait for you."',
+        'Quill membentangkan peta Emberfall yang punya tiga tempat kosong. "Aku sudah terlalu tua untuk mendaki ke sana. Berdirilah di setiap tempat kosong itu untukku dan ceritakan apa yang kamu lihat. Peta ini sudah menunggu empat puluh tahun; ia bisa menunggumu."'),
+      end: L('Quill fills in the last blank place and holds the map up to the light. "A pass nobody has walked, and a spring nobody has named. The map was never finished because nobody went."',
+        'Quill mengisi tempat kosong terakhir dan mengangkat petanya ke arah cahaya. "Celah yang belum pernah dilalui, dan mata air yang belum bernama. Peta ini tak pernah selesai karena tak ada yang pergi ke sana."'),
       marks: [[300, 46], [395, -44], [468, 14]],
     },
     stories: {
       title: L('Two True Stories', 'Dua Cerita yang Sama-sama Benar'), colour: null,
-      arka: L('Arka grips his ledger. "The east gate was open the night of the old flood. I saw it with my own eyes. Somebody left it open, and the water came through."',
-        'Arka menggenggam buku catatannya. "Gerbang timur terbuka pada malam banjir lama itu. Aku melihatnya dengan mataku sendiri. Ada yang membiarkannya terbuka, dan air masuk lewat sana."'),
+      arka: L('Flint grips his ledger. "The east gate was open the night of the old flood. I saw it with my own eyes. Somebody left it open, and the water came through."',
+        'Flint menggenggam buku catatannya. "Gerbang timur terbuka pada malam banjir lama itu. Aku melihatnya dengan mataku sendiri. Ada yang membiarkannya terbuka, dan air masuk lewat sana."'),
       arkaLens: ['cerulean', L('Through the Cerulean Lens: the gate\'s own log agrees with him. It stood open for one hour that night, by order of the Council.', 'Melalui Lensa Cerulean: catatan gerbang itu sendiri setuju dengannya. Gerbang itu terbuka satu jam malam itu, atas perintah Dewan.')],
-      laras: L('Laras does not look up. "My husband drowned in the low town. No bell rang and nobody came to warn us. They talk about the gate. It was the silence."',
-        'Laras tidak mengangkat wajahnya. "Suamiku tenggelam di kota bawah. Tak ada lonceng berbunyi dan tak ada yang datang memperingatkan kami. Mereka membicarakan gerbang. Yang membunuhnya adalah kesunyian."'),
+      laras: L('Wren does not look up. "My husband drowned in the low town. No bell rang and nobody came to warn us. They talk about the gate. It was the silence."',
+        'Wren tidak mengangkat wajahnya. "Suamiku tenggelam di kota bawah. Tak ada lonceng berbunyi dan tak ada yang datang memperingatkan kami. Mereka membicarakan gerbang. Yang membunuhnya adalah kesunyian."'),
       larasLens: ['rose', L('Through the Rose Lens: under the anger is a fear that the story will be told without his name in it.', 'Melalui Lensa Rose: di balik amarahnya ada ketakutan bahwa cerita itu akan diceritakan tanpa menyebut namanya.')],
       decide: L('Both of them are telling the truth. The archivist has room for one entry tonight, and she asks you what it should say.',
         'Keduanya mengatakan yang sebenarnya. Pengarsip hanya punya ruang untuk satu catatan malam ini, dan ia bertanya padamu apa isinya.'),
@@ -65,7 +65,7 @@
         ['cerulean', L('Write the facts: the gate, the hour, the order.', 'Tulis faktanya: gerbang, jamnya, perintahnya.')],
         ['rose', L('Write his name first, then the facts.', 'Tulis namanya dulu, baru faktanya.')],
       ],
-      end: L('The entry is written. Arka and Laras read it together, standing closer than before.', 'Catatannya ditulis. Arka dan Laras membacanya bersama, berdiri lebih dekat daripada sebelumnya.'),
+      end: L('The entry is written. Flint and Wren read it together, standing closer than before.', 'Catatannya ditulis. Flint dan Wren membacanya bersama, berdiri lebih dekat daripada sebelumnya.'),
     },
     bell: {
       title: L('The Quiet Bell', 'Lonceng yang Sunyi'), colour: 'dusk',
@@ -81,34 +81,34 @@
   const SCENE_TRUST = 55;
   const SCENES = {
     bara: {
-      text: L('Bara sits on a warm rock and turns her hammer over in her hands. "I took the day. The one I asked you about. I did nothing at all, and the forges did not fall down." She laughs, a little embarrassed. "Is that strange?"',
-        'Bara duduk di atas batu yang hangat dan memutar-mutar palunya. "Aku mengambil hari itu. Yang dulu kutanyakan padamu. Aku tidak melakukan apa-apa, dan tungku-tungku tidak runtuh." Ia tertawa, sedikit malu. "Aneh, ya?"'),
+      text: L('Cinder sits on a warm rock and turns her hammer over in her hands. "I took the day. The one I asked you about. I did nothing at all, and the forges did not fall down." She laughs, a little embarrassed. "Is that strange?"',
+        'Cinder duduk di atas batu yang hangat dan memutar-mutar palunya. "Aku mengambil hari itu. Yang dulu kutanyakan padamu. Aku tidak melakukan apa-apa, dan tungku-tungku tidak runtuh." Ia tertawa, sedikit malu. "Aneh, ya?"'),
       options: [
         [4, L('"It\'s not strange. It\'s rest."', '"Tidak aneh. Itu namanya istirahat."')],
         [3, L('"Put the next one in the shift plan."', '"Masukkan hari berikutnya ke jadwal giliran."')],
         [6, L('"What did doing nothing feel like?"', '"Seperti apa rasanya tidak melakukan apa-apa?"')],
       ],
-      reply: L('Bara grins. "Next time, you take a day too. I will make sure of it."', 'Bara menyeringai. "Lain kali, kamu juga ambil satu hari. Akan kupastikan."'),
+      reply: L('Cinder grins. "Next time, you take a day too. I will make sure of it."', 'Cinder menyeringai. "Lain kali, kamu juga ambil satu hari. Akan kupastikan."'),
     },
     tirta: {
-      text: L('Tirta unfolds a new chart, then folds it again. "I was right about the levee. Eighty percent was enough." A pause. "I still wish I had been sure."',
-        'Tirta membuka grafik baru, lalu melipatnya lagi. "Aku benar soal tanggul itu. Delapan puluh persen sudah cukup." Jeda sejenak. "Aku tetap berharap waktu itu aku yakin."'),
+      text: L('Kestrel unfolds a new chart, then folds it again. "I was right about the levee. Eighty percent was enough." A pause. "I still wish I had been sure."',
+        'Kestrel membuka grafik baru, lalu melipatnya lagi. "Aku benar soal tanggul itu. Delapan puluh persen sudah cukup." Jeda sejenak. "Aku tetap berharap waktu itu aku yakin."'),
       options: [
         [6, L('"Nobody is ever sure. You acted anyway."', '"Tak ada yang pernah benar-benar yakin. Kamu tetap bertindak."')],
         [3, L('"Next time, read the gauge upriver first."', '"Lain kali, baca dulu alat ukur di hulu."')],
         [5, L('"What would being sure have changed?"', '"Apa yang akan berubah kalau kamu yakin?"')],
       ],
-      reply: L('Tirta almost smiles. "Eighty percent sure that I trust you. That is a lot, for me."', 'Tirta hampir tersenyum. "Delapan puluh persen yakin bahwa aku percaya padamu. Itu banyak, untukku."'),
+      reply: L('Kestrel almost smiles. "Eighty percent sure that I trust you. That is a lot, for me."', 'Kestrel hampir tersenyum. "Delapan puluh persen yakin bahwa aku percaya padamu. Itu banyak, untukku."'),
     },
     kasih: {
-      text: L('Kasih finds you after the wedding lanterns go out. "Both families came. My grandmother danced with his." She is quiet for a while. "I thought love meant holding on. Maybe it means opening your hand."',
-        'Kasih menemuimu setelah lentera pernikahan padam. "Kedua keluarga datang. Nenekku berdansa dengan neneknya." Ia diam sejenak. "Kukira cinta berarti menggenggam erat. Mungkin artinya membuka tangan."'),
+      text: L('Briar finds you after the wedding lanterns go out. "Both families came. My grandmother danced with his." She is quiet for a while. "I thought love meant holding on. Maybe it means opening your hand."',
+        'Briar menemuimu setelah lentera pernikahan padam. "Kedua keluarga datang. Nenekku berdansa dengan neneknya." Ia diam sejenak. "Kukira cinta berarti menggenggam erat. Mungkin artinya membuka tangan."'),
       options: [
         [5, L('"Both, at different times."', '"Keduanya, di waktu yang berbeda."')],
         [4, L('"You held on to the right thing."', '"Kamu menggenggam hal yang tepat."')],
         [6, L('Say nothing, and stay.', 'Tidak berkata apa-apa, dan tetap di sana.')],
       ],
-      reply: L('Kasih leans on your shoulder for a moment. "Thank you for never choosing for me."', 'Kasih bersandar di bahumu sejenak. "Terima kasih karena tak pernah memilihkan untukku."'),
+      reply: L('Briar leans on your shoulder for a moment. "Thank you for never choosing for me."', 'Briar bersandar di bahumu sejenak. "Terima kasih karena tak pernah memilihkan untukku."'),
     },
   };
   const HOME = { bara: 'ember', tirta: 'cerulean', kasih: 'rose' };
@@ -203,7 +203,7 @@
       S.people[id] = { id, g, x: s.x, z: s.z, y: s.h, base: s.h };
     });
 
-    /* three blank places on Sena's map */
+    /* three blank places on Quill's map */
     const ember = CH.realmById('ember');
     const flagMat = M.edge({ color: '#ffc25e', glow: 2.6, fres: 1, fill: '#1a1206' });
     SIDE.map.marks.forEach(([r, off], i) => {
@@ -252,8 +252,17 @@
     beam.position.y = 4.6;
     const swing = new THREE.Group();
     swing.position.y = 4.5;
-    const cup = new THREE.Mesh(M.bary(new THREE.CylinderGeometry(0.35, 0.8, 1.1, 10, 1, true)), bmat);
-    cup.position.y = -0.75;
+    // Normalize the authored bell to the old mouth width. Hang its top loop from
+    // the original swing; the keeper quest, glow and animation stay authoritative.
+    const casting = CH.bellGeometry();
+    casting.computeBoundingBox();
+    const bounds = casting.boundingBox;
+    const fit = 1.6 / (bounds.max.x - bounds.min.x);
+    const cup = new THREE.Mesh(M.bary(casting, true), bmat);
+    cup.name = 'Keeper bell';
+    cup.scale.setScalar(fit);
+    cup.position.y = -bounds.max.y * fit;
+    casting.dispose();
     swing.add(cup);
     bell.add(beam, swing);
     const ba = Math.atan2(k.x, k.z) + Math.PI / 2;
@@ -471,6 +480,235 @@
       return 0;
     },
   };
+  /* Echoes are decisions made on foot, not another dialogue quiz. The two
+     coloured notes are also distinguished by their silhouettes and labels. */
+  const refrain = (hue, en, id, outcome, hasil) => ({ hue, title: L(en, id), after: L(outcome, hasil) });
+  const tale = (name, title, judul, en, id, diamond, circle) => ({
+    name, place: L(title, judul), voice: L(en, id), notes: [diamond, circle],
+  });
+  const ECHOES = {
+    ray: tale('Ila', 'Sunrise Gate', 'Gerbang Fajar',
+      'I keep the dawn bell. The fishing boats are late, but my brother has finally fallen asleep. The bell is right above his bed.',
+      'Aku penjaga lonceng fajar. Perahu nelayan belum pulang, tetapi adikku baru bisa tidur. Loncengnya tepat di atas ranjangnya.',
+      refrain('ember', 'Ring out to sea', 'Bunyikan ke laut',
+        'He woke up cross. Then the boats rang back, one by one, and he counted them all.',
+        'Ia bangun dengan kesal. Lalu perahu membalas satu per satu, dan ia menghitung semuanya.'),
+      refrain('rose', 'Hang a window light', 'Pasang lampu di jendela',
+        'One light was too faint. Then every window on the hill answered ours.',
+        'Satu lampu terlalu redup. Lalu semua jendela di bukit ikut menyala.')),
+    citrine: tale('Beni', 'Honey Spire', 'Menara Madu',
+      'The bees always fly the same loop. Today one drew a crooked line in the air. The hive is hungry. Do we follow it?',
+      'Lebah selalu terbang memutar. Hari ini satu lebah menggambar garis berkelok di udara. Sarang kami lapar. Haruskah kita mengikutinya?',
+      refrain('teal', 'Follow the stray', 'Ikuti si pengelana',
+        'The line led to a kitchen garden. The cook trades our honey for a bed of mint.',
+        'Garis itu berakhir di kebun dapur. Juru masak menukar madu kami dengan satu petak mint.'),
+      refrain('stone', 'Feed the hive first', 'Dahulukan sarang',
+        'We opened the winter stores. By morning six bees knew the crooked dance.',
+        'Kami membuka persediaan musim dingin. Paginya, enam lebah sudah hafal tarian itu.')),
+    bloom: tale('Mira', 'Great Bloom', 'Bunga Agung',
+      'My mother planted this flower for a wedding that never came. It has opened at last. Everyone is asking for a petal.',
+      'Ibu menanam bunga ini untuk pernikahan yang tak pernah terjadi. Akhirnya ia mekar. Semua orang meminta kelopaknya.',
+      refrain('jade', 'Share the petals', 'Bagikan kelopak',
+        'No two homes made the same dye. The street looks like a single quilt.',
+        'Setiap rumah membuat warna berbeda. Jalan kami tampak seperti sehelai selimut perca.'),
+      refrain('dusk', 'Keep it whole', 'Biarkan utuh',
+        'At night its reflection fills the empty square. Mother comes to sit there now.',
+        'Malam hari pantulannya memenuhi alun-alun yang kosong. Kini Ibu sering duduk di sana.')),
+    violet: tale('Daru', 'Storm Crystal', 'Kristal Badai',
+      'Lightning wrote a tune into the crystal. I can sing it once before it fades. The last bar terrifies me.',
+      'Petir menulis lagu di kristal. Aku bisa menyanyikannya sekali sebelum menghilang. Birama terakhir membuatku takut.',
+      refrain('indigo', 'Keep the silence', 'Sisakan hening',
+        'A flock of swifts filled the missing bar. Daru kept a place for them in the score.',
+        'Sekawanan walet mengisi birama yang kosong. Daru menyisakan tempat bagi mereka di partitur.'),
+      refrain('ray', 'Sing it together', 'Bernyanyi bersama',
+        'We missed the high note and laughed. The next storm began with our laugh.',
+        'Nada tinggi kami meleset dan kami tertawa. Badai berikutnya dimulai dengan tawa kami.')),
+    indigo: tale('Uma', 'Watching Ring', 'Cincin Penjaga',
+      'A star has slipped out of the chart. My apprentice insists the chart is wrong. I drew it when I was her age.',
+      'Sebuah bintang keluar dari peta. Muridku bersikeras petanya yang salah. Aku menggambarnya saat seumur dia.',
+      refrain('cerulean', 'Measure the sky', 'Ukur langit',
+        'The ring leans by a finger. Two generations of observers sign the correction.',
+        'Cincin itu miring selebar jari. Dua generasi pengamat menandatangani koreksinya.'),
+      refrain('violet', 'Draw a second sky', 'Gambar langit kedua',
+        'Held up together, the charts show a bird with one wing in each year.',
+        'Saat ditumpuk, kedua peta membentuk burung dengan satu sayap di tiap tahun.')),
+    teal: tale('Lio', 'Lantern Jelly', 'Ubur-Ubur Lentera',
+      'I take this lantern to sea. Tonight it tugged the rope west. Home is east. I think it remembers another harbour.',
+      'Lentera ini selalu kubawa melaut. Malam ini ia menarik tali ke barat. Rumahku di timur. Mungkin ia ingat pelabuhan lain.',
+      refrain('bloom', 'Let the rope go', 'Lepas talinya',
+        'The dark crossing was long. A little light now waits on each shore.',
+        'Penyeberangan dalam gelap terasa panjang. Kini setitik cahaya menunggu di setiap pantai.'),
+      refrain('citrine', 'Sail west with it', 'Berlayar ke barat',
+        'We missed the tide home. We found a harbour full of lanterns with our names on them.',
+        'Kami melewatkan arus pulang. Kami menemukan pelabuhan penuh lentera bertuliskan nama kami.')),
+    jade: tale('Ayu', 'Crystal Tree', 'Pohon Kristal',
+      'Two saplings have grown into one trunk. I promised a tree to each village. The roots are already under both walls.',
+      'Dua bibit telah tumbuh menjadi satu batang. Aku menjanjikan satu pohon untuk tiap desa. Akarnya sudah di bawah kedua tembok.',
+      refrain('stone', 'Build a shared gate', 'Buat gerbang bersama',
+        'The gate is narrow. Passing through it means someone has to say hello first.',
+        'Gerbangnya sempit. Kalau mau lewat, seseorang harus menyapa dulu.'),
+      refrain('rose', 'Graft two branches', 'Cangkok dua dahan',
+        'Each village tends a cutting. The gardeners meet here to compare the first leaves.',
+        'Tiap desa merawat satu cangkokan. Para pekebun bertemu di sini untuk membandingkan daun pertama.')),
+    stone: tale('Oki', 'Long Gate', 'Gerbang Panjang',
+      'The gate still bears the name of a town the river took. A new family wants to settle here. I have room for one more line.',
+      'Gerbang ini masih memuat nama kota yang ditelan sungai. Keluarga baru ingin menetap di sini. Tersisa tempat untuk satu baris.',
+      refrain('dusk', 'Carve the old river', 'Ukir alur sungai lama',
+        'Children trace the bend with their fingers. They know where not to build.',
+        'Anak-anak menyusuri belokan itu dengan jari. Mereka tahu di mana tak boleh membangun.'),
+      refrain('ember', 'Carve the new name', 'Ukir nama baru',
+        'The first letter is crooked. The family brings a table and eats beneath it anyway.',
+        'Huruf pertamanya miring. Keluarga itu tetap membawa meja dan makan di bawahnya.')),
+    dusk: tale('Nala', 'Moon Well', 'Sumur Bulan',
+      'At midnight this well repeats the last thing you almost said. Tonight I heard my own voice asking somebody to stay.',
+      'Tengah malam, sumur ini mengulang kalimat terakhir yang hampir kau ucapkan. Malam ini suaraku meminta seseorang untuk tinggal.',
+      refrain('teal', 'Send the words on', 'Teruskan pesannya',
+        'No one came back. A letter arrived instead. Nala reads it at the well every night.',
+        'Tak ada yang kembali. Sebuah surat tiba sebagai gantinya. Nala membacanya di sumur setiap malam.'),
+      refrain('jade', 'Sit beside Nala', 'Duduk di samping Nala',
+        'For the first time the well echoes two breaths, perfectly out of time.',
+        'Untuk pertama kalinya sumur memantulkan dua tarikan napas yang tak seirama.')),
+  };
+  S.echoes = ECHOES;
+
+  const lateral = (r, radius, left = 0) => ({
+    x: Math.sin(r.angle) * radius + Math.cos(r.angle) * left,
+    z: Math.cos(r.angle) * radius - Math.sin(r.angle) * left,
+  });
+  // A small hollow in front of the landmark, outside the shrine's talk radius.
+  // The choices are both on the protected walkable strip, before the collider.
+  const buildRefrain = (realm, group) => {
+    const event = ECHOES[realm.id];
+    const M = CH.Mat;
+    const base = lateral(realm, 354);
+    const gates = event.notes.map((note, index) => {
+      const pos = lateral(realm, 364, index === 0 ? 5.6 : -5.6);
+      const color = CH.realmById(note.hue).glow;
+      const mat = M.edge({ color, glow: 2.5, fres: 0.9, fill: '#090920' });
+      const sides = index ? 32 : 4;
+      const ring = new THREE.Mesh(M.bary(new THREE.TorusGeometry(1.55, 0.085, 4, sides)), mat);
+      ring.position.set(pos.x, CH.World.height(pos.x, pos.z) + 1.95, pos.z);
+      ring.rotation.y = realm.angle;
+      ring.visible = false;
+      group.add(ring);
+      return { ...pos, ring, note, index };
+    });
+    const gem = new THREE.Mesh(M.bary(new THREE.OctahedronGeometry(0.72, 0)),
+      M.edge({ color: realm.glow, glow: 2.8, fres: 1, fill: '#111126' }));
+    gem.position.set(base.x, CH.World.height(base.x, base.z) + 2.3, base.z);
+    gem.visible = false;
+    group.add(gem);
+    return { ...base, gates, gem, event, homeY: gem.position.y };
+  };
+  S.outcome = (id) => {
+    const answer = D().echoes[id];
+    return ECHOES[id] && ECHOES[id].notes[answer - 1];
+  };
+  S.echoCount = () => Object.keys(ECHOES).filter((id) => S.outcome(id)).length;
+  S.echoTarget = (id) => {
+    const land = S.landmarks.find((l) => l.id === id);
+    if (!land || S.outcome(id) || !D().restored[id]) return null;
+    const event = land.event;
+    if (!D().listening[id]) return { x: land.x, z: land.z, label: tx(event.place) };
+    const p = CH.Player.pos;
+    const [left, right] = land.gates;
+    const dist = (g) => Math.hypot(g.x - p.x, g.z - p.z);
+    const closest = dist(left) <= dist(right) ? left : right;
+    const short = dist(closest) < 6;
+    return { x: short ? closest.x : (left.x + right.x) / 2,
+      z: short ? closest.z : (left.z + right.z) / 2,
+      label: short ? tx(closest.note.title) : CH.t('echoChoose') };
+  };
+  const noteNames = (event) => CH.t('echoPair', {
+    a: tx(event.notes[0].title), b: tx(event.notes[1].title),
+  });
+  const listenToEcho = (land, done) => {
+    const event = land.event;
+    CH.UI.panel({
+      speaker: event.name + ' · ' + tx(event.place), glyph: land.id,
+      text: tx(event.voice), question: noteNames(event), note: CH.t('echoWalk'),
+      choices: [{ text: CH.t('echoListen'), value: true }, { text: CH.t('echoLater'), value: false }],
+      onChoose: (listen) => {
+        if (listen) {
+          D().listening[land.id] = true;
+          CH.Player.yaw = CH.realmById(land.id).angle;
+          CH.Player.pitch = 0.15;
+          CH.Audio.chime();
+        }
+        done();
+      },
+    });
+  };
+  const settle = (land, gate, done) => {
+    const d = D();
+    const id = land.id;
+    if (!d.restored[id] || !d.listening[id] || S.outcome(id)) return done();
+    const note = gate.note;
+    const event = land.event;
+    // Commit once on deliberate interaction, never on proximity or dialogue preview.
+    d.echoes[id] = gate.index + 1;
+    delete d.listening[id];
+    CH.Game.saveNow();
+    CH.Player.refreshScarf();
+    const color = CH.col(CH.realmById(note.hue).glow);
+    CH.FX.burst(gate.ring.position, color, 80, 11, 0.7, 1.25, null, true);
+    CH.FX.ring(gate.ring.position, color, 0.5, 8, 1, 1.2);
+    CH.Audio.awaken();
+    CH.UI.panel({
+      speaker: event.name + ' · ' + tx(event.place), glyph: id,
+      text: tx(note.after), question: CH.t('echoLink', { a: K.C[id].name, b: K.C[note.hue].name }),
+      note: CH.t('echoReward'), choices: [{ text: CH.t('echoDone'), value: 'return' }],
+      onChoose: done,
+    });
+  };
+  const echoPrompt = () => {
+    const d = D();
+    for (const land of S.landmarks) {
+      if (!d.restored[land.id] || S.outcome(land.id)) continue;
+      if (d.listening[land.id]) {
+        for (const gate of land.gates) {
+          if (near(gate.x, gate.z, 4)) {
+            return { text: tx(gate.note.title), run: (done) => settle(land, gate, done) };
+          }
+        }
+      }
+      if (near(land.x, land.z, 6)) {
+        const text = d.listening[land.id] ? CH.t('echoRepeat') : CH.t('talkTo', { name: land.event.name });
+        return { text, run: (done) => listenToEcho(land, done) };
+      }
+    }
+    return null;
+  };
+  const animateEchoes = (pos, exploring) => {
+    const d = D();
+    const time = CH.Save.settings.reduceMotion ? 0 : CH.G.uTime.value;
+    let labels = '';
+    for (const land of S.landmarks) {
+      const awake = !!d.restored[land.id];
+      const distance = Math.hypot(land.x - pos.x, land.z - pos.z);
+      const resolved = S.outcome(land.id);
+      const active = awake && distance < 115;
+      land.gem.visible = active && !resolved && !d.listening[land.id];
+      if (land.gem.visible) {
+        land.gem.position.y = land.homeY + Math.sin(time * 2) * 0.25;
+        land.gem.rotation.y = time * 0.7;
+      }
+      const carrying = active && d.listening[land.id];
+      if (carrying && exploring && distance < 24) labels = noteNames(land.event);
+      for (const gate of land.gates) {
+        const chosen = resolved === gate.note;
+        gate.ring.visible = !!(carrying || (active && chosen));
+        if (!gate.ring.visible) continue;
+        gate.ring.scale.setScalar((chosen ? 1.7 : 1) + Math.sin(time * 2) * 0.045);
+      }
+    }
+    const guide = $('h-refrain');
+    if (guide.textContent !== labels) {
+      guide.textContent = labels;
+      guide.hidden = !labels;
+    }
+  };
+
   S.landmarks = [];
   S.buildLandmarks = (group) => {
     const M = CH.Mat;
@@ -490,7 +728,7 @@
       });
       group.add(g);
       if (solid) CH.World.addCollider(x, z, solid, g.position.y + 30);
-      S.landmarks.push({ id: realm.id, g });
+      S.landmarks.push({ id: realm.id, g, ...buildRefrain(realm, group) });
     });
   };
 
@@ -498,6 +736,7 @@
   S.update = (dt, exploring) => {
     const d = D();
     updateLensSights(dt, exploring);
+    animateEchoes(CH.Player.pos, exploring);
     const P = CH.Player;
     const t = CH.G.uTime.value;
     Object.values(S.people).forEach((p) => {
@@ -529,10 +768,13 @@
 
     /* the grave: through the Rose Lens, then for good once found */
     const bell = side('bell');
-    const gv = bell.step >= 2 ? 1 : Q.vis.rose;
+    // The tint may linger when a Lens closes; it is not permission to
+    // discover a new clue. A remembered grave stays present without a Lens.
+    const looking = Q.lens === 'rose';
+    const gv = bell.step >= 2 ? 1 : looking ? Q.vis.rose : 0;
     S.grave.g.visible = gv > 0.01;
     S.grave.mat.uniforms.uOpacity.value = Math.min(1, gv);
-    if (exploring && bell.step === 1 && Q.vis.rose > 0.6 && Math.hypot(P.pos.x - S.grave.x, P.pos.z - S.grave.z) < 45) {
+    if (exploring && looking && bell.step === 1 && Q.vis.rose > 0.6 && Math.hypot(P.pos.x - S.grave.x, P.pos.z - S.grave.z) < 45) {
       bell.step = 2;
       CH.Save.save();
       CH.Audio.mote(3);
@@ -553,6 +795,8 @@
   /* ---------- prompts: someone to talk to, something to do ---------- */
   const near = (x, z, r) => Math.hypot(CH.Player.pos.x - x, CH.Player.pos.z - z) < r;
   S.near = () => {
+    const echo = echoPrompt();
+    if (echo) return echo;
     const d = D();
     const pp = S.people;
     const map = side('map');
@@ -720,11 +964,22 @@
       const line = [CH.t('jMoments', { n }), CH.t('jHidden', { s: puzzle }), Q.who(ch) + ': ' + enc, CH.t('jSpirit', { s: CH.t('jState_' + sp) })].join(' · ');
       html += row(tx(K.MOMENTS[K.CHAPTERS[ch][0]].at), line, !!d.restored[ch]);
     });
+    html += CH.Keepsakes.journal(row);
     html += '<p class="kicker">' + esc(CH.t('sideStories')) + '</p>';
     Object.keys(SIDE).forEach((id) => {
       const s = side(id);
       html += row(tx(SIDE[id].title), status(id), !!s.done);
     });
+    html += '<p class="kicker">' + esc(CH.t('echoesTitle', { n: S.echoCount() })) + '</p>';
+    if (!Object.keys(ECHOES).some((id) => d.restored[id])) html += '<p>' + esc(CH.t('echoHint')) + '</p>';
+    for (const [id, event] of Object.entries(ECHOES)) {
+      if (!d.restored[id]) continue;
+      const result = S.outcome(id);
+      const title = K.C[id].name + ' · ' + tx(event.place) + ' · ' + event.name;
+      const line = result ? tx(result.title) + ' · ' + K.C[result.hue].name + ' — ' + tx(result.after)
+        : d.listening[id] ? noteNames(event) : CH.t('echoWait', { name: event.name });
+      html += row(title, line, !!result);
+    }
     html += '<p class="kicker">' + esc(CH.t('companions')) + '</p>';
     K.COMPANIONS.forEach((cp) => {
       const met = CH.Story.done(Q.JOIN_AFTER[cp.id]);
@@ -779,6 +1034,8 @@
       CH.t('resLenses', { n: lensUsed.length, k: d.lensSwitches || 0 }) + (lensUsed.length ? ' · ' + lensUsed.map((l) => name(l) + ' ' + Math.round(d.lensTime[l] || 0) + ' s').join(', ') : ''),
       CH.t('resRoads', { n: Q.storyAwake().length, s: sideDone, l: d.lensSeen.length }),
       CH.t('resTrust', { b: d.trust.bara, t: d.trust.tirta, k: d.trust.kasih }) + ' · ' + camp,
+      CH.t('echoesTitle', { n: S.echoCount() }),
+      ...(CH.Keepsakes.worn() ? [CH.t('ksCard',{item:tx(CH.Keepsakes.worn().memory.title)})] : []),
       CH.t('resTime', { n: mins }),
     ].join('\n');
   };
@@ -788,16 +1045,19 @@
     const fallback = () => {
       const area = document.createElement('textarea');
       area.value = text;
-      area.style.cssText = 'position:fixed;left:-9999px;top:0';
-      document.body.appendChild(area);
+      const note = $('au-note');
+      area.readOnly = true;
+      area.rows = 5;
+      area.setAttribute('aria-label', CH.t('copyManual'));
+      area.style.cssText = 'width:100%;user-select:text;-webkit-user-select:text;display:block;margin-top:8px';
+      note.textContent = CH.t('copyManual');
+      note.appendChild(area);
       area.select();
       try {
-        document.execCommand('copy');
+        if (document.execCommand('copy')) done();
       } catch (err) {
-        /* nothing more to try */
+        // The selected text remains available on file: or without a clipboard.
       }
-      area.remove();
-      done();
     };
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback);
     else fallback();
@@ -826,6 +1086,7 @@
     walk(PEOPLE, 'people');
     walk(SIDE, 'side');
     walk(SCENES, 'scenes');
+    walk(ECHOES, 'echoes');
     walk(Q.ENCOUNTERS, 'encounters');
     K.CHAPTERS.ember.concat(K.CHAPTERS.cerulean, K.CHAPTERS.rose).forEach((mi) => {
       if (!LENS_LINES[mi]) errors.push('lens line for moment ' + mi);

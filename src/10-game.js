@@ -27,6 +27,7 @@
     Game.state = 'title';
     CH.Player.enabled = false;
     CH.Player.show(false);
+    CH.Keepsakes.reset();
     CH.Quest.reset();
     document.body.classList.remove('playing');
     UI().setAccent('#f59e0b');
@@ -40,7 +41,7 @@
   Game.start = (fresh) => {
     const d = CH.Save.data;
     if (fresh) {
-      const keep = { settings: d.settings, aura: d.aura, lastAura: d.aura || d.lastAura, runs: d.started ? (d.runs || 1) + 1 : d.runs || 1 };
+      const keep = { settings: d.settings, lastAura: d.aura || d.lastAura, runs: d.started ? (d.runs || 1) + 1 : d.runs || 1 };
       CH.Save.reset();
       Object.assign(CH.Save.data, keep);
       CH.Spirits.list.forEach((sp) => {
@@ -56,13 +57,24 @@
     }
     CH.Quest.reset();
     CH.Side.reset();
+    CH.Keepsakes.reset();
     UI().fade(true);
     setTimeout(() => {
-      d.started = true;
       CH.Save.data.started = true;
       const p = CH.Save.data.pos;
-      if (p && !fresh) CH.Player.place(p[0], p[2], CH.Save.data.yaw);
-      else CH.Player.place(0, 34, 0);
+      if (p && !fresh) {
+        const lens = CH.Save.data.restingLens;
+        const quest = CH.Quest;
+        if (lens && quest.owned(lens) && CH.Save.data.strain < 100) {
+          quest.setLens(lens);
+          quest.vis[lens] = 1;
+          for (const tw of Object.values(quest.towers)) {
+            const solid = tw.P.climb === lens && !quest.solved(tw.ch);
+            tw.ledges.forEach((l) => (l.on = solid));
+          }
+        }
+        CH.Player.place(p[0], p[2], CH.Save.data.yaw, p[1]);
+      } else CH.Player.place(0, 19, 0);
       CH.Player.camInit = false;
       CH.Player.refreshScarf();
       CH.World.lightLamps();
@@ -71,13 +83,20 @@
       CH.Save.save();
       CH.R.precompile();
       UI().fade(false);
+      const wasThrough = CH.Save.data.prologue;
       const explore = () => {
+        if (!p || fresh || !wasThrough) {
+          // Face the very bridge chosen in the last prologue scene.
+          const road = CH.Quest.firstRoad();
+          Game.landAt(road);
+        }
+        CH.Player.refreshScarf();
         CH.Player.enabled = true;
         Game.state = 'explore';
         UI().resetHud();
         UI().show('s-hud', { noFocus: true });
         document.body.classList.add('playing');
-        Game.tut = CH.Save.data.tutorialSeen ? null : { step: 0, t: 0 };
+        Game.tut = CH.Save.data.tutorialSeen ? null : { step: 0, t: 0, x: CH.Player.pos.x, z: CH.Player.pos.z };
       };
       if (CH.Save.data.prologue) explore();
       else {
@@ -91,7 +110,110 @@
     const P = CH.Player;
     CH.Save.data.pos = [Math.round(P.pos.x * 10) / 10, Math.round(P.pos.y * 10) / 10, Math.round(P.pos.z * 10) / 10];
     CH.Save.data.yaw = Math.round(P.yaw * 100) / 100;
+    CH.Save.data.restingLens = CH.Quest.lens;
     CH.Save.save();
+  };
+
+  // Start at a bridge. Only a completed Echo lets you return beyond its shrine.
+  Game.landAt = (id) => {
+    const r = CH.realmById(id);
+    const P = CH.Player;
+    const a = r ? r.angle : Math.PI;
+    const radius = r ? (CH.Side.outcome(id) ? 349 : 19) : 11;
+    P.place(Math.sin(a) * radius, Math.cos(a) * radius, r ? a : 0);
+    P.camInit = false;
+    P.pitch = 0.17;
+    CH.Save.data.trail = r ? id : 'prism';
+    Game.region = undefined;
+    Game.prompt = null;
+    Game.saveNow();
+  };
+  Game.travel = (id) => {
+    if (Game.state !== 'map') return;
+    Game.landAt(id);
+    Game.resume();
+    A.chime();
+  };
+  // Same source for map progress and the compass: stones on story roads,
+  // motes on the other nine, and never count the wrong collectible.
+  Game.roadProgress = (r) => {
+    const story = CH.Story.isStory(r.id);
+    const list = story && CH.Colours.CHAPTERS[r.id];
+    const n = story ? list.filter(CH.Story.done).length : CH.Save.moteCount(r.id);
+    return { story, n, total: story ? list.length : 5, awake: !!CH.Save.data.restored[r.id] };
+  };
+  const wheelHint = () => {
+    const q = CH.Quest;
+    const key = q.campDue() ? 'routeCamp' : q.finaleReady() && !CH.Save.data.finale ? 'routeEnd' : 'routeMap';
+    return { text: CH.t(key), wheel: true, color: '#fff0bf' };
+  };
+  Game.target = () => {
+    const pos = CH.Player.pos;
+    const d = CH.Save.data;
+    const Q = CH.Quest;
+    const rad = Math.hypot(pos.x, pos.z);
+    const local = rad >= CH.WORLD.prismR ? CH.REALMS[CH.WORLD.sector(pos.x, pos.z)] : null;
+    const r = local || CH.realmById(d.trail);
+    if (!r) {
+      if (Q.finaleReady()) return { x: 0, z: 0, text: CH.t('routeEnd'), color: '#ffffff' };
+      return wheelHint();
+    }
+    const id = r.id;
+    const goal = (at, text) => ({ x: at.x, z: at.z, text, color: r.ui });
+    const named = (name) => r.name + ' · ' + name;
+    if (d.restored[id]) {
+      const echo = CH.Side.echoTarget && CH.Side.echoTarget(id);
+      return echo ? goal(echo, echo.label) : wheelHint();
+    }
+    if (CH.Story.isStory(id)) {
+      const next = CH.Story.next(id);
+      if (next !== undefined) {
+        const stone = CH.Story.stones.find((s) => s.mi === next);
+        const label = CH.t('routeStone', { n: stone.n + 1, m: CH.Colours.CHAPTERS[id].length });
+        // Point straight down the causeway until walking diagonally is safe.
+        if (rad < CH.WORLD.lakeR + 6) {
+          const g = goal({ x: Math.sin(r.angle) * 150, z: Math.cos(r.angle) * 150 }, named(label));
+          return g;
+        }
+        return goal(stone, named(label));
+      }
+      if (!Q.solved(id)) {
+        const tw = Q.towers[id];
+        const seen = Q.found(id);
+        const lens = seen ? tw.P.climb : tw.P.see;
+        const name = CH.realmById(lens).name;
+        if (!seen || Q.lens !== lens) return goal(tw, CH.t(seen ? 'routeSolve' : 'routeSee', { name }));
+        const step = CH.Player.landing || (CH.Player.grounded && Q.foothold(pos));
+        if (step && step.id === id) {
+          if (!Q.hinted.steps) {
+            Q.hinted.steps = true;
+            Q.say(CH.t('routeLeapHint'), 4200, () => Q.solved(id));
+          }
+          return goal(step.goal, CH.t('routeLeap', { n: step.n, m: step.total }));
+        }
+        const index = tw.ledges.findIndex((l) => l.top > pos.y + 0.2);
+        if (index >= 0) return goal(tw.ledges[index], CH.t('routeJump', { n: index + 1 }));
+        return goal(tw, Q.solveText(id));
+      }
+    } else {
+      const mote = CH.Spirits.nearestMote(pos, r.index);
+      if (mote) {
+        const target = rad < CH.WORLD.lakeR + 6 ? { x: Math.sin(r.angle) * 136, z: Math.cos(r.angle) * 136 } : mote.m.mesh.position;
+        return goal(target, named(CH.t('routeMote', { n: CH.Save.moteCount(id) + 1 })));
+      }
+    }
+    return goal(CH.Spirits.list[r.index].sh, CH.t('routeSpirit', { name: r.name }));
+  };
+  Game.orient = () => {
+    if (Game.state !== 'explore') return;
+    const g = Game.target();
+    if (g.wheel) return Game.openMap();
+    const P = CH.Player;
+    if (Math.hypot(g.x - P.pos.x, g.z - P.pos.z) > 0.5) {
+      P.yaw = Math.atan2(g.x - P.pos.x, g.z - P.pos.z);
+      P.pitch = 0.18;
+    }
+    A.ui('move');
   };
 
   /* ---------- each frame ---------- */
@@ -120,6 +242,7 @@
     CH.FX.update(dt, A.now(), P.pos, CH.R.camera);
     CH.Quest.update(dt, exploring);
     CH.Side.update(dt, exploring);
+    CH.Keepsakes.update(dt, exploring);
     if (!exploring) return;
     CH.Save.data.seconds += dt;
 
@@ -152,7 +275,7 @@
         A.mote(n);
         CH.FX.burst(m.mesh.position, CH.col(m.realm.glow), 50, 9, 0.6, 1.1, null, true);
         CH.FX.ring(m.mesh.position, CH.col(m.realm.glow), 0.5, 7, 0.8, 0.9);
-        UI().toast(n >= 5 ? CH.t('allMotes', { name: m.realm.name }) : CH.t('moteFound', { n }));
+        if (!CH.Story.isStory(m.realm.id)) UI().toast(n >= 5 ? CH.t('allMotes', { name: m.realm.name }) : CH.t('moteFound', { n }));
         if (n >= 5) setTimeout(() => A.stir(), 600);
         Game.saveNow();
       }
@@ -190,7 +313,7 @@
       Game.prompt = { text: Q.solveText(puzzle.ch), action: () => Q.solve(puzzle.ch) };
     } else if (Math.hypot(P.pos.x, P.pos.z) < 16 && Q.finaleReady()) {
       Game.prompt = { text: CH.t('enterPrism'), action: () => Game.scene(() => Q.finale()) };
-    } else if ((sideStory = CH.Side.near())) {
+    } else if ((sideStory = CH.Keepsakes.near() || CH.Side.near())) {
       const run = sideStory.run;
       Game.prompt = { text: sideStory.text, action: () => Game.scene(run) };
     }
@@ -202,10 +325,14 @@
     if (P.interactPressed) {
       P.interactPressed = false;
       if (Game.prompt && Game.prompt.action) Game.prompt.action();
+      if (Game.state !== 'explore') return;
     }
     if (P.chimePressed) {
       P.chimePressed = false;
-      A.chime();
+      const pin = CH.Keepsakes.worn();
+      if (pin) A.memoryPhrase(pin.road,pin.memory.notes);
+      else A.chime();
+      CH.Keepsakes.footlights(P.pos,Game.target());
       CH.Spirits.chime(P.pos);
       CH.FX.ring(P.av.head.getWorldPosition(new THREE.Vector3()), CH.col(realm ? realm.glow : '#ffffff'), 0.5, 14, 1, 0.7);
       if (Game.tut && Game.tut.step === 2) Game.tut.chimed = true;
@@ -231,7 +358,8 @@
       if (!m.found && m.revealed > 0) marks.push({ angle: ang(m.mesh.position.x, m.mesh.position.z), cls: '', color: '#ffffff' });
     });
     if (realm && CH.Story.isStory(id)) {
-      const next = CH.Story.stones.find((s) => s.mi === CH.Story.next(id));
+      const nextIndex = CH.Story.next(id);
+      const next = CH.Story.stones.find((s) => s.mi === nextIndex);
       if (next) marks.push({ angle: ang(next.x, next.z), cls: 'goal', color: realm.ui });
       const tw = Q.towers[id];
       if (tw && !Q.solved(id) && (Q.found(id) || CH.Story.chapterDone(id))) marks.push({ angle: ang(tw.x, tw.z), cls: 'goal', color: CH.realmById(tw.P.see).ui });
@@ -248,6 +376,7 @@
     UI().hud({
       region: id, motes: id ? CH.Save.moteCount(id) : 0, awake: CH.Save.restoredCount(), prompt: Game.prompt, yaw: P.yaw, marks,
     });
+    UI().trail(Game.target(), P);
     Game.tutorialTick(dt);
     Game.saveT += dt;
     if (Game.saveT > 5) {
@@ -268,7 +397,6 @@
     const finish = () => {
       Game.prompt = null;
       CH.Save.data.restored[sp.realm.id] = true;
-      CH.Save.save();
       CH.Spirits.awaken(sp.i);
       CH.World.lightLamps();
       CH.Player.refreshScarf();
@@ -286,6 +414,7 @@
         const d = CH.Save.data;
         d.storyOrder = d.storyOrder.filter((x) => x !== sp.realm.id).concat([sp.realm.id]);
       }
+      Game.saveNow();
       if (CH.Spirits.allAwake()) setTimeout(() => UI().toast(CH.t('prismCalls')), 3500);
       else if (story && CH.Quest.finaleReady()) setTimeout(() => UI().toast(CH.t('storyCalls'), 3600), 3500);
       Game.songId = null;
@@ -339,6 +468,7 @@
     CH.Story.play(stone.mi, () => {
       CH.FX.burst(stone.mesh.position, CH.col(stone.realm.glow), 60, 10, 0.7, 1.2, null, true);
       A.mote(stone.n);
+      CH.Keepsakes.reveal(stone.mi);
       Game.state = 'explore';
       CH.Player.enabled = true;
       document.body.classList.add('playing');
@@ -408,6 +538,15 @@
     Game.showAura(res, true);
   };
   Game.showAura = (res, fresh) => {
+    // Echoes after the ending can change a reading. Keep the card, copied
+    // result and Mirror on the same journey instead of showing a stale pair.
+    if (!res && CH.Story.acts().length >= 6) {
+      res = Game.computeAura();
+      if (CH.Save.data.aura) {
+        CH.Save.data.aura = { top: res.top, second: res.second };
+        CH.Save.save();
+      }
+    }
     res = res || (CH.Save.data.aura ? Object.assign({}, CH.Save.data.aura) : Game.computeAura());
     Game.state = 'aura';
     CH.Player.enabled = false;
@@ -463,6 +602,8 @@
   Game.back = () => {
     const cur = UI().current;
     A.ui('back');
+    if (cur === 's-confirm') return UI().closeConfirm();
+    if (cur === 's-reflect' && CH.Keepsakes.view) return CH.Keepsakes.leaveLook();
     if (Game.state === 'explore') return Game.pause();
     if (cur === 's-settings') return Game.closeSettings();
     if (cur === 's-pause' || cur === 's-map') return Game.resume();
@@ -472,12 +613,16 @@
     if (cur === 's-help') return UI().show('s-pause', { keep: ['s-hud'] });
     if (cur === 's-aura') return Game.leaveAura();
     if (cur === 's-mirror') return Game.closeMirror();
-    if (cur === 's-confirm') return UI().closeConfirm();
   };
+  window.addEventListener('pagehide', () => {
+    if (Game.state === 'explore') Game.saveNow();
+  });
   document.addEventListener('visibilitychange', () => {
     if (document.hidden && Game.state === 'explore') Game.pause();
   });
   window.addEventListener('keydown', (e) => {
+    if (e.defaultPrevented || e.repeat || UI().current === 's-confirm') return;
+    if (e.code === 'KeyP' && UI().current === 's-pause') return Game.resume();
     if ((e.code === 'Escape' || e.code === 'KeyP') && Game.state === 'explore') {
       Game.pause();
       e.preventDefault();
@@ -506,7 +651,7 @@
     let text = null;
     if (tu.step === 0) {
       text = tutText('tutMove');
-      if (Math.hypot(P.pos.x, P.pos.z - 34) > 12 && tu.t > 2) {
+      if (Math.hypot(P.pos.x - tu.x, P.pos.z - tu.z) > 12 && tu.t > 2) {
         tu.step = 1;
         tu.t = 0;
       }
@@ -610,6 +755,8 @@
     on('b-pause', Game.pause);
     on('b-map', Game.openMap);
     on('b-map-back', () => Game.resume());
+    on('b-home', () => Game.travel('prism'));
+    on('b-trail', () => Game.orient());
     on('b-resume', () => Game.resume());
     on('b-pz-map', Game.openMap);
     on('b-pz-mirror', () => Game.openMirror('pause'));
@@ -621,8 +768,9 @@
       A.ui('select');
       const dev = CH.Player.device === 'touch' ? 2 : CH.Player.device === 'pad' ? 1 : 0;
       const rows = [
-        ['ctrlMove', ['WASD', CH.t('ctrlStick'), CH.t('ctrlLeftStick')]], ['ctrlLook', [CH.t('ctrlDrag'), CH.t('ctrlRightStick'), CH.t('ctrlDragTouch')]],
+        ['ctrlMove', ['WASD', CH.t('ctrlLeftStick'), CH.t('ctrlStick')]], ['ctrlLook', [CH.t('ctrlDrag'), CH.t('ctrlRightStick'), CH.t('ctrlDragTouch')]],
         ['ctrlJump', ['Space', 'A', CH.t('ctrlArrow')]], ['ctrlAct', ['E', 'A', CH.t('ctrlTap')]], ['ctrlLens', ['Q · 1 2 3', 'LB', CH.t('ctrlEye')]],
+        ['routeFace', ['R', 'RB', CH.t('ctrlTap')]],
         ['ctrlChime', ['F', 'X', CH.t('ctrlBell')]], ['ctrlMap', ['M', 'Y', CH.t('ctrlMapBtn')]], ['ctrlJournal', ['J', '—', CH.t('ctrlBook')]],
         ['ctrlAnswer', ['1 – 9', 'A', CH.t('ctrlTap')]], ['ctrlPause', ['Esc · P', 'Start', CH.t('ctrlPauseBtn')]],
       ];
@@ -667,10 +815,10 @@
       Game.leaveAura();
     });
     $('h-prompt').addEventListener('click', () => {
-      if (Game.prompt && Game.prompt.action) Game.prompt.action();
+      if (Game.state === 'explore' && Game.prompt && Game.prompt.action) Game.prompt.action();
     });
     on('b-lens', () => {
-      if (Game.state === 'explore') CH.Player.lensPress = 'cycle';
+      CH.Quest.useLens('cycle');
     });
   };
 
@@ -681,26 +829,38 @@
       scr = document.createElement('section');
       scr.className = 'screen';
       scr.id = 's-confirm';
+      scr.setAttribute('role', 'alertdialog');
+      scr.setAttribute('aria-modal', 'true');
+      scr.setAttribute('aria-labelledby', 'cf-text');
       scr.style.cssText = 'align-items:center;justify-content:center;padding:20px;background:rgba(4,4,8,.7);z-index:5';
       scr.innerHTML = '<div class="panel narrow"><p class="note" id="cf-text" style="color:var(--ink);font-size:16px"></p><div class="row"><button class="btn primary" id="cf-yes"></button><button class="btn" id="cf-no"></button></div></div>';
       $('ui').appendChild(scr);
     }
     const prev = CH.UI.current;
+    const source = document.activeElement;
+    scr.inert = false;
+    if ($(prev)) $(prev).inert = true;
     $('cf-text').textContent = text;
     $('cf-yes').textContent = CH.lang() === 'id' ? 'Ya' : 'Yes';
     $('cf-no').textContent = CH.lang() === 'id' ? 'Batal' : 'Cancel';
     CH.UI.closeConfirm = () => {
       scr.classList.remove('on');
+      scr.inert = true;
+      if ($(prev)) $(prev).inert = false;
       CH.UI.current = prev;
+      if (source && source.isConnected) source.focus({ preventScroll: true });
     };
     $('cf-yes').onclick = () => {
       scr.classList.remove('on');
+      scr.inert = true;
+      if ($(prev)) $(prev).inert = false;
       CH.UI.current = prev;
+      if (source && source.isConnected) source.focus({ preventScroll: true });
       onYes();
     };
     $('cf-no').onclick = () => CH.UI.closeConfirm();
     scr.classList.add('on');
     CH.UI.current = 's-confirm';
-    if (!CH.flags.touch) setTimeout(() => $('cf-no').focus(), 30);
+    if (!CH.flags.touch) $('cf-no').focus();
   };
 })();

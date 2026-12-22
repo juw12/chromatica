@@ -92,12 +92,17 @@
         for (let tries = 0; tries < 60 && !best; tries++) {
           const cands = [];
           for (let c = 0; c < (m === 0 ? 8 : 3); c++) {
-            const a = realm.angle + (rr() - 0.5) * 1.7 * SECT;
+            // The trail follows this region. Never plant its target under a different compass.
+            const a = realm.angle + (rr() - 0.5) * 0.82 * SECT;
             const r = 150 + rr() * 360;
             const x = Math.sin(a) * r;
             const z = Math.cos(a) * r;
             const h = CH.World.height(x, z);
             if (h < W.sea + 1.5) continue;
+            // Reject isolated columns that a walker could not approach from any direction.
+            if (Math.hypot(x - Math.sin(realm.angle) * 372, z - Math.cos(realm.angle) * 372) < 22) continue;
+            if ([0, Math.PI / 2, Math.PI, Math.PI * 1.5].every((angle) =>
+              CH.World.height(x + Math.sin(angle) * 3, z + Math.cos(angle) * 3) < W.sea)) continue;
             if (Math.hypot(x - sh.x, z - sh.z) < 55) continue;
             if (CH.World.blocked(x, z, h + 2) || CH.World.blocked(x + 2, z, h + 2) || CH.World.blocked(x - 2, z, h + 2) || CH.World.blocked(x, z + 2, h + 2) || CH.World.blocked(x, z - 2, h + 2)) continue;
             if (placed.some((p) => Math.hypot(p.x - x, p.z - z) < 70)) continue;
@@ -106,7 +111,7 @@
           if (cands.length) best = cands.sort((p, q) => q.h - p.h)[0];
         }
         if (!best) {
-          const a = realm.angle + (m - 2) * 0.12;
+          const a = realm.angle + (m - 2) * 0.092;
           best = { x: Math.sin(a) * (200 + m * 50), z: Math.cos(a) * (200 + m * 50) };
           best.h = Math.max(W.sea + 1, CH.World.height(best.x, best.z));
         }

@@ -2,8 +2,8 @@
 (() => {
   'use strict';
   const CH = window.CH = window.CH || {};
-  CH.VERSION = '3.7.0';
-  CH.BUILD = 11;
+  CH.VERSION = '3.9.0';
+  CH.BUILD = 18;
 
   const U = CH.U = {
     clamp: (v, a, b) => (v < a ? a : v > b ? b : v),
@@ -95,6 +95,11 @@
     finale: false,
     seconds: 0,
     prologue: false,
+    declaredOnce: false,
+    trail: null,
+    restingLens: null,
+    echoes: {},
+    listening: {},
     declared: null,
     acts: [],
     trust: { bara: 20, tirta: 20, kasih: 20 },
@@ -116,6 +121,7 @@
     runs: 1,
     lastAura: null,
     fit: null,
+    keepsake: null,
     lensSwitches: 0,
     lensUsed: {},
   });
@@ -128,8 +134,20 @@
         if (raw) {
           const parsed = JSON.parse(raw);
           const base = defaults();
-          this.data = Object.assign(base, parsed);
-          this.data.settings = Object.assign(base.settings, parsed.settings || {});
+          if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return this.data;
+          this.data = Object.assign({}, base, parsed);
+          // Merge nested defaults too: older saves predate trust, Lens strength and text speed.
+          for (const [key, value] of Object.entries(base)) {
+            if (Array.isArray(value)) {
+              if (!Array.isArray(parsed[key])) this.data[key] = [];
+            } else if (value && typeof value === 'object') {
+              const record = parsed[key];
+              this.data[key] = Object.assign({}, value, record && !Array.isArray(record) ? record : {});
+            }
+          }
+          const pos = this.data.pos;
+          if (!Array.isArray(pos) || pos.length !== 3 || !pos.every(Number.isFinite)) this.data.pos = null;
+          if (!Number.isFinite(this.data.yaw)) this.data.yaw = 0;
         }
       } catch (err) {
         this.data = defaults();
@@ -139,8 +157,15 @@
     save() {
       try {
         localStorage.setItem(SAVE_SLOT, JSON.stringify(this.data));
+        const warning = document.getElementById('save-warning');
+        if (warning) warning.hidden = true;
       } catch (err) {
-        /* private mode or full storage: the game still plays */
+        // In-memory play is still available, but don't imply that a reload is safe.
+        const warning = document.getElementById('save-warning');
+        if (warning && CH.t) {
+          warning.textContent = CH.t('noStorage');
+          warning.hidden = false;
+        }
       }
     },
     reset() {

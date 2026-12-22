@@ -77,29 +77,32 @@
       const d = ir.getChannelData(c);
       for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.4);
     }
-    A.reverb = ctx.createConvolver();
-    A.reverb.buffer = ir;
-    A.reverbIn = g(1);
-    A.reverbIn.connect(A.reverb);
-    const revOut = g(0.42);
-    A.reverb.connect(revOut);
-    revOut.connect(A.muffle);
-
-    /* tempo delay, retuned per song */
-    A.delay = ctx.createDelay(2);
-    A.delay.delayTime.value = 0.375;
-    const fb = g(0.36);
-    const dl = ctx.createBiquadFilter();
-    dl.type = 'lowpass';
-    dl.frequency.value = 2600;
-    A.delayIn = g(1);
-    A.delayIn.connect(A.delay);
-    A.delay.connect(dl);
-    dl.connect(fb);
-    fb.connect(A.delay);
-    const delOut = g(0.5);
-    dl.connect(delOut);
-    delOut.connect(A.muffle);
+    // Return the wet sound through its own volume fader, just like the dry
+    // sound. The impulses are shared, not the music/effects signal paths.
+    function ambience(output) {
+      const reverb = ctx.createConvolver();
+      reverb.buffer = ir;
+      const revOut = g(0.42);
+      reverb.connect(revOut);
+      revOut.connect(output);
+      const delay = ctx.createDelay(2);
+      delay.delayTime.value = 0.375;
+      const feedback = g(0.36);
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.value = 2600;
+      delay.connect(filter);
+      filter.connect(feedback);
+      feedback.connect(delay);
+      const delOut = g(0.5);
+      filter.connect(delOut);
+      delOut.connect(output);
+      return { reverb, delay };
+    }
+    A.musicRoom = ambience(A.music);
+    A.effectsRoom = ambience(A.sfx);
+    A.delay = A.musicRoom.delay;
+    A.reverb = A.musicRoom.reverb;
 
     const nlen = ctx.sampleRate * 2;
     A.noise = ctx.createBuffer(1, nlen, ctx.sampleRate);
@@ -173,9 +176,11 @@
       last = f;
     }
     last.connect(gn);
-    gn.connect(o.dest || A.sfx);
-    if (o.rev) send(gn, A.reverbIn, o.rev);
-    if (o.del) send(gn, A.delayIn, o.del);
+    const output = o.dest || A.sfx;
+    const room = output === A.sfx ? A.effectsRoom : A.musicRoom;
+    gn.connect(output);
+    if (o.rev) send(gn, room.reverb, o.rev);
+    if (o.del) send(gn, room.delay, o.del);
     osc.start(t);
     osc.stop(t + dur + 0.05);
     return gn;
@@ -278,7 +283,9 @@
       lead,
     };
     if (A.ctx) {
-      A.delay.delayTime.setTargetAtTime(Math.min(1.5, beatDur * 0.75), A.ctx.currentTime, 0.05);
+      for (const room of [A.musicRoom, A.effectsRoom]) {
+        room.delay.delayTime.setTargetAtTime(Math.min(1.5, beatDur * 0.75), A.ctx.currentTime, 0.05);
+      }
       A.music.gain.cancelScheduledValues(A.ctx.currentTime);
       A.applyVolumes();
     }
@@ -418,6 +425,19 @@
     const kind = A.song ? A.song.realm.sound.bell : 'glass';
     A.chordTones(4).forEach((m, i) => bell(t + i * 0.085, m + 12, 0.75, kind));
   };
+  // A personal four-note call: the contour belongs to the chosen memory,
+  // the timbre to its road, and the harmony to wherever the player is now.
+  A.memoryPhrase = (road, degrees) => {
+    if (!A.ctx || A.ctx.state !== 'running') return;
+    const t = A.ctx.currentTime;
+    if (t < (A.nextMemoryAt || 0)) return;
+    A.nextMemoryAt = t + .68;
+    const song = A.song || {realm: CH.realmById(road)};
+    const sound = {ember:'pluck', cerulean:'glass', rose:'bell'}[road];
+    const beat = A.song ? A.song.beatDur : .56;
+    const rhythm = {ember:[0,.42,.76,1.38], cerulean:[0,.56,1.12,1.62], rose:[0,.71,1.02,1.74]}[road];
+    degrees.forEach((degree,i) => bell(t+rhythm[i]*beat,scaleNote(song,degree,5),i===0?.80:.61,sound));
+  };
   A.mote = (n) => {
     if (!A.ctx) return;
     const t = A.ctx.currentTime;
@@ -471,7 +491,7 @@
     f.Q.value = v.q;
     f.connect(gain);
     gain.connect(A.music);
-    send(gain, A.reverbIn, 0.5);
+    send(gain, A.musicRoom.reverb, 0.5);
     const oscs = [root, root + mode[2], root + mode[4], root + 12].map((m, i) => {
       const o = ctx.createOscillator();
       o.type = v.type;

@@ -1,0 +1,33 @@
+{
+  "blender": "5.3.1",
+  "inputs": {
+    ".blender-pass/manifest.json": "385290b6a9889e6590830761d13495c531bf5c510cd9713f004c23d37d87aa2e",
+    ".blender-pass/source/Suzu.blend": "22ac27880fe1417f7540ab97e960dd9d4bff1918754cf9cb0d7967d536bdbccd",
+    "art/keepsakes/Chromatica-Keepsakes.blend": "700b0926c61e0ccc0548ea8390dbf6f387a45602a7b58a596f156c86310b76cd",
+    "art/keepsakes/build_props.py": "b2f249e7d61226bfd1ef530646f06b75cd088e3a97653c7cc8486d196de36831",
+    "art/keepsakes/export_props.py": "9eaf517ea98464d4071a3ac801c981ea785fc379f4f1e6e715a1e333e5209069",
+    "src/04-render.js": "24f19ee0fc19e4b10cb6234f847f8813a5382df9cf0c5162168d13503c58e883",
+    "src/05-world.js": "0a2b01ee566bcfb85834432a3e8d1d17be618c32e31fd1fe748f92f741c1ab48",
+    "src/06-fx.js": "b0b8a2ea176d9b15b3b974c62ebef14981d5d91154803f050fd5132b1afd11c3",
+    "src/07-spirits.js": "6428675698ba0e3cd82bff8bcc24f0a8b9420137347dc8afb366976523e3ef49",
+    "src/08-player.js": "595557bb34b80b24e683fa0ddd1711d9fdccbdd51bed7d8f68584baef9125dff",
+    "src/09b-story.js": "2aeee4f8da4a4f5e78bcc980b6b93e6cfcc5afd2c8a57226a4977d064f1dd087",
+    "src/09c-quest.js": "648967bb9222c2139384faa4b1a04a61bff47cf2452ce55dbeb57b590c024a15",
+    "src/09d-bell.js": "2079a497e653518ac5ae5ee2af895cc646a28d4b6faea0be000e9d46ee61a316",
+    "src/09d-side.js": "0f54622ce77afa2b04f0f9bfa3b9a3009795eed39af06a7978056637ae75e8ff",
+    "src/09e-keepsakes.js": "053b9171db0cf8be0490cf9d9eba0381c2483853414e2bdf6b9cf645ceb22e69"
+  },
+  "opened": {
+    ".blender-pass/source/Suzu.blend": {
+      "mesh_objects": 2,
+      "triangles": 1920,
+      "vertices": 974
+    },
+    "art/keepsakes/Chromatica-Keepsakes.blend": {
+      "mesh_objects": 12,
+      "triangles": 3856,
+      "vertices": 2278
+    }
+  },
+  "schema": 1
+}

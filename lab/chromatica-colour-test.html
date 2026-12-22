@@ -83,9 +83,9 @@ const PAIRS = [
   ['cerulean', 'rose', L('the head', 'kepala'), L('the heart', 'hati')],
 ];
 const COMPANIONS = [
-  { id: 'bara', name: 'Bara', from: L('Emberfall', 'Emberfall'), about: L('the forge captain\'s apprentice: brave, dutiful, tired', 'murid kapten tempa: berani, patuh, lelah'), palette: { ember: 5, stone: 2, citrine: 1, rose: 1 } },
-  { id: 'tirta', name: 'Tirta', from: L('Cerulean Spires', 'Menara Cerulean'), about: L('a young flood modeller: careful, quietly certain', 'pemodel banjir muda: teliti, diam-diam yakin'), palette: { cerulean: 5, indigo: 2, stone: 1, jade: 1 } },
-  { id: 'kasih', name: 'Kasih', from: L('Rose Hearth', 'Rose Hearth'), about: L('a daughter of the orchard feud: warm, fierce, torn', 'putri dari perseteruan kebun: hangat, gigih, bimbang'), palette: { rose: 5, jade: 2, bloom: 1, teal: 1 } },
+  { id: 'bara', name: 'Cinder', from: L('Emberfall', 'Emberfall'), about: L('the forge captain\'s apprentice: brave, dutiful, tired', 'murid kapten tempa: berani, patuh, lelah'), palette: { ember: 5, stone: 2, citrine: 1, rose: 1 } },
+  { id: 'tirta', name: 'Kestrel', from: L('Cerulean Spires', 'Menara Cerulean'), about: L('a young flood modeller: careful, quietly certain', 'pemodel banjir muda: teliti, diam-diam yakin'), palette: { cerulean: 5, indigo: 2, stone: 1, jade: 1 } },
+  { id: 'kasih', name: 'Briar', from: L('Rose Hearth', 'Rose Hearth'), about: L('a daughter of the orchard feud: warm, fierce, torn', 'putri dari perseteruan kebun: hangat, gigih, bimbang'), palette: { rose: 5, jade: 2, bloom: 1, teal: 1 } },
 ];
 const O = (en, id, tags) => ({ t: L(en, id), tags });
 const MOMENTS = [
@@ -108,7 +108,7 @@ const MOMENTS = [
     O('Bring the worker water and shade, line or no line.', 'Bawakan air dan tempat teduh untuknya, barisan bisa menunggu.', { jade: 2, rose: 1 }),
     O('Ask the foreman why the line can never stop.', 'Tanya mandornya kenapa barisan tak boleh berhenti.', { indigo: 2, cerulean: 1 }),
     O('Crack a joke loud enough to make the whole line laugh and breathe.', 'Lontarkan lelucon cukup keras sampai seluruh barisan tertawa dan bisa bernapas.', { citrine: 2, bloom: 1 })] },
-  { at: L('Emberfall', 'Emberfall'), q: L('Bara, the captain\'s apprentice, tells you quietly: "I want to stop for one day. The captain would never forgive me."', 'Bara, murid sang kapten, berbisik padamu: "Aku ingin berhenti sehari saja. Kapten tak akan pernah memaafkanku."'), o: [
+  { at: L('Emberfall', 'Emberfall'), q: L('Cinder, the captain\'s apprentice, tells you quietly: "I want to stop for one day. The captain would never forgive me."', 'Cinder, murid sang kapten, berbisik padamu: "Aku ingin berhenti sehari saja. Kapten tak akan pernah memaafkanku."'), o: [
     O('"Take the day. I\'ll stand with you when you tell him."', '"Ambil harinya. Aku akan menemanimu saat bilang padanya."', { ember: 2, rose: 1 }),
     O('"Let\'s work out what one day would actually cost."', '"Ayo hitung berapa sebenarnya harga satu hari itu."', { cerulean: 2, stone: 1 }),
     O('"Tell me what you\'d do with that day."', '"Ceritakan apa yang akan kamu lakukan di hari itu."', { violet: 2, rose: 1 }),
@@ -132,13 +132,13 @@ const MOMENTS = [
     O('Throw a festival.', 'Adakan pesta.', { citrine: 2, bloom: 1 }),
     O('Teach them a game from somewhere far away.', 'Ajarkan permainan dari tempat yang jauh.', { ray: 2, teal: 1 }),
     O('Leave them be. They\'ll find their own way.', 'Biarkan saja. Mereka akan menemukan caranya sendiri.', { dusk: 2, teal: 1 }),
-    O('Sit by the cooling forge with Bara and talk about nothing.', 'Duduk di dekat tungku yang mendingin bersama Bara dan mengobrol santai.', { rose: 2, jade: 1 })] },
+    O('Sit by the cooling forge with Cinder and talk about nothing.', 'Duduk di dekat tungku yang mendingin bersama Cinder dan mengobrol santai.', { rose: 2, jade: 1 })] },
   { at: L('Cerulean Spires', 'Menara Cerulean'), q: L('The Council of Measures has modelled the coming flood for six years. Still no decision. The river rises.', 'Dewan Ukuran sudah memodelkan banjir selama enam tahun. Belum juga ada keputusan. Sungai terus naik.'), o: [
     O('"Six years is enough. What can we do today?"', '"Enam tahun sudah cukup. Apa yang bisa kita lakukan hari ini?"', { ember: 2, stone: 1 }),
     O('"Show me the model. Maybe there\'s a mistake nobody has seen."', '"Tunjukkan modelnya. Mungkin ada kesalahan yang belum terlihat."', { cerulean: 2, indigo: 1 }),
     O('"Has anyone asked the people in the low town?"', '"Sudah ada yang bertanya pada warga kota bawah?"', { rose: 2, jade: 1 }),
     O('"Picture the town in ten years if we wait. Now picture it if we act."', '"Bayangkan kota ini sepuluh tahun lagi kalau kita menunggu. Sekarang bayangkan kalau kita bertindak."', { violet: 2, citrine: 1 })] },
-  { at: L('Cerulean Spires', 'Menara Cerulean'), q: L('Tirta, a young modeller, whispers: "The levee will fail. I\'m 80 percent sure. The Council wants 99."', 'Tirta, seorang pemodel muda, berbisik: "Tanggulnya akan jebol. Aku 80 persen yakin. Dewan minta 99."'), o: [
+  { at: L('Cerulean Spires', 'Menara Cerulean'), q: L('Kestrel, a young modeller, whispers: "The levee will fail. I\'m 80 percent sure. The Council wants 99."', 'Kestrel, seorang pemodel muda, berbisik: "Tanggulnya akan jebol. Aku 80 persen yakin. Dewan minta 99."'), o: [
     O('"80 is enough to warn people. Let\'s go."', '"80 sudah cukup untuk memperingatkan warga. Ayo."', { ember: 2, rose: 1 }),
     O('"Let\'s find the missing 19 percent, fast."', '"Ayo cari 19 persen yang kurang itu, cepat."', { cerulean: 2, stone: 1 }),
     O('"What does your gut say, under the numbers?"', '"Apa kata nalurimu, di balik angka-angka itu?"', { violet: 2, indigo: 1 }),
@@ -153,9 +153,9 @@ const MOMENTS = [
     O('...a story: one family\'s night in the last flood.', '...sebuah cerita: satu malam sebuah keluarga di banjir terakhir.', { rose: 2, bloom: 1 }),
     O('...a vision: the city they could build on higher ground.', '...sebuah visi: kota yang bisa mereka bangun di tanah yang lebih tinggi.', { violet: 2, citrine: 1 }),
     O('...a plan: three steps, starting tonight.', '...sebuah rencana: tiga langkah, mulai malam ini.', { stone: 2, ember: 1 })] },
-  { at: L('Cerulean Spires', 'Menara Cerulean'), q: L('Tirta and Bara argue: build the wall now, or test the ground first.', 'Tirta dan Bara berdebat: bangun tembok sekarang, atau uji tanahnya dulu.'), o: [
+  { at: L('Cerulean Spires', 'Menara Cerulean'), q: L('Kestrel and Cinder argue: build the wall now, or test the ground first.', 'Kestrel dan Cinder berdebat: bangun tembok sekarang, atau uji tanahnya dulu.'), o: [
     O('"Stop arguing. Let\'s all go and look at the ground, right now."', '"Berhenti berdebat. Ayo kita semua lihat tanahnya, sekarang juga."', { ray: 2, ember: 1 }),
-    O('Side with Tirta: test first.', 'Berpihak pada Tirta: uji dulu.', { cerulean: 2, indigo: 1 }),
+    O('Side with Kestrel: test first.', 'Berpihak pada Kestrel: uji dulu.', { cerulean: 2, indigo: 1 }),
     O('Find the part each of them is right about.', 'Cari bagian di mana masing-masing benar.', { teal: 2, jade: 1 }),
     O('Let them argue it out. It\'s theirs to settle.', 'Biarkan mereka berdebat sampai tuntas. Itu urusan mereka.', { indigo: 2, dusk: 1 })] },
   { at: L('Cerulean Spires', 'Menara Cerulean'), q: L('The rain stops. The levee held, just. The city wants to celebrate.', 'Hujan reda. Tanggulnya bertahan, nyaris. Kota ingin merayakan.'), o: [
@@ -163,12 +163,12 @@ const MOMENTS = [
     O('Start planning the next levee.', 'Mulai merencanakan tanggul berikutnya.', { stone: 2, cerulean: 1 }),
     O('Walk the wet fields alone for a while.', 'Berjalan sendirian di ladang yang basah untuk sementara.', { dusk: 2, indigo: 1 }),
     O('Paint the high-water line on the tower so no one forgets.', 'Lukis garis air tertinggi di menara supaya tak ada yang lupa.', { bloom: 2, dusk: 1 })] },
-  { at: L('Rose Hearth', 'Rose Hearth'), q: L('Two families share an orchard and haven\'t spoken in twenty years. Kasih belongs to one, and loves someone from the other.', 'Dua keluarga berbagi kebun dan tak saling bicara selama dua puluh tahun. Kasih berasal dari salah satunya, dan mencintai seseorang dari keluarga yang lain.'), o: [
+  { at: L('Rose Hearth', 'Rose Hearth'), q: L('Two families share an orchard and haven\'t spoken in twenty years. Briar belongs to one, and loves someone from the other.', 'Dua keluarga berbagi kebun dan tak saling bicara selama dua puluh tahun. Briar berasal dari salah satunya, dan mencintai seseorang dari keluarga yang lain.'), o: [
     O('"Then tell them. Today."', '"Kalau begitu bilang pada mereka. Hari ini."', { ember: 2, bloom: 1 }),
     O('"Let\'s find out what really started it."', '"Ayo cari tahu apa yang sebenarnya memulai semua ini."', { cerulean: 2, indigo: 1 }),
-    O('"What do you want, Kasih? Not them. You."', '"Apa yang kamu inginkan, Kasih? Bukan mereka. Kamu."', { rose: 2, violet: 1 }),
+    O('"What do you want, Briar? Not them. You."', '"Apa yang kamu inginkan, Briar? Bukan mereka. Kamu."', { rose: 2, violet: 1 }),
     O('"Start small: one meal, both families, on neutral ground."', '"Mulai dari yang kecil: satu kali makan, dua keluarga, di tempat netral."', { teal: 2, jade: 1 })] },
-  { at: L('Rose Hearth', 'Rose Hearth'), q: L('Old Grandmother Melati says: "They stole the north row in the year of the drought."', 'Nenek Melati berkata: "Mereka mencuri barisan utara di tahun kemarau."'), o: [
+  { at: L('Rose Hearth', 'Rose Hearth'), q: L('Old Grandmother Elowen says: "They stole the north row in the year of the drought."', 'Nenek Elowen berkata: "Mereka mencuri barisan utara di tahun kemarau."'), o: [
     O('Hear her whole story without interrupting.', 'Dengarkan seluruh ceritanya tanpa menyela.', { jade: 2, rose: 1 }),
     O('Check the old boundary stones yourself.', 'Periksa sendiri batu-batu batas yang lama.', { stone: 2, cerulean: 1 }),
     O('Ask what she misses most about those days.', 'Tanyakan apa yang paling ia rindukan dari masa itu.', { dusk: 2, rose: 1 }),
@@ -178,7 +178,7 @@ const MOMENTS = [
     O('Sit exactly in the middle.', 'Duduk persis di tengah.', { teal: 2, bloom: 1 }),
     O('Start cooking something that takes two pairs of hands.', 'Mulai memasak sesuatu yang butuh dua pasang tangan.', { bloom: 2, teal: 1 }),
     O('Quietly carry food to the oldest person at each table.', 'Diam-diam antarkan makanan ke orang tertua di tiap meja.', { jade: 2, rose: 1 })] },
-  { at: L('Rose Hearth', 'Rose Hearth'), q: L('Kasih asks you to carry a letter to the one she loves. It isn\'t sealed.', 'Kasih memintamu mengantar surat untuk orang yang dicintainya. Suratnya tidak disegel.'), o: [
+  { at: L('Rose Hearth', 'Rose Hearth'), q: L('Briar asks you to carry a letter to the one she loves. It isn\'t sealed.', 'Briar memintamu mengantar surat untuk orang yang dicintainya. Suratnya tidak disegel.'), o: [
     O('Carry it without reading a word.', 'Antar tanpa membaca sepatah kata pun.', { stone: 2, rose: 1 }),
     O('Carry it, and tell her she should say it in person.', 'Antar, dan bilang padanya sebaiknya ia mengatakannya langsung.', { ember: 2, cerulean: 1 }),
     O('Offer to help her make it more beautiful.', 'Tawarkan bantuan untuk membuatnya lebih indah.', { bloom: 2, citrine: 1 }),
@@ -188,7 +188,7 @@ const MOMENTS = [
     O('Find out why she did it before saying anything.', 'Cari tahu kenapa ia melakukannya sebelum mengatakan apa pun.', { indigo: 2, dusk: 1 }),
     O('Let the families discover it gently, one clue at a time.', 'Biarkan kedua keluarga menemukannya perlahan, satu petunjuk demi satu petunjuk.', { teal: 2, jade: 1 }),
     O('Plant a new row together where the old one stood.', 'Tanam barisan baru bersama-sama di tempat yang lama.', { jade: 2, bloom: 1 })] },
-  { at: L('Rose Hearth', 'Rose Hearth'), q: L('The feud is over. Kasih and her love ask you to stand with them at the wedding.', 'Perseteruan berakhir. Kasih dan kekasihnya memintamu mendampingi mereka di pernikahan.'), o: [
+  { at: L('Rose Hearth', 'Rose Hearth'), q: L('The feud is over. Briar and her love ask you to stand with them at the wedding.', 'Perseteruan berakhir. Briar dan kekasihnya memintamu mendampingi mereka di pernikahan.'), o: [
     O('Of course. Front row.', 'Tentu. Barisan paling depan.', { rose: 2, citrine: 1 }),
     O('Yes, and you\'ll organise the whole day.', 'Ya, dan kamu yang mengatur seluruh acaranya.', { stone: 2, jade: 1 }),
     O('You\'ll come, and watch quietly from the back.', 'Kamu datang, dan menyaksikan diam-diam dari belakang.', { dusk: 2, indigo: 1 }),
