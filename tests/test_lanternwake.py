@@ -234,6 +234,7 @@ def run(browser, path, shots):
     assert missed['lit']<=3 and missed['gold']==0, missed
     assert page.inner_text('#wake-caption').lower()=='lights to find'
     assert 'lights short of the bell' in page.inner_text('#wake-line'), page.inner_text('#wake-line')
+    assert page.evaluate('document.activeElement.id')=='wake-start'
     assert page.evaluate('CH.Wake.award(CH.Harbours.towns[0])')==0
     misses=[s for s in missed['said'] if 'too far' in s]
     assert misses and all(('left' in s) or ('right' in s) for s in misses), missed['said']
@@ -251,6 +252,7 @@ def run(browser, path, shots):
     assert page.evaluate("document.querySelectorAll('#wake-song .lit,#wake-song .gold').length")==drilled
     assert best()==kept and page.evaluate('CH.Wake.award(CH.Harbours.towns[0])')==0
     assert page.inner_text('#wake-start').lower().startswith('practise again')
+    assert page.evaluate('document.activeElement.id')=='wake-drill', 'a clean practice leads on to the full crossing'
     report('practised the last', drilled, 'arches from the first miss; records and bells untouched')
     page.click('#wake-drill')
     phase('chart')

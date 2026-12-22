@@ -553,12 +553,15 @@
     if (!scr || !scr.classList.contains('on')) return [];
     return Array.from(scr.querySelectorAll('button, input, summary')).filter((el) => !el.hidden && !el.disabled && el.tabIndex >= 0 && el.offsetParent !== null);
   };
-  UI.nav = (dir) => {
-    const els = focusables();
+  UI.nav = (dir, sideways = false) => {
+    // The Atlas tabs are one stop for up and down. Left and right along them turn the page at once.
+    const turning = sideways && document.activeElement?.dataset.atlas;
+    const els = focusables().filter((el) => turning ? el.dataset.atlas : !el.dataset.atlas || el.getAttribute('aria-pressed') === 'true');
     if (!els.length) return;
     let i = els.indexOf(document.activeElement);
     if (i < 0) i = 0;
     else i = (i + dir + els.length) % els.length;
+    if (turning) els[i].click();
     els[i].focus({ preventScroll: false });
     CH.Audio.ui('move');
   };
@@ -576,7 +579,7 @@
         if (el && el.type === 'range') {
           el.value = U.clamp(+el.value + (p.left ? -10 : 10), 0, 100);
           el.dispatchEvent(new Event('input'));
-        } else UI.nav(p.left ? -1 : 1);
+        } else UI.nav(p.left ? -1 : 1, true);
       }
     }
     if (p.a && UI.current === 's-reflect' && !$('rf-answers').childElementCount) $('s-reflect').click();
@@ -594,6 +597,9 @@
     } else if (e.code === 'ArrowUp') {
       if (document.activeElement && document.activeElement.type === 'range') return;
       UI.nav(-1);
+      e.preventDefault();
+    } else if ((e.code === 'ArrowLeft' || e.code === 'ArrowRight') && document.activeElement?.dataset.atlas) {
+      UI.nav(e.code === 'ArrowLeft' ? -1 : 1, true);
       e.preventDefault();
     } else if (e.code === 'Escape' || e.code === 'Backspace') {
       if (e.target && e.target.tagName === 'INPUT' && e.code === 'Backspace') return;

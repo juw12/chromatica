@@ -351,7 +351,8 @@
     $('wake-next').hidden=!pause && (!end || run.story);
     word('wake-next',pause ? tr('Restart','Mulai lagi') : tr('Routes','Rute'));
     word('wake-leave',run.story ? tr('Go ashore','Ke darat') : tr('Back','Kembali'));
-    if (focus) $('wake-start').focus({preventScroll:true});
+    // After a clean practice the next press is the full crossing, not the same practice again.
+    if (focus) $(end && drill && hits===run.marks.length ? 'wake-drill' : 'wake-start').focus({preventScroll:true});
   }
   W.open = (town,done) => {
     if (run || !['title','sailing','story'].includes(CH.Game.state)) return;

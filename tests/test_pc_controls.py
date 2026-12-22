@@ -46,6 +46,16 @@ def check_pad(browser,url):
     assert page.evaluate('document.activeElement.id')=='b-atlas'
     tap(page,0)
     page.wait_for_function('CH.Game.state==="atlas"')
+    where='[document.activeElement.id, document.querySelector("#s-atlas").dataset.page].join()'
+    assert page.evaluate(where)=='atlas-stars,stars'
+    tap(page,15)
+    assert page.evaluate(where)=='atlas-colours,colours', page.evaluate(where)
+    tap(page,13)
+    assert page.evaluate(where)=='atlas-back,colours', page.evaluate(where)
+    tap(page,12)
+    tap(page,14)
+    assert page.evaluate(where)=='atlas-stars,stars', page.evaluate(where)
+    print('PASS left and right turn the Atlas page at once, down leaves the tabs, up returns to the open one')
     tap(page,1)
     assert page.evaluate('CH.Game.state')=='title'
     print('PASS virtual pad boot, d-pad to Atlas and B back')

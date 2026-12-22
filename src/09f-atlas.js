@@ -262,7 +262,7 @@
   function renderReading(body, reading) {
     if (!reading) {
       make(body, 'h2', '', tr('No label yet', 'Belum ada warna'));
-      make(body, 'p', 'atlas-lead', tr('Choose a bridge and answer the three opening moments. The colour you predicted does not determine your result.', 'Pilih jembatan dan jawab tiga momen pembuka. Warna tebakanmu tidak menentukan hasil.'));
+      make(body, 'p', 'atlas-lead', tr('Your colour appears here after the three opening moments of a journey. The colour you predicted does not decide it.', 'Warnamu muncul di sini setelah tiga momen pembuka dalam perjalanan. Warna tebakanmu tidak menentukannya.'));
       return;
     }
     const r = reading;
