@@ -6,10 +6,18 @@
         "src/09d-bell.js"
       ],
       "source": ".blender-pass/source/Suzu.blend"
+    },
+    {
+      "products": [
+        "src/09e-keepsakes.js"
+      ],
+      "source": "art/keepsakes/Chromatica-Keepsakes.blend"
     }
   ],
   "version": 1,
   "watch": [
+    "art/keepsakes/build_props.py",
+    "art/keepsakes/export_props.py",
     "src/04-render.js",
     "src/05-world.js",
     "src/06-fx.js",
