@@ -115,13 +115,25 @@ def play(browser, file, shots, previous):
                 cases.push(same(guide(tower),spirit.sh));
                 const home=CH.Harbours.port(ch);
                 cases.push(same(guide(home),home.turn));
-                cases.push(same(guide({x:0,z:37}),{x:0,z:0}));
+                // From another causeway: onto the island, then to the foot of the right bridge, never into the Prism.
+                const back=guide({x:0,z:60});
+                cases.push(Math.hypot(back.x,back.z)>6 && Math.hypot(back.x,back.z)<26 && Math.abs(back.x)<1 && back.title!==realm.name);
+                const walk={x:0,z:60};
+                let steps=0;
+                while (steps++<900 && !(CH.WORLD.sector(walk.x,walk.z)===realm.index && Math.hypot(walk.x,walk.z)>60)) {
+                    const g=guide(walk), d=Math.hypot(g.x-walk.x,g.z-walk.z);
+                    if (d<.2) break;
+                    walk.x+=(g.x-walk.x)/d*.4;
+                    walk.z+=(g.z-walk.z)/d*.4;
+                    if (Math.hypot(walk.x,walk.z)<5.6) break;
+                }
+                cases.push(CH.WORLD.sector(walk.x,walk.z)===realm.index && Math.hypot(walk.x,walk.z)>60);
             }
         } finally { Object.assign(D,save); }
         return cases;
     }''')
-    assert len(cases)==33 and all(cases), cases
-    print('PASS Journal pin persists; Atlas supersedes it and vice versa; all 33 road, tower, shrine and harbour bearings', flush=True)
+    assert len(cases)==36 and all(cases), cases
+    print('PASS Journal pin persists; Atlas supersedes it and vice versa; all 36 road, tower, shrine, harbour and island bearings', flush=True)
 
     # Exercise the old dialogue and landing callback rather than injecting an arrival.
     page.evaluate('''()=>{
@@ -130,10 +142,12 @@ def play(browser, file, shots, previous):
         CH.Player.place(p.x,p.z,town.yaw);
         CH.Player.camInit=false;
     }''')
-    wait("CH.Game.prompt?.text.includes('skiff')")
+    wait("CH.Game.prompt?.text.includes('the boat')")
     page.keyboard.press('e')
     page.click('#rf-answers [data-v=cerulean]')
-    page.click('#nj-helm')
+    # The first crossing asks who steers, so nobody has to find the helm in a five-second trip.
+    page.click('#rf-answers [data-v=helm]')
+    assert page.evaluate('CH.Save.data.crossed===true')
     assert page.is_hidden('#wake-routes')
     assert page.inner_text('#wake-name')=='Windmere'
     page.click('#wake-start')

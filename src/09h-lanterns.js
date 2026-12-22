@@ -1,5 +1,5 @@
 /* Lantern architecture. Local +z runs along the jetty from the old bridge towards the water.
-   Bake all the still timber, lights, flags and roofs into one vertex-coloured draw per harbour. */
+   Bake all the still timber, lights, flags and roofs into one vertex-coloured draw per harbour, and its houses into another. */
 (() => {
   'use strict';
   const T = THREE;
@@ -10,6 +10,25 @@
   const dark = '#122439', beam = '#493447', brass = '#c08348', light = '#ffd890';
   const shapes = new Map();
   const material = new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide});
+  // A house between the camera and the walker opens a round window on the walker.
+  const see = {value:new T.Vector4()};
+  const walls = new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide});
+  walls.onBeforeCompile = shader => {
+    shader.uniforms.uSee = see;
+    shader.vertexShader = shader.vertexShader.replace('void main() {', `varying vec3 vAt;
+void main() {
+  vAt = (modelMatrix * vec4(position, 1.)).xyz;`);
+    shader.fragmentShader = shader.fragmentShader.replace('void main() {', `uniform vec4 uSee;
+varying vec3 vAt;
+void main() {
+  vec3 look = uSee.xyz - cameraPosition, part = vAt - cameraPosition;
+  float k = dot(part, look) / dot(look, look);
+  if (k > 0. && k < .97 && length(part - look * k) < uSee.w * k) discard;`);
+  };
+  // Two rows of houses along the rim of every pier: place, height and paint.
+  const homes = [-1,1].flatMap(s => [0,1,2,3].map(j => ({
+    x:(6.95+j*1.75)*s, z:11-j*5.3, h:3.25+((j*5+(s+1))%4)*1.16, n:j+(s===1?1:0),
+  })));
   function unit(key, create) {
     if (!shapes.has(key)) {
       const prim = create();
@@ -66,11 +85,11 @@
         colours.push(col.r,col.g,col.b);
       }
     }
-    function mesh(name) {
+    function mesh(name,paint=material) {
       const geometry = new T.BufferGeometry();
       geometry.setAttribute('position', new T.Float32BufferAttribute(points,3));
       geometry.setAttribute('color', new T.Float32BufferAttribute(colours,3));
-      const m = new T.Mesh(geometry,material);
+      const m = new T.Mesh(geometry,paint);
       m.name = name;
       return m;
     }
@@ -172,11 +191,6 @@
         b.box(s*2.58,-0.54,v,0.19,5.8,0.19,beam);
         lantern(b,s*2.58,2.6,v,1.12,t.accent);
       }
-      for (let j=0;j<4;j++) {
-        const x=(6.95+j*1.75)*s;
-        const z=11-j*5.3;
-        house(b,t,x,z,3.25+((j*5+(s+1))%4)*1.16,1.73,j+(s===1?1:0));
-      }
       b.spar([s*4.6,-3,10.35],[s*4.6,9.7,10.35],0.13,brass);
       b.gem(s*4.6,10.2,10.35,0.27,0.71,t.accent,2.3);
     }
@@ -211,6 +225,19 @@
       }
     }
     return b.mesh(t.name+' / town');
+  }
+  function village(t) {
+    const b = batch();
+    const solid = (x,z,r,top) => {
+      const p = H.point(t,x,z);
+      CH.World.addCollider(p.x,p.z,r,H.level+top,true);
+    };
+    for (const {x,z,h,n} of homes) {
+      house(b,t,x,z,h,1.73,n);
+      solid(x,z,1.9,h+1);
+    }
+    if (t.id==='ember') for (const s of [-1,1]) solid(s*6.8,6.5,1.4,2.4);
+    return b.mesh(t.name+' / houses',walls);
   }
   function skyline(t,option) {
     const b = batch();
@@ -357,7 +384,7 @@
       root.name = t.name;
       root.rotation.y = t.yaw;
       root.position.set(t.x,H.level,t.z);
-      root.add(shore(t));
+      root.add(shore(t),village(t));
       t.root = root;
       group.add(root);
       if (t.friend) {
@@ -458,8 +485,11 @@
     });
   }
   const mist = CH.col('#1a2851');
+  const spot = new V();
   function update(pos) {
     const time = CH.Save.settings.reduceMotion ? 0 : CH.G.uTime.value;
+    const walker = CH.Player;
+    see.value.set(walker.pos.x,walker.pos.y+1.4,walker.pos.z,walker.av.g.visible ? 2.7 : 0);
     CH.Nightjar.dock(pos,time);
     CH.Wake.bridge(pos,time);
     for (const t of H.towns) {
@@ -476,6 +506,8 @@
       for (const [n,m] of t.flags.entries()) {
         if (!near) continue;
         m.position.y=3.54+0.16*Math.sin(1.78*time+n*0.76);
+        // The camera flies at this height. A sign it passes through must not fill the picture.
+        m.scale.setScalar(CH.U.clamp((m.getWorldPosition(spot).distanceTo(CH.R.camera.position)-3)/4,0.001,1));
         m.quaternion.setFromAxisAngle(up,-t.yaw).multiply(CH.R.camera.quaternion);
       }
       if (t===well) well.badges.forEach((m,i)=>{

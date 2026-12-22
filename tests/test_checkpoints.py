@@ -59,6 +59,20 @@ def run(browser,target,shots):
     assert page.evaluate("CH.Save.data.acts.length===3 && CH.Atlas.earned()>=1")
     assert page.locator('#save-warning').is_hidden()
     assert json.loads(read_key(KEY))['trust']['bara']==41
+    # A driver reset, or a phone short of memory, can take the 3D picture away in the middle of a walk.
+    page.evaluate("""() => {
+      window.picture=CH.R.renderer.getContext().getExtension('WEBGL_lose_context');
+      CH.Player.place(0,52,0);
+      picture.loseContext();
+    }""")
+    page.locator('#lost').wait_for(state='visible')
+    assert page.evaluate("document.activeElement.id==='b-lost' && document.getElementById('ui').inert")
+    assert page.inner_text('#lost-text')==page.evaluate("CH.t('pictureLost')")
+    assert json.loads(read_key(KEY))['pos'][2]==52
+    page.evaluate('picture.restoreContext()')
+    page.locator('#lost').wait_for(state='hidden')
+    assert page.evaluate("CH.Game.state==='explore' && !document.getElementById('ui').inert && CH.Player.pos.z===52")
+    print('PASS a lost 3D picture saves the journey, says so in plain words and comes back by itself',flush=True)
     page.keyboard.press('Escape')
     put(PREV,previous)
     bad_values=[

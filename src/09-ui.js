@@ -100,9 +100,11 @@
       const el = $('h-prompt');
       el.hidden = !v;
       if (v) {
-        const k = CH.Player.device === 'pad' ? CH.t('padInteract') : CH.Player.device === 'touch' ? '' : CH.t('keyInteract');
-        el.innerHTML = (s.prompt.action && k ? '<kbd>' + k + '</kbd>' : '') + '<span></span>';
+        const k = CH.t({ pad: 'padInteract', touch: 'tapInteract' }[CH.Player.device] || 'keyInteract');
+        el.innerHTML = (s.prompt.action ? '<kbd>' + k + '</kbd>' : '') + '<span></span>';
         el.querySelector('span').textContent = v;
+        // On a phone this is the button itself, so it looks like one.
+        el.classList.toggle('tap', CH.Player.device === 'touch' && !!s.prompt.action);
       }
     });
     set('touch', CH.Player.device === 'touch', (v) => ($('h-touch').hidden = !v));
@@ -159,11 +161,11 @@
       el.setAttribute('aria-label', el.title + ': ' + g.text);
       $('h-dest').textContent = g.text;
       $('h-orient').textContent = shortcut;
-      $('h-orient').hidden = !shortcut;
     }
     const dx = g.x - player.pos.x;
     const dz = g.z - player.pos.z;
-    const dist = g.wheel ? '' : Math.round(Math.hypot(dx, dz)) + ' m';
+    const rest = g.then ? Math.hypot(g.then.x - g.x, g.then.z - g.z) : 0;
+    const dist = g.wheel ? '' : Math.round(Math.hypot(dx, dz) + rest) + ' m';
     if (lastHud.dist !== dist) {
       lastHud.dist = dist;
       $('h-distance').textContent = dist;
@@ -172,6 +174,14 @@
     if (lastHud.bearing !== angle) {
       lastHud.bearing = angle;
       el.querySelector('svg').style.transform = 'rotate(' + angle + 'deg)';
+    }
+    // The key only turns you towards the goal, so it is offered while there is something to turn to.
+    const off = Math.abs(((angle % 360) + 540) % 360 - 180);
+    const turn = !shortcut ? '' : g.wheel ? 'map' : off > (lastHud.turn ? 15 : 35) ? 'turn' : '';
+    if (lastHud.turn !== turn) {
+      lastHud.turn = turn;
+      $('h-orient').hidden = !turn;
+      $('h-turn').hidden = turn !== 'turn';
     }
   };
 
@@ -541,7 +551,7 @@
     // The previous panel stays visible below a confirmation. Only the top panel owns focus.
     const scr = $(UI.current);
     if (!scr || !scr.classList.contains('on')) return [];
-    return Array.from(scr.querySelectorAll('button, input, summary')).filter((el) => !el.hidden && !el.disabled && el.offsetParent !== null);
+    return Array.from(scr.querySelectorAll('button, input, summary')).filter((el) => !el.hidden && !el.disabled && el.tabIndex >= 0 && el.offsetParent !== null);
   };
   UI.nav = (dir) => {
     const els = focusables();

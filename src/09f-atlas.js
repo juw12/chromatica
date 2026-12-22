@@ -29,9 +29,10 @@
     starPrompt: ['No right answer. The star remembers what you do.', 'Tak ada jawaban benar. Bintang mengingat tindakanmu.'],
     starLater: ['Come back later', 'Kembali nanti'],
     starKept: ['Waystars · {n} / 12. Your Atlas remembers.', 'Bintang Jalan · {n} / 12. Tersimpan di atlas.'],
+    starChose: ['You chose: {choice}', 'Pilihanmu: {choice}'],
     starRead: ['Recall · {name}', 'Ingat · {name}'],
     starVisit: ['Waystar · {name}', 'Bintang Jalan · {name}'],
-    starHub: ['Prism first', 'Lewat Prisma'],
+    starHub: ['{name} · past the Prism', '{name} · lewat Prisma'],
   };
   for (const [key, [en, id]] of Object.entries(strings)) {
     CH.UI_TEXT.en[key] = en;

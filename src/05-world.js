@@ -173,8 +173,8 @@
   /* ---------- colliders: circles in a 20-unit grid ---------- */
   const CELL = 20;
   const key = (cx, cz) => cx * 4096 + cz;
-  World.addCollider = (x, z, r, top) => {
-    const c = { x, z, r, top: top === undefined ? 1e9 : top };
+  World.addCollider = (x, z, r, top, clear) => {
+    const c = { x, z, r, top: top === undefined ? 1e9 : top, clear };
     for (let cx = Math.floor((x - r) / CELL); cx <= Math.floor((x + r) / CELL); cx++) {
       for (let cz = Math.floor((z - r) / CELL); cz <= Math.floor((z + r) / CELL); cz++) {
         const k = key(cx, cz);
@@ -189,7 +189,7 @@
     for (const c of list) {
       const dx = x - c.x;
       const dz = z - c.z;
-      if (dx * dx + dz * dz < (c.r + 0.8) * (c.r + 0.8) && y < c.top) return true;
+      if (!c.clear && dx * dx + dz * dz < (c.r + 0.8) * (c.r + 0.8) && y < c.top) return true;
     }
     return false;
   };
@@ -534,7 +534,8 @@
   /* lanterns along every bridge (two instanced meshes); a lantern takes its region's colour when it wakes */
   function buildBridges(group) {
     const posts = new THREE.InstancedMesh(M.bary(new THREE.BoxGeometry(0.25, 3, 0.25), true), M.edge({ color: '#9a96ad', glow: 1.2 }), 96);
-    const lamps = new THREE.InstancedMesh(M.bary(new THREE.OctahedronGeometry(0.7, 0)), M.edge({ color: '#ffffff', glow: 2.6, fres: 1 }), 96);
+    // A lantern sits on its post. The floating diamonds are the things you can listen to.
+    const lamps = new THREE.InstancedMesh(M.bary(new THREE.CylinderGeometry(0.42, 0.28, 0.7, 6)), M.edge({ color: '#ffffff', glow: 2.6, fres: 1 }), 96);
     const m4 = new THREE.Matrix4();
     let n = 0;
     CH.REALMS.forEach((realm) => {
@@ -546,7 +547,7 @@
           const z = Math.cos(a) * r;
           const y = height(x, z);
           posts.setMatrixAt(n, m4.makeTranslation(x, y + 1.5, z));
-          lamps.setMatrixAt(n, m4.makeTranslation(x, y + 3.6, z));
+          lamps.setMatrixAt(n, m4.makeTranslation(x, y + 3.35, z));
           lamps.setColorAt(n, tmpC.setRGB(0.42, 0.42, 0.48));
           World.lamps.push({ realm: realm.index, n });
           n++;

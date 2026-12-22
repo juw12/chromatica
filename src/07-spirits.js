@@ -208,6 +208,15 @@
     });
     return best ? { m: best, d: bd } : null;
   };
+  /* The trail stays with one mote until you find it. It only moves on when another is close enough to glow, or far closer. */
+  const GLOW = 30;
+  S.goalMote = (pos, regionIndex) => {
+    const near = S.nearestMote(pos, regionIndex);
+    const kept = S.goal;
+    if (!near || near.d < GLOW || !kept || kept.found || kept.i !== regionIndex) return near && near.m;
+    const d = Math.hypot(kept.mesh.position.x - pos.x, kept.mesh.position.z - pos.z);
+    return d < near.d * 2 + GLOW ? kept : near.m;
+  };
   S.allAwake = () => S.list.every((s) => s.state === 'awake');
 
   /* ---------- per frame ---------- */
@@ -282,9 +291,10 @@
       dummy.scale.setScalar(1);
       dummy.updateMatrix();
       S.moteMesh.setMatrixAt(idx, dummy.matrix);
-      const near = Math.hypot(m.mesh.position.x - playerPos.x, m.mesh.position.z - playerPos.z) < 30;
+      const near = Math.hypot(m.mesh.position.x - playerPos.x, m.mesh.position.z - playerPos.z) < GLOW;
       m.revealed = Math.max(0, m.revealed - dt);
-      const show = m.revealed > 0 || near;
+      /* the mote the trail points to can always be seen */
+      const show = m.revealed > 0 || near || m === S.goal;
       m.column.visible = show;
       if (show) m.column.material.uniforms.uOpacity.value = Math.min(0.55, m.revealed > 0 ? m.revealed * 0.25 : 0.25);
     });

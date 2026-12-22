@@ -164,8 +164,13 @@ def launch(p):
     # Metal is a Mac backend. On Windows it sends the same test to the software renderer.
     if sys.platform == "darwin":
         args.append("--use-angle=metal")
+    # CHROMATICA_GL=swiftshader draws in software, for a machine without a graphics card (GitHub's runners).
+    elif os.environ.get("CHROMATICA_GL"):
+        args += ["--use-angle=" + os.environ["CHROMATICA_GL"], "--enable-unsafe-swiftshader"]
+    # CHROMATICA_BROWSER=msedge runs the same checks in Edge.
+    channel = os.environ.get("CHROMATICA_BROWSER", "chrome")
     try:
-        return p.chromium.launch(channel="chrome", headless=True, args=args)
+        return p.chromium.launch(channel=channel, headless=True, args=args)
     except Exception:
         return p.chromium.launch(headless=True, args=args)
 
@@ -671,6 +676,32 @@ def browser_checks(quick, shots):
         moved = page.evaluate("CH.Player.pos.toArray()")
         dist = ((moved[0] - start[0]) ** 2 + (moved[2] - start[2]) ** 2) ** 0.5
         check("G3 W walks forward", dist > 5, {"start": start, "end": moved})
+        # A slanted run into the water's edge follows it, on the causeway, a jetty, a pier, a bank and in the corners between them.
+        edge = page.evaluate("""() => {
+            const P = CH.Player, W = CH.WORLD, home = P.pos.toArray(), yaw = P.yaw, t = CH.Harbours.towns[0], out = [];
+            const at = (x, z) => [t.x + x * t.cos + z * t.sin, t.z - x * t.sin + z * t.cos];
+            const key = type => ['KeyW', 'ShiftLeft'].forEach(code => dispatchEvent(new KeyboardEvent(type, { code })));
+            const walk = (name, [x, z], way, least) => {
+                P.place(x, z, way);
+                key('keydown');
+                let path = 0, wet = 0;
+                for (let i = 0; i < 120; i++) {
+                    const a = P.pos.x, b = P.pos.z;
+                    P.update(1 / 60, true);
+                    path += Math.hypot(P.pos.x - a, P.pos.z - b);
+                    if (CH.World.height(P.pos.x, P.pos.z) < W.sea - 0.2) wet++;
+                }
+                key('keyup');
+                if (path < least || wet) out.push([name, Math.round(path * 10) / 10, wet]);
+            };
+            for (const a of [-0.8, -0.35, -0.15, 0.15, 0.35, 0.8]) walk('causeway ' + a, [a < 0 ? -7.5 : 7.5, 60], a, 12);
+            for (const a of [-0.6, -0.2, 0.2, 0.6]) walk('jetty ' + a, at(a < 0 ? -1.6 : 1.6, -15), t.yaw + a, 12);
+            for (const x of [7.6, 8, 8.4]) for (const a of [0, 0.1, 0.3, 0.6]) walk('corner ' + x + ' ' + a, [x, 62], a, 18);
+            for (const a of [-2.4, -2, -1.6]) walk('bank ' + a, [-13.7, 130], a, 12);
+            P.place(home[0], home[2], yaw);
+            return out;
+        }""")
+        check("G3 nobody gets stuck at the water's edge, or walks into deep water", edge == [], edge)
         # Observe the jump at its source. On a busy host the 250 ms sample can arrive after landing.
         page.wait_for_function("CH.Player.grounded")
         page.evaluate("""() => {

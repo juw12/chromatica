@@ -122,10 +122,13 @@ def check(browser, target, shots):
         walk('CH.Player.pos.x>9')
         wait('CH.Save.data.havens.ray?.seen===true')
         photo('starwell-close')
-        walk("CH.Game.prompt?.text.includes('skiff')")
+        walk("CH.Game.prompt?.text.includes('the boat')")
         page.keyboard.press('e')
         state('story')
         control('#rf-answers button[data-v="ember"]')
+        # The first crossing of a journey asks who steers.
+        assert page.evaluate("[...document.querySelectorAll('#rf-answers button')].map(b=>b.dataset.v)")==['helm','sail']
+        control('#rf-answers button[data-v="sail"]')
         state('sailing')
         assert page.inner_text('#nj-name')=='Kilnwick'
         frames(12)

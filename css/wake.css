@@ -24,7 +24,12 @@
   background:#ffdf9e;color:#0d172e;border-color:#ffdf9e;box-shadow:none
 }
 #s-title .menu #b-continue small {color:#172543}
-#s-title .menu #b-continue:focus-visible,#s-title .menu #b-new:focus-visible {outline:2px solid #fff3d7;outline-offset:2px}
+/* The bright bar means "you are here": it moves along with the keyboard or the pad. */
+#s-title .menu .btn:focus-visible {background:#ffdf9e;color:#0d172e;border-color:#ffdf9e;outline:2px solid #fff3d7;outline-offset:2px}
+#s-title .menu .btn:focus-visible small,#s-title .menu #b-sail:focus-visible small {color:#172543}
+#s-title .menu:has(.btn:focus-visible) #b-continue:not(:focus-visible),
+#s-title .menu:has(.btn:focus-visible) #b-continue[hidden]+#b-new:not(:focus-visible) {background:#070e20d6;color:#ffe9bf;border-color:#8296c52e}
+#s-title .menu:has(.btn:focus-visible) #b-continue:not(:focus-visible) small {color:#c0cfea}
 #s-nightjar #nj-helm,#s-helm #wake-start {
   color:#100f22;background:var(--signal,var(--port));border:0;min-height:49px;font-size:13px;letter-spacing:.068em;
   justify-content:center;text-align:center;line-height:1.3;font-weight:570;box-shadow:0 3px 25px #10122b5c
@@ -164,9 +169,11 @@
 }
 #s-hud #h-tut {background:linear-gradient(90deg,transparent,#050c1cdb 12%,#050c1cdb 88%,transparent);border:0;color:#fff7df;text-shadow:0 1px 3px #091327}
 #s-hud #h-prompt {background:#071128e6;border:1px solid #ffc979aa;box-shadow:0 2px 14px #0307177a;border-radius:2px}
+#s-hud #h-prompt.tap {background:#ffe0a0;border-color:#fff3d5;color:#0b1326;min-height:48px;font-weight:600;border-radius:4px}
+#s-hud #h-prompt.tap kbd {font:700 13px var(--body);color:#ffe0a0;background:#0b1326;border-color:#0b1326;border-radius:3px}
 #s-hud #h-tut,#s-hud #h-prompt {bottom:calc(11vh + var(--sab))}
 #s-hud #h-prompt:not([hidden]) ~ #h-tut {display:none}
-#s-pause .panel {background:#071127ee;border:1px solid #97b2ce4a;border-top:2px solid #fbd291}
+#s-pause .panel {--fade:#071127;background:#071127ee;border:1px solid #97b2ce4a;border-top:2px solid #fbd291}
 #s-pause .menu .btn {border:0;border-bottom:1px solid #dcf0ff30;background:#0b182bbb;letter-spacing:.08em}
 #s-pause .menu .btn:hover,#s-pause .menu .btn:focus-visible {background:#1d3351}
 #s-pause .menu #b-resume {color:#0b1326;background:#ffe0a0}

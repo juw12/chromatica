@@ -127,6 +127,7 @@
     havens: {},
     guestLight: null,
     harbourRoute: null,
+    crossed: false,
     bridgeNotes: 0,
     waystars: {},
     guiding: null,

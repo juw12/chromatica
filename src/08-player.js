@@ -21,6 +21,7 @@
   const inPlay = () => P.enabled && CH.Game.state === 'explore';
   let drag = null;
   let stick = null;
+  let tap = null;
   P.initInput = () => {
     window.addEventListener('keydown', (e) => {
       if (!inPlay() || e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey) return;
@@ -52,6 +53,9 @@
     const gl = document.getElementById('gl');
     window.addEventListener('pointerdown', (e) => {
       if (!inPlay() || (e.target.closest && e.target.closest('button, .prompt'))) return;
+      // People tap the thing itself, not only its label. A resting thumb on the stick does not count.
+      const thumb = e.pointerType === 'touch' && e.clientX < window.innerWidth * 0.45 && e.clientY > window.innerHeight * 0.6;
+      tap = thumb || e.button > 0 ? null : { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now() };
       if (e.pointerType === 'touch') {
         P.device = 'touch';
         if (e.clientX < window.innerWidth * 0.45 && !stick) {
@@ -80,7 +84,26 @@
         P.lastLook = CH.G.uTime.value;
       }
     });
+    /* A press on the world far from anything does nothing. After two, say how to get there (twice at most). */
+    let idle = 0;
+    let idleAt = -99;
+    let told = 0;
+    const idlePress = () => {
+      const now = CH.G.uTime.value;
+      idle = now - idleAt < 12 ? idle + 1 : 1;
+      idleAt = now;
+      if (idle < 2 || told > 1) return;
+      idle = 0;
+      told++;
+      CH.UI.toast(CH.t(P.device === 'touch' ? 'pressTouch' : 'pressMouse'), 4800);
+    };
     const up = (e) => {
+      if (tap && e.type === 'pointerup' && e.pointerId === tap.id && performance.now() - tap.t < 300 &&
+        Math.hypot(e.clientX - tap.x, e.clientY - tap.y) < 10 && inPlay()) {
+        if (CH.Game.prompt?.action) P.interactPressed = true;
+        else idlePress();
+      }
+      tap = null;
       if (stick && e.pointerId === stick.id) {
         stick = null;
         P.touchMove = null;
@@ -304,6 +327,55 @@
     document.getElementById('h-knob').style.transform = '';
     if (P.gliding) CH.Audio.glide(0);
   };
+  /* Deep water stops only the part of a step that leads into it: a slanted walk follows the shore or the edge of a pier. */
+  const deep = (x, z) => CH.World.height(x, z) < W.sea - 0.2;
+  function alongShore(ox, oz) {
+    const e = 0.6;
+    let nx = CH.World.height(ox + e, oz) - CH.World.height(ox - e, oz);
+    let nz = CH.World.height(ox, oz + e) - CH.World.height(ox, oz - e);
+    const slope = Math.hypot(nx, nz) || 1;
+    nx /= slope;
+    nz /= slope;
+    const out = Math.min(0, (P.pos.x - ox) * nx + (P.pos.z - oz) * nz);
+    const push = Math.min(0, P.vel.x * nx + P.vel.z * nz);
+    P.pos.x += nx * (0.03 - out);
+    P.pos.z += nz * (0.03 - out);
+    P.vel.x -= nx * push;
+    P.vel.z -= nz * push;
+    if (!deep(P.pos.x, P.pos.z)) return;
+    /* In a notch, where a pier meets a bank, the slope leads nowhere: turn the step until it lands on something dry. */
+    const step = Math.hypot(P.pos.x - ox, P.pos.z - oz) || 0.03;
+    const way = Math.atan2(P.pos.x - ox, P.pos.z - oz);
+    for (const turn of [0.4, -0.4, 0.8, -0.8, 1.2, -1.2, 1.57, -1.57]) {
+      P.pos.x = ox + Math.sin(way + turn) * step;
+      P.pos.z = oz + Math.cos(way + turn) * step;
+      if (!deep(P.pos.x, P.pos.z)) return;
+    }
+    P.pos.x = ox;
+    P.pos.z = oz;
+    P.vel.x = P.vel.z = 0;
+  }
+  /* The edge of the deep water feels like an invisible wall. Spray shows what stops the walk; words say it twice at most. */
+  const SPRAY = CH.col('#cfeeff');
+  let pushing = 0;
+  let warned = 0;
+  let warnedAt = -99;
+  function waterSays(dt) {
+    pushing += dt;
+    if (pushing < 0.5) return;
+    pushing = 0;
+    const x = P.pos.x + Math.sin(P.yaw) * 0.5;
+    const z = P.pos.z + Math.cos(P.yaw) * 0.5;
+    for (let i = 0; i < 9 && !CH.Save.settings.reduceMotion; i++) {
+      const a = Math.random() * Math.PI * 2;
+      CH.FX.emit(x, Math.max(P.pos.y, W.sea) + 0.15, z, Math.sin(a) * 1.3, 2.4 + Math.random() * 1.4, Math.cos(a) * 1.3, SPRAY, 0.26, 0.6, 0, 9);
+    }
+    const now = CH.G.uTime.value;
+    if (warned > 1 || now - warnedAt < 40) return;
+    warned++;
+    warnedAt = now;
+    CH.UI.toast(CH.t(Math.hypot(P.pos.x, P.pos.z) < W.lakeR + 45 ? 'deepLake' : 'deepSea'), 3600);
+  }
   P.update = (dt, active) => {
     if (!active) {
       if (!P.camHold && !P.camInit) P.updateCamera(dt);
@@ -337,7 +409,9 @@
       mx /= len;
       my /= len;
     }
-    const running = keys.has('ShiftLeft') || keys.has('ShiftRight') || len > 0.92 || CH.flags.autoplay;
+    // The first bridge and the piers are short. A walk leaves time to look at them; Shift still runs.
+    const stroll = CH.Harbours.active(P.pos) || CH.Wake.leads(P.pos);
+    const running = keys.has('ShiftLeft') || keys.has('ShiftRight') || CH.flags.autoplay || (len > 0.92 && !stroll);
     const speed = (running ? RUN : WALK) * Math.min(1, len);
     fwd.set(Math.sin(P.yaw), 0, Math.cos(P.yaw));
     right.set(-Math.cos(P.yaw), 0, Math.sin(P.yaw));
@@ -396,14 +470,11 @@
     P.pos.x += P.vel.x * dt;
     P.pos.z += P.vel.z * dt;
     CH.World.collide(P.pos, 0.7);
-    let ground = CH.World.height(P.pos.x, P.pos.z);
-    if (ground < W.sea - 0.2) {
-      P.pos.x = ox;
-      P.pos.z = oz;
-      P.vel.x *= -0.2;
-      P.vel.z *= -0.2;
-      ground = CH.World.height(P.pos.x, P.pos.z);
+    if (deep(P.pos.x, P.pos.z)) {
+      alongShore(ox, oz);
+      if (len > 0.3 && Math.hypot(P.vel.x, P.vel.z) < speed * 0.5 && !CH.flags.autoplay) waterSays(dt);
     }
+    let ground = CH.World.height(P.pos.x, P.pos.z);
     /* tower tops, and ledges that exist only through a Lens (checked before the fall, so you land from above) */
     const plat = CH.World.platformTop(P.pos.x, P.pos.z, P.pos.y);
     if (plat > ground) ground = plat;
@@ -467,6 +538,8 @@
       }
     }
     P.camDist = U.damp(P.camDist || dist, dist, dist < (P.camDist || dist) ? 20 : 3, dt);
+    /* close behind the walker, look over the cowl: the figure must not cover the way ahead */
+    camTarget.y += 1.7 * U.clamp(1 - P.camDist / Math.min(P.dist, 7), 0, 1);
     camPos.set(camTarget.x + dx * P.camDist, camTarget.y + dy * P.camDist, camTarget.z + dz * P.camDist);
     const g = Math.max(CH.World.height(camPos.x, camPos.z), W.sea) + 1.2;
     if (camPos.y < g) camPos.y = g;

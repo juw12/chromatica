@@ -617,7 +617,7 @@
     const short = dist(closest) < 6;
     return { x: short ? closest.x : (left.x + right.x) / 2,
       z: short ? closest.z : (left.z + right.z) / 2,
-      label: short ? tx(closest.note.title) : CH.t('echoChoose') };
+      label: CH.t('echoChoose') };
   };
   const noteNames = (event) => CH.t('echoPair', {
     a: tx(event.notes[0].title), b: tx(event.notes[1].title),
@@ -963,7 +963,7 @@
       const stone=CH.Story.stones.find(s=>s.mi===next);
       const n=stone.n+1;
       return {point:stone, title:realm.name+'  '+n+'/6',
-        line:roadText(`Listen at the next stone · ${n} of 6`,`Dengarkan batu berikutnya · ${n} dari 6`)};
+        line:roadText(`Walk up to stone ${n} of 6 and open its story.`,`Hampiri batu ${n} dari 6 dan buka ceritanya.`)};
     }
     if (!Q.solved(ch)) {
       const tw=Q.towers[ch];
@@ -984,22 +984,20 @@
     const finale=Q.finaleReady() && !D().finale;
     if (!active && !finale) return null;
     const port=CH.Harbours.active(pos);
-    if (port) return {...port.turn,title:roadText('Bridge','Jembatan'),tint:port.accent};
-    const realm=active ? CH.realmById(road) : null;
-    const tint=realm?.ui || '#ffe29a';
+    if (port) return {...CH.Harbours.off(port,pos),title:roadText('Bridge','Jembatan'),tint:port.accent};
     const radius=Math.hypot(pos.x,pos.z);
-    const sector=CH.WORLD.sector(pos.x,pos.z);
-    const title=CH.t('starHub');
-    if (!active || (radius>13 && sector!==realm.index)) {
-      // Return along the current causeway, rather than across the lake.
-      if (radius>127) {
-        const angle=CH.REALMS[sector].angle;
-        return {x:119*Math.sin(angle),z:119*Math.cos(angle),title,tint};
-      }
-      return {x:0,z:0,title,tint};
+    if (!active) {
+      // The last question waits at the Prism itself: back along this causeway first.
+      const back=radius>127 ? CH.REALMS[CH.WORLD.sector(pos.x,pos.z)].angle : null;
+      const point=back===null ? {x:0,z:0} : {x:119*Math.sin(back),z:119*Math.cos(back),then:{x:0,z:0}};
+      return {...point,title:CH.t('routeEnd'),tint:'#ffe29a'};
     }
+    const realm=CH.realmById(road);
+    const tint=realm.ui;
     const goal=milestone(road);
-    if (radius<120) return {x:127*Math.sin(realm.angle),z:127*Math.cos(realm.angle),title:realm.name,tint};
+    const way=CH.Waystars.via(pos,realm,goal.point);
+    if (way) return {...way,title:way.hub ? CH.t('starHub',{name:realm.name}) : realm.name,tint};
+    if (radius<120) return {x:127*Math.sin(realm.angle),z:127*Math.cos(realm.angle),then:goal.point,title:realm.name,tint};
     return {x:goal.point.x,z:goal.point.z,title:goal.title,tint};
   };
   S.pin = ch => {

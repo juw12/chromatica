@@ -51,6 +51,40 @@
   let previousFrame = '';
   CH.on('resize', () => { previousFrame = ''; });
   let lastRender = 0;
+
+  // A crowded device can take the graphics away from a running page. The world
+  // holds still until they are back; if they stay away, the player is told and
+  // can load the page again. three.js rebuilds its own buffers on return.
+  let lost = null;
+  function watchPicture(canvas) {
+    canvas.addEventListener('webglcontextlost', () => {
+      lost = { since: 0 };
+      if (CH.Game.state === 'explore') CH.Game.saveNow();
+      if (CH.Game.state === 'helm' && $('s-helm').dataset.state === 'playing') CH.Wake.back();
+    });
+    canvas.addEventListener('webglcontextrestored', () => {
+      lost = null;
+      last = 0;
+      previousFrame = '';
+      if ($('lost').hidden) return;
+      $('lost').hidden = true;
+      $('ui').inert = false;
+    });
+    $('b-lost').onclick = () => location.reload();
+  }
+  function waitForPicture(ts) {
+    last = 0;
+    lost.since = lost.since || ts;
+    const pad = CH.Player.pollPad();
+    if (!$('lost').hidden) {
+      if (pad.a) location.reload();
+    } else if (ts - lost.since > 1200) {
+      $('ui').inert = true;
+      $('lost').hidden = false;
+      $('b-lost').focus({ preventScroll: true });
+    }
+  }
+
   function frame(ts) {
     requestAnimationFrame(frame);
     if (document.hidden) {
@@ -63,6 +97,7 @@
       CH.Game.ferry?.pad(CH.Player.pollPad());
       return;
     }
+    if (lost) return waitForPicture(ts);
     CH.Audio.tick(dt);
     const pad = CH.Player.pollPad(dt);
     const previous = previousFrame;
@@ -173,6 +208,7 @@
     CH.R.resize();
     CH.UI.applyText();
     CH.Game.bind();
+    watchPicture($('gl'));
     requestAnimationFrame(frame);
     window.addEventListener('keydown', (e) => {
       if (CH.Game.state === 'boot' && (e.code === 'Enter' || e.code === 'Space')) {

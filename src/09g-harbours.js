@@ -132,10 +132,14 @@
   const known = t => D().havens[t.id]?.seen === true;
   const state = t => D().havens[t.id] || {};
   const complete = t => t.friend && [0,1].includes(state(t).promise);
+  // Nothing left to ask of this pier: the skiff was offered, or the letter answered.
+  const met = t => t.friend ? complete(t) : !!state(t).open;
   const memory = t => complete(t) ? t.choices[state(t).promise] : null;
   const total = () => towns.filter(complete).length;
   const nearby = pos => towns.find(t => dist(t,pos) <= radius + 0.4);
-  const atTurn = pos => towns.find(t => dist(t.turn, pos) < 4.4);
+  // While the boat song leads to Starwell its turn answers from further along the bridge: at a run you pass it in a second.
+  const atTurn = pos => towns.find(t => dist(t.turn, pos) < 4.4) ||
+    (Math.abs(pos.z - towns[0].turn.z) < 8 && !active(pos) && CH.Wake.leads(pos) ? towns[0] : undefined);
   const active = pos => nearby(pos) || towns.find(t => {
     const dx = pos.x - t.x;
     const dz = pos.z - t.z;
@@ -161,25 +165,30 @@
     const n = state(t).clues;
     return n === 3 ? 0 : (n & 1) ? 2 : 1;
   };
+  // Off a round pier the way is its jetty first: a straight line to the bridge would cross the water.
+  function off(home, pos) {
+    const dx = pos.x - home.x;
+    const dz = pos.z - home.z;
+    if (Math.abs(dx*home.cos - dz*home.sin) < 1.6) return home.turn;
+    return {...point(home, 0, Math.min(dx*home.sin + dz*home.cos, -9.6) - 2.5), then: home.turn};
+  }
   function target(pos) {
     const t = port(D().harbourRoute);
     const home = active(pos);
     const star = CH.Waystars.target();
-    if (!t && !star) return null;
-    const dock = t || star;
     const goal = (p, title, tint) => ({...p, title, tint});
-    if (home && t !== home) return goal(home.turn, say('Bridge','Jembatan'), home.accent);
-    if (home && t === home) {
-      const next = markerAt(t);
-      const dest = t.places[next];
-      const title = next ? t.voices[next-1][0] : t.name;
-      return goal(dest, title, t.accent);
-    }
-    if (t && CH.WORLD.sector(pos.x,pos.z)!==t.r.index && Math.hypot(pos.x,pos.z)>3) {
-      return goal({x:0,z:0},CH.t('starHub'),t.accent);
-    }
-    const hub = CH.Waystars.waypoint(pos,dock);
-    if (hub.hub) return goal(hub, CH.t('starHub'), dock.r.ui);
+    const stop = () => {
+      const next = markerAt(home);
+      return goal(home.places[next], next ? home.voices[next-1][0] : home.name, home.accent);
+    };
+    // Whoever wanders onto a pier is shown its light first, and the way back after that.
+    if (!t && !star) return home && !met(home) && !D().roadPin && !D().guiding ? stop() : null;
+    const dock = t || star;
+    if (home && t !== home) return goal(off(home,pos), say('Bridge','Jembatan'), home.accent);
+    if (home) return stop();
+    const name = t ? t.name : star.r.name;
+    const way = CH.Waystars.via(pos, dock.r, t ? t.turn : star);
+    if (way) return goal(way, way.hub ? CH.t('starHub',{name}) : name, t ? t.accent : star.r.ui);
     if (star && !t) return goal(star, star.r.name, star.r.ui);
     if (dist(pos,t.turn)<4.5) return goal(t.places[0],t.name,t.accent);
     return goal(t.turn,t.name,t.accent);
@@ -206,6 +215,22 @@
     CH.Audio.joinMotif();
     done();
   }
+  // The first crossing asks who steers. Five seconds aboard are too short to find the helm.
+  function cross(dest, done) {
+    if (D().crossed) return CH.Nightjar.sail(dest, done);
+    CH.UI.panel({
+      speaker:'Nightjar', glyph:dest.id, note:say('Your first crossing','Penyeberangan pertamamu'), instant:true,
+      text:say(`${dest.name} lies across the lake. Steer Nightjar there yourself, or let her carry you?`,
+        `${dest.name} ada di seberang danau. Kemudikan Nightjar sendiri, atau biarkan ia membawamu?`),
+      choices:[{text:say('Take the helm','Kemudikan sendiri'), value:'helm'}, {text:say('Let her sail','Biarkan ia berlayar'), value:'sail'}],
+      onChoose:value => {
+        D().crossed = true;
+        CH.Game.saveNow();
+        if (value === 'helm') CH.Wake.open(dest, () => land(dest, done));
+        else CH.Nightjar.sail(dest, done);
+      },
+    });
+  }
   function readAt(t, i, done) {
     discover(t);
     const m = state(t);
@@ -218,20 +243,31 @@
     const back = option(stop,'return');
     if (!i && D().harbourRoute === t.id) D().harbourRoute = null;
     if (!t.friend) {
+      if (!m.open) {
+        m.open = true;
+        CH.Game.saveNow();
+      }
       const a = profile();
-      const letter = total() === 3 ? say('Three lights have come home. The keepers have set a fourth place at their table. It is yours.', 'Tiga cahaya sudah pulang. Para penjaga menyiapkan tempat keempat di meja. Itu tempatmu.') :
-        say('Each harbour sends one light home. Step ashore, open a letter and listen to both neighbours. Then answer the letter.', 'Setiap pelabuhan mengirim satu cahaya pulang. Buka surat, dengarkan dua warga, lalu balas surat itu.');
+      // Name the harbours first: read at the pier, "open a letter" sounded like something to do here.
+      const waiting = [
+        null,
+        L('One harbour still waits', 'Satu pelabuhan masih menunggu'),
+        L('Two harbours still wait', 'Dua pelabuhan masih menunggu'),
+        L('Three harbours wait', 'Tiga pelabuhan menunggu'),
+      ][3 - total()];
+      const letter = !waiting ? say('Three lights have come home. The keepers have set a fourth place at their table. It is yours.', 'Tiga cahaya sudah pulang. Para penjaga menyiapkan tempat keempat di meja. Itu tempatmu.') :
+        tx(waiting) + say(' across the lake. Each harbour has a letter and two neighbours to hear. Answer the letter, and its light comes home to Starwell.', ' di seberang danau. Setiap pelabuhan punya surat dan dua warga untuk didengarkan. Balas suratnya, dan cahayanya pulang ke Starwell.');
       const light = a ? CH.realmById(a.top).name + ' + ' + CH.realmById(a.second).name : t.name;
-      return panel('Starwell · ' + light, letter, towns.slice(1).map(p => option(p.name + ' · ' + p.who,p.id)).concat(option(say('Pocket Garden','Kebun Saku'),'garden'),back), value => {
+      return panel('Starwell · ' + light, letter, towns.slice(1).map(p => option(p.name + ' · ' + p.who,p.id)).concat(option(say('Pocket Garden','Kebun Saku'),'garden'),option(say('Stay here','Tetap di sini'),'return')), value => {
         if (value==='garden') {
           done();
           CH.Garden.suggest();
           return;
         }
         const dest = port(value);
-        if (dest) CH.Nightjar.sail(dest,done);
+        if (dest) cross(dest,done);
         else done();
-      }, say('Take a skiff to another pier?','Naik perahu ke dermaga lain?'));
+      }, say('Where do you want to sail?','Mau berlayar ke mana?'));
     }
     const sender = CH.Quest.following(t.friend) ? t.who : say('A letter from ', 'Surat dari ') + t.who;
     if (i) {
@@ -255,7 +291,7 @@
     if (complete(t)) {
       const choice = memory(t);
       return panel(sender,tx(choice.letter),[option(say('Sail to Starwell','Berlayar ke Starwell'),'home'),back], value => {
-        if (value === 'home') CH.Nightjar.sail(towns[0],done);
+        if (value === 'home') cross(towns[0],done);
         else done();
       },tx(choice.title));
     }
@@ -289,9 +325,14 @@
     const t = nearby(pos);
     if (t) {
       discover(t);
-      const site = t.places.find(p => dist(p,pos) < 3.45);
-      if (!site) return;
-      const caption = site.i ? t.voices[site.i-1][0] : t.friend ? (complete(t) ? say('A new letter','Surat baru') : t.who) : say('Take a skiff','Naik perahu');
+      // The boat answers from anywhere on its pier. A letter or a neighbour needs you close by.
+      const site = t.places.reduce((a,b) => dist(b,pos) < dist(a,pos) ? b : a);
+      if (t.friend && dist(site,pos) > 4.8) return;
+      const {clues,open} = state(t);
+      const letter = () => complete(t) ? say('A new letter','Surat baru') :
+        clues===3 ? say(`Answer ${t.who}’s letter`,`Balas surat ${t.who}`) :
+        open ? say(`Read ${t.who}’s letter again`,`Baca lagi surat ${t.who}`) : say(`Read ${t.who}’s letter`,`Baca surat ${t.who}`);
+      const caption = site.i ? say('Listen to ','Dengarkan ') + t.voices[site.i-1][0] : t.friend ? letter() : say('Take the boat','Naik perahu');
       return {text:t.name + ' · ' + caption, action:() => CH.Game.scene(done => readAt(t,site.i,done))};
     }
     const turn = atTurn(pos);
@@ -329,6 +370,6 @@
     d.guestLight = other && other.top !== other.second && CH.realmById(other.top) && CH.realmById(other.second) ?
       {top:other.top, second:other.second} : null;
   }
-  CH.Harbours = {restore, towns, port, point, floor, nearby, active, level, offset, radius, prompt, target, route, known, total,
-    state, profile, complete, memory, callback, markerAt, land, readAt};
+  CH.Harbours = {restore, towns, port, point, floor, nearby, active, level, offset, radius, prompt, target, off, route, known, total,
+    state, profile, complete, met, memory, callback, markerAt, land, readAt};
 })();

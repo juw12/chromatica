@@ -83,12 +83,21 @@
   // These three chimes lead to a *real* first choice at the fork. No invisible
   // checkpoint, forced camera move or change to an active Atlas route.
   let notes, makeChannel, channel, lane;
-  const onBridge = pos => pos.z>28 && pos.z<81.5 && Math.abs(pos.x)<6.8;
+  // The shallows on both sides can be waded, so the song leads there too.
+  const beside = pos => Math.abs(pos.x)<11;
+  const onBridge = pos => pos.z>28 && pos.z<81.5 && beside(pos);
   const unclaimed = n => !(CH.Save.data.bridgeNotes & (1<<n));
   const towards = (pos,n) => Math.hypot(pos.x-n.x,pos.z-n.z);
   const close = pos => notes.find(n=>unclaimed(n.i) && towards(pos,n)<8);
-  const follow = pos => onBridge(pos) && !CH.flags.autoplay && !CH.Save.data.guiding &&
-    !CH.Save.data.roadPin && !CH.Save.data.harbourRoute && !H.known(ports[0]) && CH.Save.restoredCount()===0;
+  // A bridge picked on the map is the walker's own plan: the song stays quiet on the island until the next journey.
+  let roaming = false;
+  W.roam = id => { roaming = id!=='ray'; };
+  const waiting = () => !CH.flags.autoplay && !CH.Save.data.guiding && !CH.Save.data.roadPin &&
+    !CH.Save.data.harbourRoute && !CH.Waystars.target() && !H.met(ports[0]) && CH.Save.restoredCount()===0;
+  // It is easy to run past the turn, or to set off backwards. Until Ray begins, the song keeps pointing back at the boat.
+  const passed = pos => pos.z>=81.5 && pos.z<CH.WORLD.lakeR-10 && beside(pos);
+  const island = pos => !roaming && pos.z<=28 && Math.hypot(pos.x,pos.z)<CH.WORLD.prismR+4;
+  W.leads = pos => (onBridge(pos) || passed(pos) || island(pos)) && waiting();
   function collect(n) {
     if (!unclaimed(n.i)) return;
     CH.Save.data.bridgeNotes |= 1<<n.i;
@@ -123,29 +132,36 @@
     const n = onBridge(pos) && close(pos);
     if (n) collect(n);
   };
+  const ahead = pos => notes.find(n=>unclaimed(n.i) && n.z>pos.z-1.6);
   W.bearing = pos => {
-    if (!follow(pos)) return null;
+    if (!W.leads(pos)) return null;
     const port=ports[0];
-    const next=notes.find(n=>unclaimed(n.i) && n.z>pos.z-1.6);
+    const next=ahead(pos);
     if (next) {
       const got=notes.filter(n=>!unclaimed(n.i)).length;
       return {x:0,z:next.z,tint:next.colour,title:tr('Boat song','Lagu perahu')+'  '+got+'/3'};
     }
-    return {...port.turn,tint:port.accent,title:port.name};
+    // At the turn the arrow swings onto the pier. It must not end on the bridge, short of the boat.
+    return {...(towards(pos,port.turn)<4.5 ? port.places[0] : port.turn),tint:port.accent,title:port.name};
   };
-  W.lesson = (pos,tu) => {
-    if (tu.step>1 || !follow(pos)) return '';
-    const device=CH.Player.device;
-    if (close(pos)) {
-      const press=device==='touch' ? tr('Tap the bell','Ketuk lonceng') : device==='pad' ? tr('Press X','Tekan X') : tr('Press F','Tekan F');
-      return tr(`${press} to call the note, or walk through it.`,`${press} untuk memanggil nada, atau lewati nadanya.`);
+  // One line at a time, long enough to read: how to walk, how to look, where to turn.
+  W.lesson = pos => {
+    if (!W.leads(pos)) return '';
+    const {device,vel}=CH.Player;
+    const say=(touch,pad,keys)=>tr(...(device==='touch' ? touch : device==='pad' ? pad : keys));
+    if (passed(pos)) return tr('The boat is behind you now, at the lantern turn.','Perahunya kini di belakangmu, di belokan lentera.');
+    if (!ahead(pos)) return tr('Take the turn at the lanterns to board Nightjar.','Belok di lentera untuk naik Nightjar.');
+    if (close(pos) && Math.hypot(vel.x,vel.z)<1) {
+      const press=say(['Tap the bell','Ketuk lonceng'],['Press X','Tekan X'],['Press F','Tekan F']);
+      return tr(`Walk into the note. ${press} to call it from here.`,`Jalan ke arah nadanya. ${press} untuk memanggilnya dari sini.`);
     }
-    if (!CH.Save.data.bridgeNotes && pos.z<45) {
-      const move=device==='touch' ? tr('Use the left stick','Gunakan stik kiri') : device==='pad' ? tr('Push the left stick','Dorong stik kiri') : tr('Hold W or ↑','Tahan W atau ↑');
-      return tr(`${move} to follow the three notes to Starwell.`,`${move} untuk mengikuti tiga nada ke Starwell.`);
+    if (CH.Save.data.bridgeNotes) {
+      return say(['Drag on the right to look around.','Seret di sisi kanan untuk melihat sekeliling.'],
+        ['Look around with the right stick.','Lihat sekeliling dengan stik kanan.'],
+        ['Drag with the mouse to look around.','Seret dengan mouse untuk melihat sekeliling.']);
     }
-    if (CH.Save.data.bridgeNotes===7) return tr('Take the turn at the lanterns to board Nightjar.', 'Belok di lentera untuk naik Nightjar.');
-    return '';
+    const move=say(['Push the circle at the lower left','Dorong lingkaran di kiri bawah'],['Push the left stick','Dorong stik kiri'],['Hold W or ↑','Tahan W atau ↑']);
+    return tr(`${move} to follow the three notes to Starwell.`,`${move} untuk mengikuti tiga nada ke Starwell.`);
   };
   // The first causeway is narrow in the island's terrain LOD. Give the walkable
   // surface a matching timber skin; leave the break to Starwell open at z=77.
@@ -240,10 +256,11 @@
   const echoWord = n => tr(n===1 ? 'echo' : 'echoes','gema');
   const notation = (n,total) => `${n.hits}/${total}  ·  ${n.echo} ${echoWord(n.echo)}`;
   const pilot = () => device==='pad' ? tr('Left stick','Stik kiri') :
-    device==='touch' ? tr('Drag or hold ‹ ›','Geser atau tahan ‹ ›') : tr('← → to steer','← → untuk berbelok');
+    device==='touch' ? tr('Drag or hold ‹\u00a0›','Geser atau tahan ‹\u00a0›') : tr('←\u00a0→ to steer','←\u00a0→ untuk berbelok');
   const chime = () => device==='pad' ? 'A' : device==='touch' ? tr('Bell','Lonceng') : tr('Space','Spasi');
-  const how = () => tr(`${pilot()}. ${chime()} when the bell shines for an echo.`,
-    `${pilot()}. ${chime()} saat lonceng menyala untuk gema.`);
+  const how = () => pilot() + '. ' + (device==='touch' ? tr('Tap the bell when it shines for an echo.','Ketuk lonceng saat menyala untuk gema.') :
+    tr(`Press ${chime()} when the bell shines for an echo.`,`Tekan ${chime()} saat lonceng menyala untuk gema.`));
+  const price = need => tr(`${need} arches earn a ship bell`,`${need} gerbang untuk lonceng kapal`);
   // A missed bell says how close it was and which habit cost the lights.
   function lesson(short) {
     const {left,right,current}=run.misses || {left:0,right:0,current:0};
@@ -296,8 +313,8 @@
     } else if (end) {
       message=won ? course(port).thanks() : lesson(target-hits);
       const prize = hits===total && echo>=Math.ceil(total/2) ? tr('Golden bell','Lonceng emas') : tr('Ship bell','Lonceng kapal');
-      // One name for one number: the cockpit says "Light 6 for the bell", so the result does too.
-      task=notation({hits,echo},total)+'  ·  '+(won ? prize : tr(`Light ${target} for the bell`,`Nyalakan ${target} untuk lonceng`));
+      // One name for one number: the chart, the cockpit and the result all say arches and ship bell.
+      task=notation({hits,echo},total)+'  ·  '+(won ? prize : price(target));
       if (run.upgraded) record=tr(`${prize} hung on Nightjar.`,`${prize} terpasang di Nightjar.`);
       else if (run.record) record=tr('Personal best','Rekor baru');
       if (won && earned===1) record+=' '+tr(`Gold: ${total} lights and ${Math.ceil(total/2)} echoes.`,
@@ -337,7 +354,7 @@
     if (focus) $('wake-start').focus({preventScroll:true});
   }
   W.open = (town,done) => {
-    if (run || !['title','sailing'].includes(CH.Game.state)) return;
+    if (run || !['title','sailing','story'].includes(CH.Game.state)) return;
     load();
     CH.Player.enabled=false;
     CH.Game.state='helm';
@@ -588,13 +605,13 @@
   function hud(next) {
     const {x,hits,spec,echo}=run;
     const goal=run.drill!=null ? tr('Practice · no score','Latihan · tanpa skor') :
-      hits<spec.need ? tr(`Light ${spec.need} for the bell`,`Nyalakan ${spec.need} untuk lonceng`) : tr('Bell earned','Lonceng diraih');
+      hits<spec.need ? price(spec.need) : tr('Ship bell earned','Lonceng kapal diraih');
     word('wake-count',`${hits} / ${run.marks.length}` + tr(' arches lit',' gerbang menyala'));
     word('wake-target',goal+(echo ? `  ·  ${echo} `+echoWord(echo) : ''));
     const lit=!!awake(next);
     const bell=$('wake-bell');
     paint('ready',lit,v=>bell.classList.toggle('ready',v));
-    const label=lit ? tr('Ring!','Bunyikan!') : chime();
+    const label=lit ? tr('Ring!',device==='touch' ? 'Ketuk!' : 'Bunyikan!') : chime();
     paint('ring',label,v=>{ bell.lastElementChild.textContent=v; });
     paint('radar',!next,v=>{ $('wake-radar').hidden=v; });
     if (!next) {

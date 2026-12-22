@@ -144,6 +144,7 @@
     let nearby;
     for (const s of sites) {
       const d = Math.hypot(pos.x - s.x, pos.z - s.z);
+      if (d > 9) s.told = false;
       s.g.visible = d < 158;
       if (!s.g.visible) continue;
       const chosen = answer(s.r.id);
@@ -156,7 +157,8 @@
       s.petal.rotation.z = chosen ? 0.68 : -0.68;
       s.soul.material.color.set(answered ? s.r.ui : '#fff4d2');
       // Keep the approach clear for a companion waiting on the bridge.
-      if (d < 5.6 && Math.abs(pos.y - s.y) < 6) nearby = s;
+      // Once read, the star stays quiet until the walker has been away.
+      if (d < 5.6 && !s.told && Math.abs(pos.y - s.y) < 6) nearby = s;
     }
     return nearby;
   }
@@ -166,10 +168,11 @@
     const panel = { glyph: id, speaker: s.r.name + '  ·  ' + t(q.title) };
     const aftermath = (first=false) => {
       const p = q.paths[answer(id)];
-      CH.UI.panel({ ...panel, text: t(p.result), question: t(p.text),
+      CH.UI.panel({ ...panel, text: t(p.result), question: CH.t('starChose', { choice: t(p.text) }),
         note: CH.t('starKept', { n: count() }),
         choices: [{ text: CH.t('keepWalking'), value: 'return' }].concat(first ? [{text:CH.t('gardenHome'),value:'garden'}] : []),
         onChoose(value) {
+          s.told = true;
           done();
           if (value==='garden') CH.Garden.suggest(id);
         } });
@@ -190,16 +193,47 @@
       },
     });
   }
-  // Point back to the hub first if the chosen star is across the lake. Never direct a walk through deep water.
-  function waypoint(pos, dest) {
-    const radius = Math.hypot(pos.x, pos.z);
-    const same = CH.WORLD.sector(pos.x, pos.z) === dest.r.index;
-    if (radius > 24 && !same) {
-      const a = CH.REALMS[CH.WORLD.sector(pos.x, pos.z)].angle;
-      const along = Math.min(122, Math.max(0, radius - 12));
-      return { x: Math.sin(a) * along, z: Math.cos(a) * along, hub: true };
+  /* The way to another region: straight there while that line stays on dry land, along the shore when
+     that is clearly shorter, else over the Prism island, back along this causeway and then to the foot
+     of the right bridge. The Prism is solid, so the way goes round it, never into it.
+     `then` is the real goal, for the distance. Null once the goal itself is the way. */
+  const SHORE = 150; // from here outwards the land closes all the way round the lake
+  let ashore = false;
+  function via(pos, r, goal) {
+    const rad = Math.hypot(pos.x, pos.z);
+    const far = Math.hypot(goal.x, goal.z);
+    const here = CH.REALMS[CH.WORLD.sector(pos.x, pos.z)];
+    const at = (a, reach) => ({ x: Math.sin(a) * reach, z: Math.cos(a) * reach, then: goal });
+    const a = Math.atan2(pos.x, pos.z);
+    const turn = Math.atan2(Math.sin(r.angle - a), Math.cos(r.angle - a));
+    const land = rad > 118;
+    ashore = rad < (ashore ? 40 : 28);
+    if (here === r) {
+      // From the land to a pier the causeway comes first: beside it is the lake.
+      return land && far < 118 && Math.abs(Math.sin(turn)) * rad > 8 ? at(r.angle, Math.max(122, Math.min(rad, 146))) : null;
     }
-    return dest;
+    if (land) {
+      const gx = goal.x - pos.x, gz = goal.z - pos.z;
+      const k = Math.max(0, Math.min(1, -(pos.x * gx + pos.z * gz) / (gx * gx + gz * gz)));
+      if (Math.hypot(pos.x + gx * k, pos.z + gz * k) > SHORE - 4) return null;
+      const round = Math.abs(rad - SHORE) + SHORE * Math.abs(turn) + Math.abs(far - SHORE);
+      if (round < 0.8 * (rad + far - 36)) {
+        // Off the causeway first, then a little ahead along the shore, again and again.
+        const ahead = rad < SHORE - 8 ? 0 : Math.acos(Math.min(1, SHORE / rad)) + 0.24;
+        return at(a + Math.sign(turn) * Math.min(Math.abs(turn), ahead), SHORE + 2);
+      }
+    }
+    if (!ashore) return { ...at(here.angle, rad > 127 ? 119 : 22), hub: true };
+    const foot = at(r.angle, 30);
+    const dx = foot.x - pos.x, dz = foot.z - pos.z;
+    const reach = Math.hypot(dx, dz);
+    // How far the straight line passes from the middle, and on which side.
+    const miss = (pos.x * dz - pos.z * dx) / reach;
+    if (Math.abs(miss) < 7 && pos.x * dx + pos.z * dz < 0) {
+      const side = miss < 0 ? -11 : 11;
+      return { x: dz / reach * side, z: -dx / reach * side, then: goal };
+    }
+    return foot;
   }
-  CH.Waystars = { stories, answer, count, sites, target, build, update, visit, waypoint };
+  CH.Waystars = { stories, answer, count, sites, target, build, update, visit, via };
 })();

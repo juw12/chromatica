@@ -133,6 +133,8 @@
     }
     /* the region's title card has the stage first */
     if ($('s-intro').classList.contains('on')) return;
+    /* on the first bridge the boat song leads: news waits until it is over */
+    if (CH.Wake.leads(CH.Player.pos)) return;
     let n = Q.notes.shift();
     while (n && n.stale && n.stale()) n = Q.notes.shift();
     if (!n) return;
@@ -183,7 +185,9 @@
     if (!l || d.lenses.includes(l)) return false;
     d.lenses.push(l);
     CH.Save.save();
-    if (!quiet) {
+    /* the first steps teach the same key a little later */
+    const taught = CH.Game.tut && CH.Game.tut.step !== 3;
+    if (!quiet && !taught) {
       const dev = CH.Player.device;
       const key = CH.t(dev === 'touch' ? 'lensKeyTouch' : dev === 'pad' ? 'lensKeyPad' : 'lensKeyMouse');
       Q.say(CH.t('lensNew', { name: lensName(l), key }), 4600);
@@ -673,10 +677,13 @@
     if (!show) return;
     const l = Q.lens;
     const free = l ? Q.free(l) : null;
-    const sig = [l, free, CH.lang(), own.join(), Q.locked].join('|');
+    const calm = !l && d.strain <= 0; // nothing on and nothing to rest: only the name
+    const sig = [l, free, CH.lang(), own.join(), Q.locked, calm].join('|');
     if (sig !== hudSig) {
       hudSig = sig;
-      $('h-lens-name').textContent = l ? CH.t('lens' + cap(l)) : CH.t('lensOff');
+      $('h-lens-name').textContent = l ? CH.t('lensOn', { name: lensName(l) }) : CH.t('lensOff');
+      btn.title = l ? CH.t('lens' + cap(l)) : '';
+      btn.classList.toggle('calm', calm);
       $('h-lens-sub').textContent = free ? CH.t(free === 'mine' ? 'lensFreeMine' : 'lensFreeFriend', { name: compName(COMP_OF[l]) }) : CH.t(Q.locked ? 'strainedShort' : 'strain');
       btn.classList.toggle('free', !!free);
       btn.classList.toggle('locked', Q.locked);
