@@ -49,8 +49,8 @@ eye, waves, drop, leaf, stone, moon), so colour is never the only cue.
 - A Lens grades the whole frame towards its colour and adds a faint rim; it never hides the HUD. The HUD shows the
   open Lens as a pill (a dot, the Lens name, then why it is free or a Strain bar), 44 px tall; on touch an eye button
   sits above the bell. Things that exist only through a Lens (ledges, the hidden thing) fade in and out with it.
-- Companions are luminous figures in their colour with one signature object each (Bara a hammer, Tirta a
-  scroll-staff, Kasih a lantern). No faces.
+- Companions are luminous figures in their colour with one signature object each (Cinder a hammer, Kestrel a
+  scroll-staff, Briar a lantern). No faces.
 - Encounters reuse the dialogue panel. Under the line: patience as dots, then each need as a chip with its colour's
   dot, its name in words and the colour's name (a hidden need is a dashed chip). Loosened needs are struck through.
 - Long messages (a new Lens, a found thing) are a calm card under the compass, in sentence case, and wait for the
@@ -62,7 +62,7 @@ eye, waves, drop, leaf, stone, moon), so colour is never the only cue.
 - Each Lens has one signature beyond its colour grade: Ember a faint heat shimmer (off with Reduce motion) and sparks,
   Cerulean a blueprint grid of 1 px lines every 30 px, Rose glowing threads with beads to the people near you.
 - The people caught in a shadow stand at their shrine in a greyed version of their colour, larger than a companion
-  (Varr) or smaller and bowed (Melati); they turn to face you.
+  (Varr) or smaller and bowed (Elowen); they turn to face you.
 - The Journal is a panel like the Mirror: small-caps kickers, then a row per road, side story and companion, a
   dot in the region colour on the rows that are finished.
 

@@ -1,5 +1,5 @@
 /* Chromatica story (M1 in docs/GDD-MVP.md): the prologue at the Prism, the 18 story moments on the roads of
-   Emberfall, Cerulean Spires and Rose Hearth, trust with Bara, Tirta and Kasih, and the Mirror (your reading). */
+   Emberfall, Cerulean Spires and Rose Hearth, trust with Cinder, Kestrel and Briar, and the Mirror (your reading). */
 (() => {
   'use strict';
   const CH = window.CH;

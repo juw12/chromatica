@@ -820,7 +820,7 @@ def browser_checks(quick, shots):
         check("G1 no errors on desktop", not errors, errors[:5])
         ctx.close()
 
-        # ---------- the MVP story systems: Lenses, Strain, a two-Lens puzzle, Bara, an encounter, the Camp, the finale
+        # ---------- the MVP story systems: Lenses, Strain, a two-Lens puzzle, Cinder, an encounter, the Camp, the finale
         ctx = browser.new_context(viewport={"width": 1280, "height": 800}, device_scale_factor=1)
         page = ctx.new_page()
         qerrors = []
@@ -876,7 +876,7 @@ def browser_checks(quick, shots):
             return { a, b, c }; })()""")
         check("L4 time you choose to spend in a Lens counts a little in your reading, up to 30 seconds", lt["b"] > lt["a"] and abs(lt["c"] - lt["b"]) < 1e-9, lt)
 
-        # Emberfall: the first stone gives the Lenses its puzzle needs, the second brings Bara
+        # Emberfall: the first stone gives the Lenses its puzzle needs, the second brings Cinder
         page.evaluate("(() => { const s = CH.Story.stones.find(x => x.mi === CH.Story.next('ember')); CH.debug.teleport(s.x + 2, s.z, 0); })()")
         wait_for(page, "!!(CH.Game.prompt && CH.Game.prompt.action && CH.Game.prompt.text.indexOf('Ember') >= 0)", 5000)
         page.keyboard.press("KeyE")
@@ -901,7 +901,7 @@ def browser_checks(quick, shots):
         me = page.evaluate("CH.Player.pos.toArray()")
         bara = q["figures"]["bara"]
         gap = ((bara["x"] - me[0]) ** 2 + (bara["z"] - me[2]) ** 2) ** 0.5
-        check("C1 Bara joins after you meet her, and walks with you", ok and bara["visible"] and gap < 10, {"gap": round(gap, 1), "trust": q["trust"]})
+        check("C1 Cinder joins after you meet her, and walks with you", ok and bara["visible"] and gap < 10, {"gap": round(gap, 1), "trust": q["trust"]})
 
         # the two-Lens puzzle: Cerulean shows the jammed valve, Ember shows the ledges up to it
         t = page.evaluate("CH.debug.tower('ember')")
@@ -932,7 +932,7 @@ def browser_checks(quick, shots):
         page.wait_for_timeout(300)
         q = page.evaluate("CH.debug.quest()")
         # (+1 a minute of walking together can land in the same moment)
-        check("P4 on top of the tower, E frees the valve and Bara trusts you more", ok and q["puzzles"].get("ember", {}).get("solved") and q["trust"]["bara"] - trust0 in (10, 11), {"puzzles": q["puzzles"], "trust": q["trust"]})
+        check("P4 on top of the tower, E frees the valve and Cinder trusts you more", ok and q["puzzles"].get("ember", {}).get("solved") and q["trust"]["bara"] - trust0 in (10, 11), {"puzzles": q["puzzles"], "trust": q["trust"]})
 
         # the Resonance encounter with Captain Varr
         page.evaluate("[5, 6, 7, 8].forEach(m => CH.debug.answer(m, 0))")
@@ -974,7 +974,7 @@ def browser_checks(quick, shots):
             const st = CH.Quest.start('cerulean'); const opt = CH.Quest.options(st).find(o => o.value.key === 'b:resolve');
             const r = opt ? CH.Quest.act(st, opt.value) : null; d.trust.bara = keep;
             return { offered: !!opt, loose: st.knots.filter(k => k.loose).length, hidden: st.knots.filter(k => k.hidden).length }; })()""")
-        check("E5 at trust 55 Bara can blend with you: Resolve loosens a knot, even a hidden one", blend["offered"] and blend["loose"] == 1 and blend["hidden"] == 1, blend)
+        check("E5 at trust 55 Cinder can blend with you: Resolve loosens a knot, even a hidden one", blend["offered"] and blend["loose"] == 1 and blend["hidden"] == 1, blend)
 
         # the Camp after the second road, then the finale with the three story spirits awake
         page.evaluate("CH.debug.collect(7); CH.debug.toShrine(7)")
@@ -999,8 +999,8 @@ def browser_checks(quick, shots):
         page.click("#b-mirror-back")
         wait_for(page, "CH.Game.state === 'explore'", 3000)
         check("M1 the Mirror shows how your strongest colour moved, road by road", "along the way" in along.lower() and "Prologue" in along and "Emberfall" in along, along[:120])
-        check("K1 after two roads the Camp opens on the Prism island; siding with Bara costs Tirta trust",
-              ok and ok2 and "Bara" in camp and "Tirta" in camp and t1["bara"] - trust0["bara"] in (15, 16) and t1["tirta"] - trust0["tirta"] in (-5, -4),
+        check("K1 after two roads the Camp opens on the Prism island; siding with Cinder costs Kestrel trust",
+              ok and ok2 and "Cinder" in camp and "Kestrel" in camp and t1["bara"] - trust0["bara"] in (15, 16) and t1["tirta"] - trust0["tirta"] in (-5, -4),
               {"before": trust0, "after": t1, "camp": camp[:80]})
         page.evaluate("CH.debug.collect(3); CH.debug.toShrine(3)")
         wait_for(page, "!!(CH.Game.prompt && CH.Game.prompt.action && CH.Game.prompt.text.indexOf('Rose') >= 0)", 5000)
@@ -1018,7 +1018,7 @@ def browser_checks(quick, shots):
         light = page.inner_text("#rf-speech")
         page.click("#rf-answers button >> nth=0")
         ok2 = wait_for(page, "CH.UI.current === 's-aura'", 5000)
-        check("F1 with the three story spirits awake, beams from the three roads meet in the Prism, the Light names who you listened to, then your Aura", ok and cine and ok2 and "Bara" in light, {"light": light[:160], "cine": cine})
+        check("F1 with the three story spirits awake, beams from the three roads meet in the Prism, the Light names who you listened to, then your Aura", ok and cine and ok2 and "Cinder" in light, {"light": light[:160], "cine": cine})
         page.click("#b-au-done")
         wait_for(page, "CH.Game.state === 'explore'", 5000)
         # (the ledges vanish once a tower is solved, so the towers are unsolved for this climb and restored after)
@@ -1100,7 +1100,7 @@ def browser_checks(quick, shots):
         sena = page.evaluate("CH.debug.person('sena')")
         ray0 = page.evaluate("CH.Quest.read().aff.ray")
         go(sena["x"] + 3, sena["z"])
-        ok = prompt_has("Sena")
+        ok = prompt_has("Quill")
         open_panel()
         page.click("#rf-answers button[data-v='yes']")
         wait_for(page, "CH.Game.state === 'explore'", 5000)
@@ -1113,14 +1113,14 @@ def browser_checks(quick, shots):
         page.click("#rf-answers button >> nth=0")
         wait_for(page, "CH.Game.state === 'explore'", 5000)
         side = page.evaluate("CH.debug.side()")
-        check("SQ1 The Unfinished Map: three blank places, back to Sena, and helping counts a little for Ray",
+        check("SQ1 The Unfinished Map: three blank places, back to Quill, and helping counts a little for Ray",
               ok and ok2 and side["side"]["map"].get("done") == "ray" and side["small"].get("ray") == 1 and page.evaluate("CH.Quest.read().aff.ray") > ray0, side["side"].get("map"))
 
         # Two True Stories
         arka = page.evaluate("CH.debug.person('arka')")
         laras = page.evaluate("CH.debug.person('laras')")
         go(arka["x"] + 2.5, arka["z"])
-        ok = prompt_has("Arka")
+        ok = prompt_has("Flint")
         open_panel()
         page.click("#rf-answers button[data-v='lens']")
         page.wait_for_timeout(250)
@@ -1128,7 +1128,7 @@ def browser_checks(quick, shots):
         page.click("#rf-answers button[data-v='ok']")
         wait_for(page, "CH.Game.state === 'explore'", 5000)
         go(laras["x"] + 2.5, laras["z"])
-        ok2 = prompt_has("Laras")
+        ok2 = prompt_has("Wren")
         open_panel()
         page.click("#rf-answers button[data-v='ok']")
         wait_for(page, "CH.Game.state === 'explore'", 5000)
@@ -1168,10 +1168,10 @@ def browser_checks(quick, shots):
               {"talk": ok, "hidden before Lens": hidden_first, "found with Lens": ok2, "ring prompt": ok3,
                "story": side["side"].get("bell"), "small act": side["small"].get("dusk")})
 
-        # a heart-to-heart with Bara, once her road is walked and she trusts you
+        # a heart-to-heart with Cinder, once her road is walked and she trusts you
         page.evaluate("[4, 5, 6, 7, 8].forEach(m => CH.debug.answer(m, 0)); CH.Save.data.trust.bara = 60")
         page.evaluate("CH.debug.teleport(Math.sin(CH.REALMS[2].angle) * 118, Math.cos(CH.REALMS[2].angle) * 118, CH.REALMS[2].angle)")
-        ok = prompt_has("Bara", 8000)
+        ok = prompt_has("Cinder", 8000)
         open_panel()
         page.click("#rf-answers button[data-v='2']")
         finish_panels(page, limit=1, pick=0)

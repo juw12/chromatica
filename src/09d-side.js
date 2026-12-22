@@ -15,13 +15,13 @@
   /* ---------- one thing in every road moment that only a Lens shows ---------- */
   const LENS_LINES = {
     3: ['rose', L('Through the Rose Lens: the foreman\'s hands are shaking. The worker on the ground is his son.', 'Melalui Lensa Rose: tangan sang mandor gemetar. Pekerja yang tumbang itu anaknya sendiri.')],
-    4: ['rose', L('Through the Rose Lens: Bara is not afraid of the captain. She is afraid of letting him down.', 'Melalui Lensa Rose: Bara tidak takut pada sang kapten. Ia takut mengecewakannya.')],
+    4: ['rose', L('Through the Rose Lens: Cinder is not afraid of the captain. She is afraid of letting him down.', 'Melalui Lensa Rose: Cinder tidak takut pada sang kapten. Ia takut mengecewakannya.')],
     5: ['cerulean', L('Through the Cerulean Lens: the cracks follow the old lava seams. The left edge will hold; the right will not.', 'Melalui Lensa Cerulean: retakannya mengikuti alur lava lama. Tepi kiri akan bertahan; tepi kanan tidak.')],
     6: ['ember', L('Through the Ember Lens: one young worker is mouthing other words. She wrote a verse of her own and never dared to sing it.', 'Melalui Lensa Ember: seorang pekerja muda menggumamkan kata-kata lain. Ia menulis baitnya sendiri dan tak pernah berani menyanyikannya.')],
     7: ['cerulean', L('Through the Cerulean Lens: the logbook on his desk. Forty-one days without a break, and more accidents every week.', 'Melalui Lensa Cerulean: buku catatan di mejanya. Empat puluh satu hari tanpa istirahat, dan kecelakaan bertambah setiap minggu.')],
-    8: ['rose', L('Through the Rose Lens: Bara keeps looking at the cold forge, then at you. She does not know how to be off duty, and she would like company.', 'Melalui Lensa Rose: Bara terus memandang tungku yang dingin, lalu memandangmu. Ia tak tahu cara bersantai, dan ia ingin ditemani.')],
+    8: ['rose', L('Through the Rose Lens: Cinder keeps looking at the cold forge, then at you. She does not know how to be off duty, and she would like company.', 'Melalui Lensa Rose: Cinder terus memandang tungku yang dingin, lalu memandangmu. Ia tak tahu cara bersantai, dan ia ingin ditemani.')],
     9: ['ember', L('Through the Ember Lens: a clerk at the back has a stamped order in her pocket. She needs one push to put it on the table.', 'Melalui Lensa Ember: seorang juru tulis di belakang menyimpan perintah yang sudah dicap di sakunya. Ia hanya butuh satu dorongan untuk meletakkannya di meja.')],
-    10: ['cerulean', L('Through the Cerulean Lens: Tirta\'s model is sound. The missing 19 percent is a gauge upriver that nobody has read in years.', 'Melalui Lensa Cerulean: model Tirta benar. Sembilan belas persen yang kurang itu adalah alat ukur di hulu yang bertahun-tahun tak dibaca siapa pun.')],
+    10: ['cerulean', L('Through the Cerulean Lens: Kestrel\'s model is sound. The missing 19 percent is a gauge upriver that nobody has read in years.', 'Melalui Lensa Cerulean: model Kestrel benar. Sembilan belas persen yang kurang itu adalah alat ukur di hulu yang bertahun-tahun tak dibaca siapa pun.')],
     11: ['rose', L('Through the Rose Lens: the archivist cannot look away from the record. Someone she loved is named in it.', 'Melalui Lensa Rose: sang pengarsip tak bisa mengalihkan pandangan dari catatan itu. Seseorang yang ia cintai disebut di dalamnya.')],
     12: ['cerulean', L('Through the Cerulean Lens: the six years were never one study. They were six studies, each started again from nothing.', 'Melalui Lensa Cerulean: enam tahun itu tak pernah satu kajian. Itu enam kajian, masing-masing dimulai lagi dari nol.')],
     13: ['cerulean', L('Through the Cerulean Lens: they want the same sandbags, in a different order. The argument is smaller than it sounds.', 'Melalui Lensa Cerulean: mereka menginginkan karung pasir yang sama, hanya urutannya berbeda. Perdebatan itu lebih kecil daripada kedengarannya.')],
@@ -31,32 +31,32 @@
     17: ['ember', L('Through the Ember Lens: a boy from each family is edging towards the middle. Both are waiting for one brave first step.', 'Melalui Lensa Ember: seorang anak dari tiap keluarga beringsut ke tengah. Keduanya menunggu satu langkah pertama yang berani.')],
     18: ['rose', L('Through the Rose Lens: the letter has been written many times. Every version starts the same way: "I am not choosing sides. I am choosing you."', 'Melalui Lensa Rose: surat itu sudah ditulis berkali-kali. Setiap versinya dimulai dengan cara yang sama: "Aku tidak memilih pihak. Aku memilihmu."')],
     19: ['cerulean', L('Through the Cerulean Lens: the deed and the boundary stone disagree by exactly one row. The stone was moved after the deed was signed.', 'Melalui Lensa Cerulean: akta dan batu batas berbeda tepat satu barisan. Batunya dipindahkan setelah akta ditandatangani.')],
-    20: ['ember', L('Through the Ember Lens: Kasih\'s hands are cold. She needs someone to stand close and say: go on.', 'Melalui Lensa Ember: tangan Kasih dingin. Ia butuh seseorang berdiri di dekatnya dan berkata: ayo.')],
+    20: ['ember', L('Through the Ember Lens: Briar\'s hands are cold. She needs someone to stand close and say: go on.', 'Melalui Lensa Ember: tangan Briar dingin. Ia butuh seseorang berdiri di dekatnya dan berkata: ayo.')],
   };
 
   /* ---------- side quests and the people in them ---------- */
   const PEOPLE = {
-    sena: { name: L('Sena, the cartographer', 'Sena, si pembuat peta'), region: 'ember', r: 206, off: -17, glow: '#ffc25e', prop: 'map' },
-    arka: { name: L('Arka, a witness', 'Arka, seorang saksi'), region: 'cerulean', r: 196, off: 16, glow: '#7fd0ff', prop: 'ledger' },
-    laras: { name: L('Laras, who lost her husband', 'Laras, yang kehilangan suaminya'), region: 'cerulean', r: 196, off: 23, glow: '#ff8fb0', prop: 'bowed' },
+    sena: { name: L('Quill, the cartographer', 'Quill, si pembuat peta'), region: 'ember', r: 206, off: -17, glow: '#ffc25e', prop: 'map' },
+    arka: { name: L('Flint, a witness', 'Flint, seorang saksi'), region: 'cerulean', r: 196, off: 16, glow: '#7fd0ff', prop: 'ledger' },
+    laras: { name: L('Wren, who lost her husband', 'Wren, yang kehilangan suaminya'), region: 'cerulean', r: 196, off: 23, glow: '#ff8fb0', prop: 'bowed' },
     keeper: { name: L('the bell keeper', 'penjaga lonceng'), region: 'rose', r: 204, off: -18, glow: '#a49bff', prop: 'staff' },
   };
   const SIDE = {
     map: {
       title: L('The Unfinished Map', 'Peta yang Belum Selesai'), colour: 'ray',
-      intro: L('Sena unrolls a map of Emberfall with three blank places on it. "I am too old for those climbs now. Stand on each blank place for me and tell me what you see. The map has waited forty years; it can wait for you."',
-        'Sena membentangkan peta Emberfall yang punya tiga tempat kosong. "Aku sudah terlalu tua untuk mendaki ke sana. Berdirilah di setiap tempat kosong itu untukku dan ceritakan apa yang kamu lihat. Peta ini sudah menunggu empat puluh tahun; ia bisa menunggumu."'),
-      end: L('Sena fills in the last blank place and holds the map up to the light. "A pass nobody has walked, and a spring nobody has named. The map was never finished because nobody went."',
-        'Sena mengisi tempat kosong terakhir dan mengangkat petanya ke arah cahaya. "Celah yang belum pernah dilalui, dan mata air yang belum bernama. Peta ini tak pernah selesai karena tak ada yang pergi ke sana."'),
+      intro: L('Quill unrolls a map of Emberfall with three blank places on it. "I am too old for those climbs now. Stand on each blank place for me and tell me what you see. The map has waited forty years; it can wait for you."',
+        'Quill membentangkan peta Emberfall yang punya tiga tempat kosong. "Aku sudah terlalu tua untuk mendaki ke sana. Berdirilah di setiap tempat kosong itu untukku dan ceritakan apa yang kamu lihat. Peta ini sudah menunggu empat puluh tahun; ia bisa menunggumu."'),
+      end: L('Quill fills in the last blank place and holds the map up to the light. "A pass nobody has walked, and a spring nobody has named. The map was never finished because nobody went."',
+        'Quill mengisi tempat kosong terakhir dan mengangkat petanya ke arah cahaya. "Celah yang belum pernah dilalui, dan mata air yang belum bernama. Peta ini tak pernah selesai karena tak ada yang pergi ke sana."'),
       marks: [[300, 46], [395, -44], [468, 14]],
     },
     stories: {
       title: L('Two True Stories', 'Dua Cerita yang Sama-sama Benar'), colour: null,
-      arka: L('Arka grips his ledger. "The east gate was open the night of the old flood. I saw it with my own eyes. Somebody left it open, and the water came through."',
-        'Arka menggenggam buku catatannya. "Gerbang timur terbuka pada malam banjir lama itu. Aku melihatnya dengan mataku sendiri. Ada yang membiarkannya terbuka, dan air masuk lewat sana."'),
+      arka: L('Flint grips his ledger. "The east gate was open the night of the old flood. I saw it with my own eyes. Somebody left it open, and the water came through."',
+        'Flint menggenggam buku catatannya. "Gerbang timur terbuka pada malam banjir lama itu. Aku melihatnya dengan mataku sendiri. Ada yang membiarkannya terbuka, dan air masuk lewat sana."'),
       arkaLens: ['cerulean', L('Through the Cerulean Lens: the gate\'s own log agrees with him. It stood open for one hour that night, by order of the Council.', 'Melalui Lensa Cerulean: catatan gerbang itu sendiri setuju dengannya. Gerbang itu terbuka satu jam malam itu, atas perintah Dewan.')],
-      laras: L('Laras does not look up. "My husband drowned in the low town. No bell rang and nobody came to warn us. They talk about the gate. It was the silence."',
-        'Laras tidak mengangkat wajahnya. "Suamiku tenggelam di kota bawah. Tak ada lonceng berbunyi dan tak ada yang datang memperingatkan kami. Mereka membicarakan gerbang. Yang membunuhnya adalah kesunyian."'),
+      laras: L('Wren does not look up. "My husband drowned in the low town. No bell rang and nobody came to warn us. They talk about the gate. It was the silence."',
+        'Wren tidak mengangkat wajahnya. "Suamiku tenggelam di kota bawah. Tak ada lonceng berbunyi dan tak ada yang datang memperingatkan kami. Mereka membicarakan gerbang. Yang membunuhnya adalah kesunyian."'),
       larasLens: ['rose', L('Through the Rose Lens: under the anger is a fear that the story will be told without his name in it.', 'Melalui Lensa Rose: di balik amarahnya ada ketakutan bahwa cerita itu akan diceritakan tanpa menyebut namanya.')],
       decide: L('Both of them are telling the truth. The archivist has room for one entry tonight, and she asks you what it should say.',
         'Keduanya mengatakan yang sebenarnya. Pengarsip hanya punya ruang untuk satu catatan malam ini, dan ia bertanya padamu apa isinya.'),
@@ -65,7 +65,7 @@
         ['cerulean', L('Write the facts: the gate, the hour, the order.', 'Tulis faktanya: gerbang, jamnya, perintahnya.')],
         ['rose', L('Write his name first, then the facts.', 'Tulis namanya dulu, baru faktanya.')],
       ],
-      end: L('The entry is written. Arka and Laras read it together, standing closer than before.', 'Catatannya ditulis. Arka dan Laras membacanya bersama, berdiri lebih dekat daripada sebelumnya.'),
+      end: L('The entry is written. Flint and Wren read it together, standing closer than before.', 'Catatannya ditulis. Flint dan Wren membacanya bersama, berdiri lebih dekat daripada sebelumnya.'),
     },
     bell: {
       title: L('The Quiet Bell', 'Lonceng yang Sunyi'), colour: 'dusk',
@@ -81,34 +81,34 @@
   const SCENE_TRUST = 55;
   const SCENES = {
     bara: {
-      text: L('Bara sits on a warm rock and turns her hammer over in her hands. "I took the day. The one I asked you about. I did nothing at all, and the forges did not fall down." She laughs, a little embarrassed. "Is that strange?"',
-        'Bara duduk di atas batu yang hangat dan memutar-mutar palunya. "Aku mengambil hari itu. Yang dulu kutanyakan padamu. Aku tidak melakukan apa-apa, dan tungku-tungku tidak runtuh." Ia tertawa, sedikit malu. "Aneh, ya?"'),
+      text: L('Cinder sits on a warm rock and turns her hammer over in her hands. "I took the day. The one I asked you about. I did nothing at all, and the forges did not fall down." She laughs, a little embarrassed. "Is that strange?"',
+        'Cinder duduk di atas batu yang hangat dan memutar-mutar palunya. "Aku mengambil hari itu. Yang dulu kutanyakan padamu. Aku tidak melakukan apa-apa, dan tungku-tungku tidak runtuh." Ia tertawa, sedikit malu. "Aneh, ya?"'),
       options: [
         [4, L('"It\'s not strange. It\'s rest."', '"Tidak aneh. Itu namanya istirahat."')],
         [3, L('"Put the next one in the shift plan."', '"Masukkan hari berikutnya ke jadwal giliran."')],
         [6, L('"What did doing nothing feel like?"', '"Seperti apa rasanya tidak melakukan apa-apa?"')],
       ],
-      reply: L('Bara grins. "Next time, you take a day too. I will make sure of it."', 'Bara menyeringai. "Lain kali, kamu juga ambil satu hari. Akan kupastikan."'),
+      reply: L('Cinder grins. "Next time, you take a day too. I will make sure of it."', 'Cinder menyeringai. "Lain kali, kamu juga ambil satu hari. Akan kupastikan."'),
     },
     tirta: {
-      text: L('Tirta unfolds a new chart, then folds it again. "I was right about the levee. Eighty percent was enough." A pause. "I still wish I had been sure."',
-        'Tirta membuka grafik baru, lalu melipatnya lagi. "Aku benar soal tanggul itu. Delapan puluh persen sudah cukup." Jeda sejenak. "Aku tetap berharap waktu itu aku yakin."'),
+      text: L('Kestrel unfolds a new chart, then folds it again. "I was right about the levee. Eighty percent was enough." A pause. "I still wish I had been sure."',
+        'Kestrel membuka grafik baru, lalu melipatnya lagi. "Aku benar soal tanggul itu. Delapan puluh persen sudah cukup." Jeda sejenak. "Aku tetap berharap waktu itu aku yakin."'),
       options: [
         [6, L('"Nobody is ever sure. You acted anyway."', '"Tak ada yang pernah benar-benar yakin. Kamu tetap bertindak."')],
         [3, L('"Next time, read the gauge upriver first."', '"Lain kali, baca dulu alat ukur di hulu."')],
         [5, L('"What would being sure have changed?"', '"Apa yang akan berubah kalau kamu yakin?"')],
       ],
-      reply: L('Tirta almost smiles. "Eighty percent sure that I trust you. That is a lot, for me."', 'Tirta hampir tersenyum. "Delapan puluh persen yakin bahwa aku percaya padamu. Itu banyak, untukku."'),
+      reply: L('Kestrel almost smiles. "Eighty percent sure that I trust you. That is a lot, for me."', 'Kestrel hampir tersenyum. "Delapan puluh persen yakin bahwa aku percaya padamu. Itu banyak, untukku."'),
     },
     kasih: {
-      text: L('Kasih finds you after the wedding lanterns go out. "Both families came. My grandmother danced with his." She is quiet for a while. "I thought love meant holding on. Maybe it means opening your hand."',
-        'Kasih menemuimu setelah lentera pernikahan padam. "Kedua keluarga datang. Nenekku berdansa dengan neneknya." Ia diam sejenak. "Kukira cinta berarti menggenggam erat. Mungkin artinya membuka tangan."'),
+      text: L('Briar finds you after the wedding lanterns go out. "Both families came. My grandmother danced with his." She is quiet for a while. "I thought love meant holding on. Maybe it means opening your hand."',
+        'Briar menemuimu setelah lentera pernikahan padam. "Kedua keluarga datang. Nenekku berdansa dengan neneknya." Ia diam sejenak. "Kukira cinta berarti menggenggam erat. Mungkin artinya membuka tangan."'),
       options: [
         [5, L('"Both, at different times."', '"Keduanya, di waktu yang berbeda."')],
         [4, L('"You held on to the right thing."', '"Kamu menggenggam hal yang tepat."')],
         [6, L('Say nothing, and stay.', 'Tidak berkata apa-apa, dan tetap di sana.')],
       ],
-      reply: L('Kasih leans on your shoulder for a moment. "Thank you for never choosing for me."', 'Kasih bersandar di bahumu sejenak. "Terima kasih karena tak pernah memilihkan untukku."'),
+      reply: L('Briar leans on your shoulder for a moment. "Thank you for never choosing for me."', 'Briar bersandar di bahumu sejenak. "Terima kasih karena tak pernah memilihkan untukku."'),
     },
   };
   const HOME = { bara: 'ember', tirta: 'cerulean', kasih: 'rose' };
@@ -203,7 +203,7 @@
       S.people[id] = { id, g, x: s.x, z: s.z, y: s.h, base: s.h };
     });
 
-    /* three blank places on Sena's map */
+    /* three blank places on Quill's map */
     const ember = CH.realmById('ember');
     const flagMat = M.edge({ color: '#ffc25e', glow: 2.6, fres: 1, fill: '#1a1206' });
     SIDE.map.marks.forEach(([r, off], i) => {
