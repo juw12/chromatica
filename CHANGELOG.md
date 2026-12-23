@@ -2,6 +2,14 @@
 
 Generated from versions.json by scripts/make_changelog.py. Do not edit by hand.
 
+## 4.0.1 (2026-12-23): Lanternwake · clear piers
+
+- The round piers have a rail along the water, and cargo fills the narrow gaps between the houses, so there is no corner left to get stuck in.
+- The view stays clear when you walk behind a house: the camera keeps out of the walls and the roof opens to show you.
+- The use button always answers. With nothing in reach it names the next step, how far it is and which way. When you stand on the spot, the road button at the top opens it.
+- A page with only one way on also takes a press beside the words or a walking key. After a story crossing with a bell, Go ashore leads. A letter you have read says so.
+- At the helm the view sits almost straight behind the mast, so the picture and the steering band point the same way.
+
 ## 4.0.0 (2026-12-23): Lanternwake
 
 - Sail Nightjar across four crossings, from the title or during a journey. Hold the diamond in the band to light an arch, ring as it glows for an echo, and hang each harbour's bell on her forestay. Nothing in the story depends on your score.

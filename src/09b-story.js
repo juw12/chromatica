@@ -97,6 +97,7 @@
     screen.focus({ preventScroll: true });
     let active = true;
     let ready = false;
+    let readyAt = 0;
     let hold;
     CH.UI.cancelSpeech = () => {
       active = false;
@@ -116,6 +117,7 @@
     const showChoices = () => {
       if (CH.UI.panelToken !== token || !active || ready) return;
       ready = true;
+      readyAt = performance.now();
       clearTimeout(hold);
       clearInterval(CH.UI.typeTimer);
       el.textContent = o.text;
@@ -141,8 +143,15 @@
       if (!CH.flags.touch && ans.firstChild) ans.firstChild.focus({ preventScroll: true });
     };
     clearInterval(CH.UI.typeTimer);
-    $('s-reflect').onclick = (e) => {
-      if (!e.target.closest('button')) showChoices();
+    // With one way on, a press beside the words or a walk key takes it too: people read "look across
+    // the square" and set off. Not in the first moment, so a second tap can't skip what is written.
+    CH.UI.onward = () => {
+      if (active && ready && o.choices.length === 1 && performance.now() - readyAt > 900) ans.firstChild.click();
+    };
+    screen.onclick = (e) => {
+      if (e.target.closest('button')) return;
+      if (!ready) showChoices();
+      else if (!box.contains(e.target)) CH.UI.onward();
     };
     const speed = CH.Save.settings.textSpeed === undefined ? 1 : CH.Save.settings.textSpeed;
     if (o.instant || speed === 0) {
@@ -163,6 +172,7 @@
   /* number keys choose an answer in any dialogue: 1 is the first */
   window.addEventListener('keydown', (e) => {
     if (CH.UI.current !== 's-reflect' || e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (/^Key[WASD]$/.test(e.code)) return CH.UI.onward();
     const n = Number(e.key);
     const ans = $('rf-answers');
     const digit = n >= 1 && n <= 9;

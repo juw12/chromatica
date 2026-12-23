@@ -185,6 +185,7 @@ python tests/walk_story.py --first rose --pin  # an optional control-only walk w
 python tests/test_first_walk.py    # the first walk to the boat, the arrow and the edge of deep water
 python tests/test_lanternwake.py   # the helm, the four crossings, bells and results
 python tests/test_harbours.py      # Starwell and the three harbour letters
+python tests/test_piers.py         # the round piers: every spot has a way out and a clear view
 python tests/test_atlas.py         # My Atlas and the twelve Waystars
 python tests/test_garden.py        # the Pocket Garden, its export and its erase
 ```

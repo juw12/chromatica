@@ -168,6 +168,23 @@
     }
     return (road = here);
   };
+  // The key with nothing in reach answers with the next goal. Silence looked like a broken key.
+  let answeredAt = -9;
+  function nothingHere() {
+    const now = CH.G.uTime.value;
+    if (now - answeredAt < 3) return;
+    answeredAt = now;
+    const g = Game.target();
+    if (g.wheel) return UI().toast(CH.t('nothingMap'), 4200);
+    const { pos, yaw } = CH.Player;
+    const dx = g.x - pos.x;
+    const dz = g.z - pos.z;
+    const rest = g.then ? Math.hypot(g.then.x - g.x, g.then.z - g.z) : 0;
+    const off = yaw - Math.atan2(dx, dz);
+    const right = Math.atan2(Math.sin(off), Math.cos(off)) * 180 / Math.PI;
+    const side = Math.abs(right) < 35 ? 'Ahead' : Math.abs(right) > 135 ? 'Behind' : right > 0 ? 'Right' : 'Left';
+    UI().toast(CH.t('nothing', { goal: g.text, m: Math.round(Math.hypot(dx, dz) + rest), side: CH.t('side' + side) }), 4200);
+  }
   // One guide at a time: a harbour or star route, a pinned road or the boat song
   // leads. Otherwise it is the next step of the road you are on.
   Game.target = () => {
@@ -230,6 +247,10 @@
       }
     }
     return goal(CH.Spirits.list[r.index].sh, CH.t('routeSpirit', { name: r.name }));
+  };
+  Game.arrived = () => {
+    const g = Game.target();
+    return Game.state === 'explore' && !g.wheel && !g.then && Math.hypot(g.x - CH.Player.pos.x, g.z - CH.Player.pos.z) < 3;
   };
   Game.orient = () => {
     if (Game.state !== 'explore') return;
@@ -367,7 +388,8 @@
     }
     if (P.interactPressed) {
       P.interactPressed = false;
-      if (Game.prompt && Game.prompt.action) Game.prompt.action();
+      if (!Game.prompt) nothingHere();
+      else if (Game.prompt.action) Game.prompt.action();
       if (Game.state !== 'explore') return;
     }
     if (P.chimePressed) {
@@ -832,7 +854,8 @@
     on('b-map', Game.openMap);
     on('b-map-back', () => Game.resume());
     on('b-home', () => Game.travel('prism'));
-    on('b-trail', () => Game.orient());
+    /* on the spot there is nowhere left to turn, so the road button does what the prompt offers */
+    on('b-trail', () => (Game.prompt?.action && Game.arrived() ? Game.prompt.action() : Game.orient()));
     on('b-resume', () => Game.resume());
     on('b-pz-map', Game.openMap);
     on('b-pz-mirror', () => Game.openMirror('pause'));

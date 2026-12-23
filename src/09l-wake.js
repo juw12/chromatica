@@ -351,8 +351,11 @@
     $('wake-next').hidden=!pause && (!end || run.story);
     word('wake-next',pause ? tr('Restart','Mulai lagi') : tr('Routes','Rute'));
     word('wake-leave',run.story ? tr('Go ashore','Ke darat') : tr('Back','Kembali'));
+    // With the bell won on the way to a harbour, the harbour is the next step. Otherwise it is the water.
+    const lead=end && run.story && earned>0 ? 'wake-leave' : 'wake-start';
+    for (const id of ['wake-start','wake-leave']) $(id).classList.toggle('lead',id===lead);
     // After a clean practice the next press is the full crossing, not the same practice again.
-    if (focus) $(end && drill && hits===run.marks.length ? 'wake-drill' : 'wake-start').focus({preventScroll:true});
+    if (focus) $(end && drill && hits===run.marks.length ? 'wake-drill' : lead).focus({preventScroll:true});
   }
   W.open = (town,done) => {
     if (run || !['title','sailing','story'].includes(CH.Game.state)) return;

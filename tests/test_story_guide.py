@@ -154,6 +154,9 @@ def play(browser, file, shots, previous):
     page.evaluate(PILOT,{'steer':True,'bells':True})
     wait('window.trace.done', timeout=125000)
     assert page.inner_text('#wake-leave')=='Go ashore'
+    # The bell is won and the harbour is next, so that button leads and has the focus.
+    assert page.evaluate("document.activeElement.id")=='wake-leave'
+    assert page.evaluate("[...document.querySelectorAll('#wake-actions .lead')].map(e=>e.id).join()")=='wake-leave'
     assert page.evaluate("CH.Wake.award(CH.Harbours.port('cerulean'))===2")
     photo('homecoming')
     page.click('#wake-leave')

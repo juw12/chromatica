@@ -103,6 +103,8 @@
   const reach = 77;
   const offset = 20;
   const radius = 11.6;
+  // A walk ends at the rail, a little inside the rim of the deck.
+  const railing = 10.85;
   const point = (t, x, z) => ({x: t.x + x * t.cos + z * t.sin, z: t.z - x * t.sin + z * t.cos});
   for (const t of towns) {
     const r = CH.realmById(t.id);
@@ -122,7 +124,7 @@
     for (const t of towns) {
       const dx = x - t.x;
       const dz = z - t.z;
-      if (dx*dx + dz*dz < radius*radius) return level;
+      if (dx*dx + dz*dz < railing*railing) return level;
       const along = dx*t.sin + dz*t.cos;
       if (along > -16.5 && along < 0 && Math.abs(dx*t.cos - dz*t.sin) < 2.25) return level;
     }
@@ -300,6 +302,8 @@
     }
     if (complete(t)) {
       const choice = memory(t);
+      m.read = true;
+      CH.Game.saveNow();
       return panel(sender,tx(choice.letter),[option(say('Sail to Starwell','Berlayar ke Starwell'),'home'),back], value => {
         if (value === 'home') cross(towns[0],done);
         else done();
@@ -338,9 +342,10 @@
       // The boat answers from anywhere on its pier. A letter or a neighbour needs you close by.
       const site = t.places.reduce((a,b) => dist(b,pos) < dist(a,pos) ? b : a);
       if (t.friend && dist(site,pos) > 4.8) return alongside(pos) && aboard(t);
-      const {clues,open} = state(t);
-      const letter = () => complete(t) ? say('A new letter','Surat baru') :
-        clues===3 ? say(`Answer ${t.who}’s letter`,`Balas surat ${t.who}`) :
+      const {clues,open,read} = state(t);
+      // A letter is new until it has been read.
+      const letter = () => complete(t) && !read ? say('A new letter','Surat baru') :
+        clues===3 && !read ? say(`Answer ${t.who}’s letter`,`Balas surat ${t.who}`) :
         open ? say(`Read ${t.who}’s letter again`,`Baca lagi surat ${t.who}`) : say(`Read ${t.who}’s letter`,`Baca surat ${t.who}`);
       // Say when a neighbour has already spoken, or people go back to the same one.
       const heard = clues & (1<<(site.i-1)) ? say(' again',' lagi') : '';
@@ -377,7 +382,10 @@
       if (!old || old.seen !== true) continue;
       const clues = [0,1,2,3].includes(old.clues) ? old.clues : 0;
       const m = clean[t.id] = {seen:true, clues, open:!!old.open};
-      if (t.friend && clues === 3 && [0,1].includes(old.promise)) m.promise = old.promise;
+      if (t.friend && clues === 3 && [0,1].includes(old.promise)) {
+        m.promise = old.promise;
+        if (old.read) m.read = true;
+      }
     }
     d.havens = clean;
     if (!port(d.harbourRoute)) d.harbourRoute = null;

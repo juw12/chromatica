@@ -361,6 +361,8 @@
   let warned = 0;
   let warnedAt = -99;
   function waterSays(dt) {
+    /* a round pier has a rail: that says it without words */
+    if (CH.Harbours.nearby(P.pos)) return;
     pushing += dt;
     if (pushing < 0.5) return;
     pushing = 0;
@@ -537,16 +539,30 @@
         break;
       }
     }
+    /* never inside a harbour house: stop in front of it or, with your back to its wall, look in from behind through the window */
+    const indoors = (d) => CH.Lanterns.indoors(camTarget.x + dx * d, camTarget.y + dy * d, camTarget.z + dz * d);
+    if (indoors(dist)) {
+      let near = dist;
+      while (near > 3 && indoors(near)) near -= 0.4;
+      if (near > 3) dist = near;
+      else while (dist < 26 && indoors(dist)) dist += 0.4;
+    }
     P.camDist = U.damp(P.camDist || dist, dist, dist < (P.camDist || dist) ? 20 : 3, dt);
+    if (indoors(P.camDist)) P.camDist = dist;
     /* close behind the walker, look over the cowl: the figure must not cover the way ahead */
     camTarget.y += 1.7 * U.clamp(1 - P.camDist / Math.min(P.dist, 7), 0, 1);
     camPos.set(camTarget.x + dx * P.camDist, camTarget.y + dy * P.camDist, camTarget.z + dz * P.camDist);
-    const g = Math.max(CH.World.height(camPos.x, camPos.z), W.sea) + 1.2;
+    /* from a pier the camera stays above its deck, also where it hangs over the water */
+    const g = Math.max(CH.World.height(camPos.x, camPos.z), CH.Harbours.active(P.pos) ? CH.Harbours.level : W.sea) + 1.2;
     if (camPos.y < g) camPos.y = g;
     if (!P.camInit) {
       cam.position.copy(camPos);
       P.camInit = true;
-    } else cam.position.lerp(camPos, 1 - Math.exp(-dt * 10));
+    } else {
+      cam.position.lerp(camPos, 1 - Math.exp(-dt * 10));
+      /* to the other side of a house it is a cut, not a flight through the rooms */
+      if (CH.Lanterns.indoors(cam.position.x, cam.position.y, cam.position.z)) cam.position.copy(camPos);
+    }
     cam.up.set(0, 1, 0);
     cam.lookAt(camTarget);
   };

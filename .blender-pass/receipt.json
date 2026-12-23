@@ -16,20 +16,20 @@
     "src/05-world.js": "c1636fbc9869543f416333ee44c4b2f861f0905b1be93d7224e71949b1aa9952",
     "src/06-fx.js": "f66039c510da85d416f05faeef30b3d488adc6efc889039501cdab2b68ce2bfb",
     "src/07-spirits.js": "3cde79f0705cd2585612596973de591a313169285b129723c3c8735a6d548934",
-    "src/08-player.js": "092efbd5e630099fe10318e5a02908b4f2b076081e533dea1f9b1be339338990",
-    "src/09b-story.js": "0eec943c38637d246b353ac7c808f198062ccf64b484db203afe825f69812030",
+    "src/08-player.js": "296ea34f20bfd184e68fc2500dc3e41ab6d66611f3e2409d5ae4e710d760953c",
+    "src/09b-story.js": "7279f19dbc1a2aa9e2d643dbad0bdbe454c861f61e2715be57340ba17584d62f",
     "src/09c-quest.js": "7328d0d873128b30c2d416d738b4f40696747385c359eefb91585de3070dc620",
     "src/09d-bell.js": "2079a497e653518ac5ae5ee2af895cc646a28d4b6faea0be000e9d46ee61a316",
     "src/09d-side.js": "ffe9d92974dca21047fdddf9f761cd7ab7b5901237329cb6430e39d33c05731f",
     "src/09e-keepsakes.js": "053b9171db0cf8be0490cf9d9eba0381c2483853414e2bdf6b9cf645ceb22e69",
     "src/09e-waystars.js": "830b7697d1048e97cf841c8531c3ec4d76e6a315b1fc25be4e90c18f49f360e5",
     "src/09f-atlas.js": "4b1f8916c91c3e0ff0ba83e0f43641c9e23ef6e73d8e6dbdf6b5116ef692fc8b",
-    "src/09g-harbours.js": "03fe97e81b356a6d7d513d219b8685bd775b33c288a0dc1baa92965998653190",
-    "src/09h-lanterns.js": "f0b7dfb32b0b5d6ca20028e6f2f4599c1fe0b6f20675a89c0d0c2764ec42a406",
+    "src/09g-harbours.js": "cf492a8c931d66723af364cd0cf601333cc0a04049d9e13fc26b33e8e7e4e757",
+    "src/09h-lanterns.js": "f7e0a01189a4ddb898013f1492e016e0cd7db3092afb9dd4bb18ab175f2d8cc9",
     "src/09k-nightjar-data.js": "6aa7eb691789e341b66cae4fd99a4d6f14540978cddf5ed9662761ac5b4af0da",
     "src/09k-nightjar.js": "0fc940a7695b421d012edc0adc4e8335f7bb89db44e189be90d93da4e2181b2c",
-    "src/09l-wake.js": "e4a77d039375651431d2406ffa46ceaa358ac6b4888d55347c249f5f45feb9b9",
-    "src/09m-channel.js": "eb64b528c09006c2a99cf6d03b66a73a0904acd75a03227fff3ead87610d86e7"
+    "src/09l-wake.js": "2cdfb04673bb1213f107a8812ea3bb940e7bb8d610736c26ce401c9cf7443ea9",
+    "src/09m-channel.js": "801ace72974a291322c1d1fe92b9f0e81c91393aa60a1fe94d66f45ecf35caf1"
   },
   "opened": {
     ".blender-pass/source/Suzu.blend": {
