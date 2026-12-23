@@ -2,6 +2,12 @@
 
 Generated from versions.json by scripts/make_changelog.py. Do not edit by hand.
 
+## 4.0.3 (2026-12-24): Lanternwake · a steady start
+
+- If a busy phone takes the graphics away while the world is still loading, Chromatica says so and starts by itself when they come back. Before, it said the browser could not run it and offered only the 2D ferry.
+- On a harbour pier the top of the screen and the pause page name the town: Starwell, Kilnwick, Windmere or Thornwake.
+- On touch screens the buttons you use while walking are a little bigger, 48 px as Android asks, so they are easier to hit.
+
 ## 4.0.2 (2026-12-23): Lanternwake · the rule in sight
 
 - What earns a ship bell stays on screen for the whole crossing, with a tick once you have it. Each arch you light says how many are left to the bell.

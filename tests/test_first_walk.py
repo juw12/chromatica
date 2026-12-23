@@ -197,6 +197,13 @@ def phone(browser, file, problems):
     wait("CH.Game.state==='explore'")
     page.evaluate("()=>{ const p=CH.Harbours.towns[0].places[0]; CH.Player.place(p.x,p.z,CH.Harbours.towns[0].yaw); }")
     wait("CH.Game.prompt?.text.includes('the boat')")
+    # Android asks for 48 px targets: the buttons that stay on screen while you walk get them on a touch screen.
+    sizes = page.evaluate("""() => ['b-journal','b-mirror','b-map','b-pause','b-trail','b-lens'].map(id => {
+        const el = document.getElementById(id), r = el.getBoundingClientRect();
+        return [id, el.hidden || !r.width ? null : Math.round(r.width), Math.round(r.height)]; })""")
+    assert all(w is None or (w >= 48 and h >= 48) for _, w, h in sizes), sizes
+    assert sum(1 for _, w, _h in sizes if w) >= 5, sizes
+    print('PASS on a touch screen the walking buttons are at least 48 px, as Android asks', flush=True)
     cdp = ctx.new_cdp_session(page)
 
     def touch(kind, x=0, y=0):

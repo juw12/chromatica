@@ -242,6 +242,23 @@
   #s-hud #h-tut,#s-hud #h-prompt {bottom:calc(190px + var(--sab));font-size:14px;line-height:1.24;padding:6px 9px}
 }
 
+/* A finger needs a bigger target than a mouse pointer, and Android asks for 48 px. On a touch screen the
+   buttons that stay up while you walk get it; the place name and the compass make room for them. */
+@media (pointer:coarse) {
+  #s-hud .hud-tr .btn.small {min-width:48px;min-height:48px}
+  #s-hud #b-trail,#s-hud #b-lens {min-height:48px}
+}
+@media (pointer:coarse) and (max-width:900px) {
+  #s-hud .hud-region {max-width:calc(100vw - 224px - var(--sal) - var(--sar))}
+  #s-hud #h-compass {top:calc(58px + var(--sat))}
+  #s-hud #b-lens,#s-hud #b-trail {top:calc(88px + var(--sat))}
+}
+@media (pointer:coarse) and (min-aspect-ratio:87/100) and (max-width:900px) {
+  #s-hud #h-compass {top:calc(13px + var(--sat))}
+  #s-hud #b-lens {top:calc(49px + var(--sat))}
+  #s-hud #b-trail {top:calc(60px + var(--sat))}
+}
+
 /* preview.7 — a steering cue sized from the screen, a miss that says which side,
    a banner for each harbour's moment, and personal bests on every route chip. */
 #wake-helm {width:min(64vw,780px)}

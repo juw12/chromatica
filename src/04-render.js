@@ -123,10 +123,22 @@
   }
 
   R.init = (canvas) => {
+    // A busy phone can take the graphics away while three.js is still setting up. That renderer is
+    // left half made, and its own handler would fail when they come back; this one, added first,
+    // keeps it quiet and tells boot (R.lostAtStart) to build again on a fresh canvas.
+    let halfMade = false;
+    canvas.addEventListener('webglcontextrestored', (e) => {
+      if (!halfMade) return;
+      e.stopImmediatePropagation();
+      if (R.lostAtStart) R.lostAtStart.back();
+    });
     let renderer;
     try {
       renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance', alpha: false, stencil: false });
     } catch (err) {
+      halfMade = true;
+      const gl = canvas.getContext('webgl2') || canvas.getContext('webgl');
+      R.lostAtStart = gl && gl.isContextLost() ? { back() {} } : null;
       return false;
     }
     R.renderer = renderer;

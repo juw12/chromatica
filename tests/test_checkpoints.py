@@ -9,6 +9,22 @@ ROOT=Path(__file__).resolve().parents[1]
 KEY='chromatica.save.v2'
 PREV=KEY+'.previous'
 GARDEN='chromatica.garden.v1'
+# The graphics are taken away while three.js is still setting up, as on a busy phone (an iPhone 15 on a
+# loaded test machine, 23 Dec 2026): before 4.0.3 the game then said the browser had no WebGL, offered
+# only the 2D ferry, and three.js failed on 'autoReset' when the graphics came back.
+LOSE_AT_START="""(() => {
+  const original=HTMLCanvasElement.prototype.getContext;
+  let taken=false;
+  HTMLCanvasElement.prototype.getContext=function(type,attrs){
+    const gl=original.call(this,type,attrs);
+    if (!taken && gl && /webgl/.test(type) && this.id==='gl') {
+      taken=true;
+      window.picture=gl.getExtension('WEBGL_lose_context');
+      picture.loseContext();
+    }
+    return gl;
+  };
+})();"""
 
 
 def run(browser,target,shots):
@@ -142,6 +158,32 @@ def run(browser,target,shots):
     page.close()
 
 
+def lost_at_start(browser,target,shots):
+    page=browser.new_page(viewport={'width':960,'height':600},locale='en')
+    # A first load of the 3 MB page on a busy machine can take longer than a click; as in run_tests (NAV_MS).
+    page.set_default_timeout(45000)
+    page.set_default_navigation_timeout(90000)
+    errors=[]
+    page.on('pageerror',lambda e: errors.append(str(e)))
+    page.add_init_script(LOSE_AT_START)
+    page.goto(target.as_uri()+'?mute')
+    page.locator('#lost').wait_for(state='visible')
+    assert page.evaluate("document.activeElement.id==='b-lost' && document.getElementById('ui').inert")
+    told=page.evaluate("[document.getElementById('boot-status').textContent, document.getElementById('b-begin').textContent, CH.t('noWebgl'), CH.t('ferryOnly')]")
+    assert told[0]!=told[2] and told[1]!=told[3],told
+    if shots:
+        shots.mkdir(parents=True,exist_ok=True)
+        page.screenshot(path=shots/'lost-at-start.png')
+    page.evaluate('picture.restoreContext()')
+    page.locator('#lost').wait_for(state='hidden')
+    page.wait_for_function("CH.R.ok && document.getElementById('gl').width>=960 && !document.getElementById('ui').inert")
+    page.click('#b-begin')
+    page.wait_for_function("CH.Game.state==='title'")
+    assert not errors,errors[:3]
+    print('PASS graphics taken away while the world is made: the player is told, not offered the 2D ferry, and the world starts when they are back',flush=True)
+    page.close()
+
+
 if __name__=='__main__':
     parser=argparse.ArgumentParser()
     parser.add_argument('--file',type=Path,default=ROOT/'Chromatica.html')
@@ -149,5 +191,6 @@ if __name__=='__main__':
     args=parser.parse_args()
     with sync_playwright() as engine:
         browser=launch(engine)
+        lost_at_start(browser,args.file.resolve(),args.shots)
         run(browser,args.file.resolve(),args.shots)
         browser.close()
