@@ -248,7 +248,10 @@
 #wake-radar {height:8px;border-radius:4px;background:#ffffff4d}
 #wake-range {top:-7px;height:22px;border-width:2px;border-radius:4px;transition:background-color .12s,box-shadow .12s}
 #wake-radar.aimed #wake-range {box-shadow:0 0 18px var(--signal),0 0 3px #fff}
-#wake-needle {top:4px;width:24px;height:24px;border-width:3px;will-change:left}
+/* 4.0.2 — a tick once the rule for the bell is met; and the marker is a small boat: it reads as you,
+   not as the place to steer for. */
+#wake-target.met::before {content:"";display:inline-block;width:.68em;height:.34em;margin:0 .5em .24em .12em;border:solid;border-width:0 0 .16em .16em;transform:rotate(-45deg)}
+#wake-needle {top:2px;width:40px;height:36px;border:0;box-shadow:none;transform:translate(-50%,-50%);will-change:left;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 36'%3E%3Cpath d='M21 4l10 16H21zM18 9v11h-8zM4 24h32l-6 8H10z' fill='%23fff' stroke='%23092338' stroke-width='4' stroke-linejoin='round' paint-order='stroke'/%3E%3C/svg%3E") center/contain no-repeat}
 #wake-radar::after {content:"";position:absolute;top:-14px;bottom:-14px;width:26%;opacity:0;pointer-events:none;transition:opacity .2s}
 #wake-radar[data-miss]::after {opacity:1}
 #wake-radar[data-miss=left]::after {left:-4px;background:linear-gradient(90deg,#ff6f9fd9,#ff6f9f00);border-left:3px solid #ffd0de}

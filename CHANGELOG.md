@@ -2,6 +2,11 @@
 
 Generated from versions.json by scripts/make_changelog.py. Do not edit by hand.
 
+## 4.0.2 (2026-12-23): Lanternwake · the rule in sight
+
+- What earns a ship bell stays on screen for the whole crossing, with a tick once you have it. Each arch you light says how many are left to the bell.
+- The marker on the steering band is now a small boat, so you can see at a glance which one is you.
+
 ## 4.0.1 (2026-12-23): Lanternwake · clear piers
 
 - The round piers have a rail along the water, and cargo fills the narrow gaps between the houses, so there is no corner left to get stuck in.

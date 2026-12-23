@@ -1,5 +1,5 @@
 /* One coherent build at a time. Never reclaim another project’s cache on a shared origin. */
-const CACHE = 'chromatica-27';
+const CACHE = 'chromatica-28';
 const SHELL = [
   './',
   'index.html',

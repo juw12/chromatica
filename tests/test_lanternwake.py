@@ -211,7 +211,8 @@ def run(browser, path, shots):
     # The bell is the prize and the press is an extra echo: the chart and the cockpit must not mix them up.
     assert 'to earn a ship bell' in page.inner_text('#wake-task') and 'extra echo' in page.inner_text('#wake-task')
     start()
-    assert page.inner_text('#wake-target')=='Ship bell: 6 arches to go', page.inner_text('#wake-target')
+    assert page.inner_text('#wake-target')=='6 arches earn a ship bell', page.inner_text('#wake-target')
+    assert not page.evaluate("document.querySelector('#wake-target').classList.contains('met')")
     page.keyboard.down('ArrowLeft')
     page.wait_for_function("parseFloat(document.querySelector('#wake-needle').style.left)<28")
     page.keyboard.up('ArrowLeft')
@@ -262,9 +263,15 @@ def run(browser, path, shots):
     trial=play('bronze', True, False)
     assert trial['lit']>=6 and trial['gold']==0
     assert 'Ship bell earned' in trial['said'], trial['said']
+    # Every arch on the way counts down to the bell, and only lit ones do.
+    left=[int(s.split('·')[1].split()[0]) for s in trial['said'] if 'to the bell' in s]
+    assert left==[5,4,3,2,1], trial['said']
     assert f"{trial['lit']} arches lit: the ship bell now hangs on Nightjar." in page.inner_text('#wake-record'), page.inner_text('#wake-record')
     assert page.evaluate('CH.Wake.award(CH.Harbours.towns[0])')==1
-    report('earned first ship bell by steering without chimes')
+    # The rule stays on the water after the bell is won, now with a tick.
+    assert page.evaluate("document.querySelector('#wake-target').textContent").startswith('6 arches earn a ship bell')
+    assert page.evaluate("document.querySelector('#wake-target').classList.contains('met')")
+    report('earned first ship bell by steering without chimes; each lit arch counted down to it')
 
     for i,(port,total) in enumerate([('ray',8),('ember',10),('cerulean',12),('rose',14)]):
         if i:
