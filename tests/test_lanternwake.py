@@ -372,6 +372,10 @@ def run(browser, path, shots):
     phase('playing')
     step(page,'p.axes[0]=-1;')
     page.wait_for_function("parseFloat(document.querySelector('#wake-needle').style.left)<41")
+    # A first-time player holds whichever stick comes to hand.
+    step(page,'p.axes[0]=0; p.axes[2]=1;')
+    page.wait_for_function("parseFloat(document.querySelector('#wake-needle').style.left)>59")
+    step(page,'p.axes[2]=0;')
     step(page,'f.unplugged=true;')
     phase('paused')
     page.tap('#wake-leave')

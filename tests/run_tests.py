@@ -195,7 +195,7 @@ def exploration_checks(browser, base, shots):
     check("X1 legacy save keeps settings, acts and trust while filling new defaults",
           migration == [0.28, "number", 46, 20, 3], migration)
     page.evaluate("CH.Game.start(false)")
-    ok = wait_for(page, "CH.Game.state === 'explore' && CH.Save.data.prologue", 5500)
+    ok = wait_for(page, "CH.Game.state === 'explore' && CH.Save.data.prologue", SLOW_MS)
     check("X1 an interruption after the last prologue answer resumes without replay", ok)
     routes = page.evaluate("""() => {
       const d = CH.Save.data;

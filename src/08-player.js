@@ -182,9 +182,12 @@
     out.down = edge(13) || (ay > 0.6 && prevAx[1] <= 0.6);
     out.left = edge(14) || (ax < -0.6 && prevAx[0] >= -0.6);
     out.right = edge(15) || (ax > 0.6 && prevAx[0] <= 0.6);
-    // Sailing needs a held rudder, not just a single menu edge.
+    // Sailing needs a held rudder, not just a single menu edge. Either stick steers; other mappings can
+    // report a resting trigger on axis 2.
+    const rx = pad.mapping === 'standard' ? pad.axes[2] || 0 : 0;
+    const helm = Math.abs(rx) > Math.abs(ax) ? rx : ax;
     out.rudder = b[14] || b[15] ? Number(b[15]) - Number(b[14]) :
-      Math.sign(ax) * U.clamp((Math.abs(ax) - 0.16) / 0.84, 0, 1);
+      Math.sign(helm) * U.clamp((Math.abs(helm) - 0.16) / 0.84, 0, 1);
     out.a = edge(0);
     out.b = edge(1);
     out.start = edge(9);
