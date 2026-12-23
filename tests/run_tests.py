@@ -203,7 +203,9 @@ def exploration_checks(browser, base, shots):
       const errors = [];
       for (const [i, id] of ['ember', 'cerulean', 'rose'].entries()) {
         d.acts[2].k = i;
-        CH.Game.landAt(CH.Quest.firstRoad());
+        // As a player does it: the bridge is picked on the map. Without that the boat song leads first.
+        CH.Game.openMap();
+        CH.Game.travel(CH.Quest.firstRoad());
         const g = CH.Game.target();
         const realm = CH.realmById(id);
         if (d.trail !== id || Math.abs(Math.sin(P.yaw - realm.angle)) > 0.00001 || !g.text.includes(realm.name)) errors.push(id);
@@ -458,7 +460,7 @@ def exploration_checks(browser, base, shots):
     page.goto(base + "?test&mute")
     page.evaluate("async () => { await caches.open('other-app-fixture'); await caches.open('chromatica-0'); }")
     page.goto(base + "?mute")
-    ready = wait_for(page, "navigator.serviceWorker.controller !== null", 14000)
+    ready = wait_for(page, "navigator.serviceWorker.controller !== null", NAV_MS)
     names = page.evaluate("caches.keys()")
     check("X8 worker updates only its own numbered caches", ready and "other-app-fixture" in names and "chromatica-0" not in names, names)
     if ready:
