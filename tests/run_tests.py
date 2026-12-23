@@ -138,20 +138,26 @@ def serve():
     return httpd
 
 
+# CHROMATICA_PATIENCE=4 waits up to four times as long, for a PC that other work keeps busy. A wait ends as soon
+# as its condition holds, so this changes no result on a free machine.
+PATIENCE = float(os.environ.get("CHROMATICA_PATIENCE", "1"))
+
+
 def wait_for(page, expr, timeout):
     try:
-        page.wait_for_function(expr, timeout=timeout, polling=200)
+        page.wait_for_function(expr, timeout=timeout * PATIENCE, polling=200)
         return True
     except Exception:
         return False
 
 
-def finish_panels(page, limit=8, pick=0):
-    """Answer every dialogue panel in a row (the prologue, a moment, a spirit), always the same option."""
+def finish_panels(page, limit=8, pick=0, patience=3000):
+    """Answer every dialogue panel in a row (the prologue, a moment, a spirit), always the same option.
+    Where the number of panels is certain, give more patience: a saturated host can stall for many seconds."""
     n = 0
-    while n < limit and wait_for(page, "CH.UI.current === 's-reflect'", 3000):
+    while n < limit and wait_for(page, "CH.UI.current === 's-reflect'", patience):
         page.click("#s-reflect .speech")
-        wait_for(page, "document.querySelectorAll('#rf-answers button').length > 0", 3000)
+        wait_for(page, "document.querySelectorAll('#rf-answers button').length > 0", patience)
         count = page.locator("#rf-answers button").count()
         page.click(f"#rf-answers button >> nth={min(pick, count - 1)}")
         page.wait_for_timeout(250)
@@ -178,6 +184,7 @@ def launch(p):
 def exploration_checks(browser, base, shots):
     """Regression paths for the traveller, signal gates, dialogue and real worker cache."""
     ctx = browser.new_context(viewport={"width": 960, "height": 600}, device_scale_factor=1)
+    ctx.set_default_navigation_timeout(NAV_MS)
     page = ctx.new_page()
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))
@@ -195,7 +202,7 @@ def exploration_checks(browser, base, shots):
     check("X1 legacy save keeps settings, acts and trust while filling new defaults",
           migration == [0.28, "number", 46, 20, 3], migration)
     page.evaluate("CH.Game.start(false)")
-    ok = wait_for(page, "CH.Game.state === 'explore' && CH.Save.data.prologue", 5500)
+    ok = wait_for(page, "CH.Game.state === 'explore' && CH.Save.data.prologue", SLOW_MS)
     check("X1 an interruption after the last prologue answer resumes without replay", ok)
     routes = page.evaluate("""() => {
       const d = CH.Save.data;
@@ -456,6 +463,7 @@ def exploration_checks(browser, base, shots):
 
     # Real first install on localhost with another application's unrelated sentinel cache.
     ctx = browser.new_context(viewport={"width": 675, "height": 380}, device_scale_factor=1)
+    ctx.set_default_navigation_timeout(NAV_MS)
     page = ctx.new_page()
     page.goto(base + "?test&mute")
     page.evaluate("async () => { await caches.open('other-app-fixture'); await caches.open('chromatica-0'); }")
@@ -474,6 +482,7 @@ def exploration_checks(browser, base, shots):
 def keepsake_checks(browser, base, shots):
     """Branch coverage uses isolated saves. Real-input full walks are a separate check."""
     ctx = browser.new_context(viewport={"width": 1100, "height": 680}, device_scale_factor=1)
+    ctx.set_default_navigation_timeout(NAV_MS)
     page = ctx.new_page()
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))
@@ -666,7 +675,7 @@ def browser_checks(quick, shots):
         page.click("#s-reflect .speech")
         page.click("#rf-answers button:has-text('Jade')")
         check("S1 a new journey opens with the Light asking which colour you think you are", ok and page.evaluate("CH.Save.data.declared") == "jade")
-        done = finish_panels(page, pick=1)
+        done = finish_panels(page, limit=3, pick=1, patience=4 * SLOW_MS)
         ok = wait_for(page, "CH.Game.state === 'explore'", 10000)
         acts = page.evaluate("CH.Save.data.acts.map(a => a.i)")
         check("S1 the prologue plays three moments, then you stand on the Prism island", ok and page.is_visible("#s-hud") and sorted(acts) == [0, 1, 2], {"panels": done, "acts": acts})
@@ -892,8 +901,8 @@ def browser_checks(quick, shots):
         wait_for(page, "CH.UI.current === 's-reflect'", 10000)
         page.click("#s-reflect .speech")
         page.click("#rf-answers button:has-text('Rose')")
-        finish_panels(page, limit=3, pick=0)
-        wait_for(page, "CH.Game.state === 'explore'", 10000)
+        finish_panels(page, limit=3, pick=0, patience=4 * SLOW_MS)
+        wait_for(page, "CH.Game.state === 'explore'", 4 * SLOW_MS)
         page.evaluate("CH.Game.tut = null; CH.UI.tutorial(null)")
         bridge = page.evaluate("(() => { const a = CH.Save.data.acts.find(x => x.i === 2); return ['ember', 'cerulean', 'rose'].find(l => (CH.Colours.MOMENTS[2].o[a.k].tags[l] || 0) >= 2); })()")
         ok = wait_for(page, "CH.Save.data.lenses.length === 1", 3000)
@@ -1348,8 +1357,8 @@ def browser_checks(quick, shots):
         page.tap("#b-new")
         wait_for(page, "CH.UI.current === 's-reflect'", 10000)
         audits["story panel"] = layout_audit()
-        finish_panels(page)
-        wait_for(page, "CH.Game.state === 'explore'", 10000)
+        finish_panels(page, limit=3, patience=4 * SLOW_MS)
+        wait_for(page, "CH.Game.state === 'explore'", 4 * SLOW_MS)
         page.evaluate("CH.Game.tut = null; CH.UI.tutorial(null); CH.Player.device = 'touch'")
         page.wait_for_timeout(300)
         audits["explore"] = layout_audit()

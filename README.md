@@ -18,7 +18,7 @@ best with headphones).
 
 Between the stories, you can sail. A small boat called Nightjar lies at Starwell, a few steps from where your walk begins. Take her across to Kilnwick, Windmere and Thornwake, or choose **Sail Nightjar** on the title and leave the story for later.
 
-**At the helm.** Steer with the arrow keys, A and D, the left stick or the two touch controls. Hold the diamond in the middle of the band and an arch lights up. Ring the bell as the diamond glows (Space, A on a controller, or the bell on the screen) and the arch sends back an echo. On the way to Kilnwick, Windmere and Thornwake a current pushes the boat sideways for a few arches; chevrons on the water show which way. When you miss, the game says which side and how far, and **Practise from arch N** replays only that stretch. Light enough arches and Nightjar carries that harbour's bell. Light them all, with an echo from at least half, and its rim turns gold. Pause with Escape or Start, and go ashore whenever you like. Nothing in the story depends on how well you sail, and your results stay on your device.
+**At the helm.** Steer with the arrow keys, A and D, either stick or the two touch controls. Hold the diamond in the middle of the band and an arch lights up. Press as the diamond glows (Space, A on a controller, or the Echo button on the screen) and the arch sends back an echo, an extra. On the way to Kilnwick, Windmere and Thornwake a current pushes the boat sideways for a few arches; chevrons on the water show which way. When you miss, the game says which side and how far, and **Practise from arch N** replays only that stretch. Light enough arches and Nightjar carries that harbour's bell; the line under your count says how many are still to go. Light them all, with an echo from at least half, and its rim turns gold. Pause with Escape or Start, and go ashore whenever you like. Nothing in the story depends on how well you sail, and your results stay on your device.
 
 **The first walk.** Your journey starts on the Ray bridge. Three notes of a song lead along it and end at the boat. The marker at the top of the screen names the next step, how far it is and which way. When you would rather follow one of the three story roads, open the **Journal** (J). Those three roads are all you need to find your Aura.
 
@@ -185,6 +185,7 @@ python tests/walk_story.py --first rose --pin  # an optional control-only walk w
 python tests/test_first_walk.py    # the first walk to the boat, the arrow and the edge of deep water
 python tests/test_lanternwake.py   # the helm, the four crossings, bells and results
 python tests/test_harbours.py      # Starwell and the three harbour letters
+python tests/test_piers.py         # the round piers: every spot has a way out and a clear view
 python tests/test_atlas.py         # My Atlas and the twelve Waystars
 python tests/test_garden.py        # the Pocket Garden, its export and its erase
 ```

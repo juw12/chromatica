@@ -257,14 +257,16 @@
   const notation = (n,total) => `${n.hits}/${total}  ·  ${n.echo} ${echoWord(n.echo)}`;
   const pilot = () => device==='pad' ? tr('Left stick','Stik kiri') :
     device==='touch' ? tr('Drag or hold ‹\u00a0›','Geser atau tahan ‹\u00a0›') : tr('←\u00a0→ to steer','←\u00a0→ untuk berbelok');
-  const chime = () => device==='pad' ? 'A' : device==='touch' ? tr('Bell','Lonceng') : tr('Space','Spasi');
-  const how = () => pilot() + '. ' + (device==='touch' ? tr('Tap the bell when it shines for an echo.','Ketuk lonceng saat menyala untuk gema.') :
-    tr(`Press ${chime()} when the bell shines for an echo.`,`Tekan ${chime()} saat lonceng menyala untuk gema.`));
+  // On the water a bell is only ever the prize. The press is an echo, an extra: called a bell too,
+  // it read as the way to win one.
+  const chime = () => device==='pad' ? 'A' : device==='touch' ? tr('Echo','Gema') : tr('Space','Spasi');
+  const how = () => pilot() + '. ' + (device==='touch' ? tr('Tap the button when it glows for an extra echo.','Ketuk tombol saat menyala untuk gema tambahan.') :
+    tr(`Press ${chime()} when the button glows for an extra echo.`,`Tekan ${chime()} saat tombol menyala untuk gema tambahan.`));
   const price = need => tr(`${need} arches earn a ship bell`,`${need} gerbang untuk lonceng kapal`);
   // A missed bell says how close it was and which habit cost the lights.
   function lesson(short) {
     const {left,right,current}=run.misses || {left:0,right:0,current:0};
-    let text=tr(`${short} light${short===1?'':'s'} short of the bell.`,`Kurang ${short} cahaya untuk lonceng.`);
+    let text=tr(`${short} arch${short===1?'':'es'} short of the ship bell.`,`Kurang ${short} gerbang untuk lonceng kapal.`);
     const missed=run.missed || [];
     if (missed.length) {
       const list=missed.length>1 ? missed.slice(0,-1).join(', ')+tr(' and ',' dan ')+missed[missed.length-1] : String(missed[0]);
@@ -315,10 +317,12 @@
       const prize = hits===total && echo>=Math.ceil(total/2) ? tr('Golden bell','Lonceng emas') : tr('Ship bell','Lonceng kapal');
       // One name for one number: the chart, the cockpit and the result all say arches and ship bell.
       task=notation({hits,echo},total)+'  ·  '+(won ? prize : price(target));
-      if (run.upgraded) record=tr(`${prize} hung on Nightjar.`,`${prize} terpasang di Nightjar.`);
+      // Say what earned it while the player is looking at the prize.
+      if (run.upgraded) record=tr(`${hits} arches lit: the ${prize.toLowerCase()} now hangs on Nightjar.`,
+        `${hits} gerbang menyala: ${prize.toLowerCase()} kini terpasang di Nightjar.`);
       else if (run.record) record=tr('Personal best','Rekor baru');
-      if (won && earned===1) record+=' '+tr(`Gold: ${total} lights and ${Math.ceil(total/2)} echoes.`,
-        `Emas: ${total} cahaya dan ${Math.ceil(total/2)} gema.`);
+      if (won && earned===1) record+=' '+tr(`Gold: all ${total} arches and ${Math.ceil(total/2)} echoes.`,
+        `Emas: ${total} gerbang dan ${Math.ceil(total/2)} gema.`);
       if (sessionOnly) record=tr('Not saved · session only','Hanya untuk sesi ini');
       if (drill) {
         const length=run.marks.length, clean=hits===length;
@@ -331,8 +335,8 @@
     } else {
       if (earned===1) task=tr(`Gold: all ${total} arches and ${Math.ceil(total/2)} echoes.`,
         `Emas: ${total} gerbang dan ${Math.ceil(total/2)} gema.`);
-      if (earned===2) task=tr('Gold bell aboard. How many echoes can you ring?',
-        'Lonceng emas terpasang. Berapa gema yang bisa kamu bunyikan?');
+      if (earned===2) task=tr('Gold bell aboard. How many echoes can you catch?',
+        'Lonceng emas terpasang. Berapa gema yang bisa kamu raih?');
       task+=' '+how();
     }
     word('wake-caption',caption);
@@ -351,8 +355,11 @@
     $('wake-next').hidden=!pause && (!end || run.story);
     word('wake-next',pause ? tr('Restart','Mulai lagi') : tr('Routes','Rute'));
     word('wake-leave',run.story ? tr('Go ashore','Ke darat') : tr('Back','Kembali'));
+    // With the bell won on the way to a harbour, the harbour is the next step. Otherwise it is the water.
+    const lead=end && run.story && earned>0 ? 'wake-leave' : 'wake-start';
+    for (const id of ['wake-start','wake-leave']) $(id).classList.toggle('lead',id===lead);
     // After a clean practice the next press is the full crossing, not the same practice again.
-    if (focus) $(end && drill && hits===run.marks.length ? 'wake-drill' : 'wake-start').focus({preventScroll:true});
+    if (focus) $(end && drill && hits===run.marks.length ? 'wake-drill' : lead).focus({preventScroll:true});
   }
   W.open = (town,done) => {
     if (run || !['title','sailing','story'].includes(CH.Game.state)) return;
@@ -450,7 +457,7 @@
       Object.assign(run,{
         marks,next:0,t:0,x:0,v:0,hits:0,echo:0,chain:0,delay:0,
         spec,record:false,upgraded:false,pad:device==='pad' && CH.Player.padConnected,flare:0,flow:0,eventAt:0,missFlash:0,noticeFor:0,
-        misses:{left:0,right:0,current:0},missed:[],firstMiss:null,shift
+        misses:{left:0,right:0,current:0},missed:[],firstMiss:null,shift,owned:W.award(run.port)>0
       });
       run.currents=spec.currents.map(([a,b,push])=>({warn:full[a].at-1.8-shift,from:full[a].at-1.1-shift,
         to:full[b].at-shift,push,told:false})).filter(c=>c.to>0);
@@ -463,7 +470,7 @@
       $('wake-pause').setAttribute('aria-label',tr('Pause','Jeda'));
       $('wake-left').setAttribute('aria-label',tr('Steer left','Belok kiri'));
       $('wake-right').setAttribute('aria-label',tr('Steer right','Belok kanan'));
-      $('wake-bell').setAttribute('aria-label',tr('Ring for an echo','Bunyikan untuk gema'));
+      $('wake-bell').setAttribute('aria-label',tr('Sound an echo','Bunyikan gema'));
       feedback('',0);
       notice('',0);
       delete $('wake-radar').dataset.miss;
@@ -509,7 +516,9 @@
       if (mark.pulse) run.echo++;
       const symbol = mark.pulse ? tr('Echo','Gema') : tr('Lit','Terang');
       const chain = run.chain>1 ? `  ·  ${run.chain} `+tr('in a row','beruntun') : '';
-      feedback(symbol+chain,.92);
+      const earned = run.hits===run.spec.need && run.drill==null && !run.owned;
+      if (earned) feedback(tr('Ship bell earned','Lonceng kapal diraih'),1.45);
+      else feedback(symbol+chain,.92);
       A.mote((run.chain-1)%6);
       if (run.chain===3) A.setIntensity(2);
       if (run.hits===run.spec.need) A.joinMotif();
@@ -605,14 +614,18 @@
   };
   function hud(next) {
     const {x,hits,spec,echo}=run;
+    // Counting down to the bell shows what earns it, arch by arch.
+    const short=spec.need-hits;
     const goal=run.drill!=null ? tr('Practice · no score','Latihan · tanpa skor') :
-      hits<spec.need ? price(spec.need) : tr('Ship bell earned','Lonceng kapal diraih');
+      run.owned ? tr('Ship bell aboard','Lonceng kapal terpasang') :
+      short>0 ? tr(`Ship bell: ${short} arch${short===1?'':'es'} to go`,`Lonceng kapal: ${short} gerbang lagi`) :
+      tr('Ship bell earned','Lonceng kapal diraih');
     word('wake-count',`${hits} / ${run.marks.length}` + tr(' arches lit',' gerbang menyala'));
     word('wake-target',goal+(echo ? `  ·  ${echo} `+echoWord(echo) : ''));
     const lit=!!awake(next);
     const bell=$('wake-bell');
     paint('ready',lit,v=>bell.classList.toggle('ready',v));
-    const label=lit ? tr('Ring!',device==='touch' ? 'Ketuk!' : 'Bunyikan!') : chime();
+    const label=lit ? tr('Echo!','Gema!') : chime();
     paint('ring',label,v=>{ bell.lastElementChild.textContent=v; });
     paint('radar',!next,v=>{ $('wake-radar').hidden=v; });
     if (!next) {
@@ -630,7 +643,7 @@
     const state=lit ? 'now' : 'next';
     if (slot.className!==state) slot.className=state;
     let cue=aligned ? pilot() : (next.x>x ? tr('Steer right  →','Belok kanan  →') : tr('←  Steer left','←  Belok kiri'));
-    if (aligned && lit) cue=tr(`${chime()} for an echo`,`${chime()} untuk gema`);
+    if (aligned && lit) cue=device==='touch' ? tr('Tap for an echo','Ketuk untuk gema') : tr(`${chime()} for an echo`,`${chime()} untuk gema`);
     else if (aligned && next.pulse) cue=tr('Hold course','Tetap lurus');
     else if (aligned && run.next>0) cue=tr('On course','Tepat arah');
     word('wake-hint',cue);

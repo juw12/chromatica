@@ -11,17 +11,21 @@
   const shapes = new Map();
   const material = new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide});
   // A house between the camera and the walker opens a round window on the walker.
+  // three.js fills in cameraPosition for lit and custom materials only, so this one brings its own eye.
   const see = {value:new T.Vector4()};
+  const eye = {value:new T.Vector3()};
   const walls = new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide});
   walls.onBeforeCompile = shader => {
     shader.uniforms.uSee = see;
+    shader.uniforms.uEye = eye;
     shader.vertexShader = shader.vertexShader.replace('void main() {', `varying vec3 vAt;
 void main() {
   vAt = (modelMatrix * vec4(position, 1.)).xyz;`);
     shader.fragmentShader = shader.fragmentShader.replace('void main() {', `uniform vec4 uSee;
+uniform vec3 uEye;
 varying vec3 vAt;
 void main() {
-  vec3 look = uSee.xyz - cameraPosition, part = vAt - cameraPosition;
+  vec3 look = uSee.xyz - uEye, part = vAt - uEye;
   float k = dot(part, look) / dot(look, look);
   if (k > 0. && k < .97 && length(part - look * k) < uSee.w * k) discard;`);
   };
@@ -29,6 +33,18 @@ void main() {
   const homes = [-1,1].flatMap(s => [0,1,2,3].map(j => ({
     x:(6.95+j*1.75)*s, z:11-j*5.3, h:3.25+((j*5+(s+1))%4)*1.16, n:j+(s===1?1:0),
   })));
+  // Cargo closes the gap between two houses: a slit there let a walker in and not out again.
+  const cargo = [-1,1].flatMap(s => [0,1,2].map(j => ({x:(7.54+j*1.69)*s, z:8.26-j*5.34, turn:(j*2+s)*0.9})));
+  // Inside a house the picture is nothing but wall. The camera asks before it moves there.
+  function indoors(x,y,z) {
+    const t = H.towns.find(t => (t.x-x)**2+(t.z-z)**2 < 19*19);
+    if (!t) return false;
+    const dx = x-t.x, dz = z-t.z;
+    const u = dx*t.cos-dz*t.sin, v = dx*t.sin+dz*t.cos, up = y-H.level;
+    const roof = t.id==='rose' ? 4.8 : 3.3;
+    return homes.some(p => up < p.h+roof && Math.hypot(u-p.x,v-p.z) < 2.6) ||
+      cargo.some(p => up < 2.4 && Math.hypot(u-p.x,v-p.z) < 1.7);
+  }
   function unit(key, create) {
     if (!shapes.has(key)) {
       const prim = create();
@@ -173,6 +189,32 @@ void main() {
       b.gem(x,h+3.33,z,0.14,0.53,t.accent,3);
     }
   }
+  function crates(b,x,z,turn,c) {
+    const u = Math.sin(turn), v = Math.cos(turn);
+    const pack = (a,d,y,s,spin,k) => {
+      const px = x+a*v+d*u, pz = z-a*u+d*v;
+      b.box(px,y+s/2,pz,s,s,s,'#7b5a52',k,turn+spin);
+      b.box(px,y+s/2,pz,s*1.04,0.1,s*1.04,c,1.25,turn+spin);
+    };
+    pack(-0.47,0.06,0,1.16,0.16,1);
+    pack(0.62,0.2,0,0.94,-0.3,0.84);
+    pack(-0.34,0.1,1.16,0.82,0.62,1.12);
+    const bx = x+0.18*v-0.74*u, bz = z-0.18*u-0.74*v;
+    b.drum(bx,0.48,bz,0.36,0.42,0.96,beam,1.35,7);
+    b.drum(bx,0.62,bz,0.41,0.41,0.09,brass,1.2,7);
+  }
+  function rail(b,from,to,c) {
+    const n = Math.max(1,Math.round((to-from)/0.14));
+    let last;
+    for (let i=0;i<=n;i++) {
+      const a = from+(to-from)*i/n;
+      const x = 11.38*Math.sin(a), z = 11.38*Math.cos(a);
+      b.drum(x,0.48,z,0.07,0.1,0.96,beam,1.5,5);
+      if (i%2===0) b.gem(x,1.1,z,0.1,0.17,c,2.3);
+      if (last) for (const y of [0.42,0.86]) b.spar([last[0],y,last[1]],[x,y,z],0.045,brass,1.15);
+      last = [x,z];
+    }
+  }
   function shore(t) {
     const b = batch();
     const rad = H.radius + 0.08;
@@ -236,6 +278,12 @@ void main() {
       house(b,t,x,z,h,1.73,n);
       solid(x,z,1.9,h+1);
     }
+    for (const {x,z,turn} of cargo) {
+      crates(b,x,z,turn,t.accent);
+      solid(x,z,1.25,9);
+    }
+    // The deck ends in a rail. It opens at the jetty and beside the boat.
+    for (const [from,to] of [[-0.47,0.47],[2.03,2.91],[-2.36,-2.03],[-2.91,-2.65]]) rail(b,from,to,t.accent);
     if (t.id==='ember') for (const s of [-1,1]) solid(s*6.8,6.5,1.4,2.4);
     return b.mesh(t.name+' / houses',walls);
   }
@@ -490,6 +538,7 @@ void main() {
     const time = CH.Save.settings.reduceMotion ? 0 : CH.G.uTime.value;
     const walker = CH.Player;
     see.value.set(walker.pos.x,walker.pos.y+1.4,walker.pos.z,walker.av.g.visible ? 2.7 : 0);
+    eye.value.copy(CH.R.camera.position);
     CH.Nightjar.dock(pos,time);
     CH.Wake.bridge(pos,time);
     for (const t of H.towns) {
@@ -516,5 +565,5 @@ void main() {
       });
     }
   }
-  CH.Lanterns={build,sync,update,garden};
+  CH.Lanterns={build,sync,update,garden,indoors};
 })();

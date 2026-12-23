@@ -467,7 +467,8 @@
         const span=9.76+narrow*3.94;
         const sway=quiet ? 0 : .05*Math.sin(t*1.77);
         const track=lerp(.32,.75,narrow);
-        const offset=1.16*(1-narrow);
+        // Nearly behind the mast: from further out an arch on the left could stand on the right of the picture.
+        const offset=.4*(1-narrow);
         if (camera.aspect!==aspect || camera.fov!==51) {
           camera.fov=51;
           camera.aspect=aspect;
