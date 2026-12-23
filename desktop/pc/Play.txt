@@ -12,10 +12,11 @@ https://developer.microsoft.com/microsoft-edge/webview2/
 
 PLAY A CROSSING
 Choose Sail Nightjar, a port and Set sail. Use Left/Right or A/D to
-steer the diamond into the band. Press Space when the bell glows for an
-echo. On a controller use the left stick or D-pad, A to ring and Start
-to pause. Earn one bell per crossing by meeting the light target. Clear
-all gates and echo at half of them or more to gild the bell. Esc pauses.
+steer the diamond into the band. Light enough arches to earn the ship
+bell; the line under your count says how many are still to go. Press
+Space when the button glows for an extra echo. On a controller either
+stick or the D-pad steers, A echoes and Start pauses. Light every arch
+with an echo from at least half and the bell turns gold. Esc pauses.
 A miss names the side and the distance. On three routes a current pushes
 the skiff sideways; the chevrons on the water point the way it pulls.
 Each route button shows your best run. A missed bell names the
