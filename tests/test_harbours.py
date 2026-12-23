@@ -154,6 +154,8 @@ def run(browser, path, shots):
                     visit(t,2-n);
                     pick('return');
                     assert(d.havens[t.id].clues===3,'witnesses');
+                    d.harbourRoute=t.id;
+                    assert(H.target(t.places[0]).title.includes(t.who),'the pill names the letter');
                     visit(t,0);
                     pick(n);
                     replies.add(document.getElementById('rf-speech').textContent);

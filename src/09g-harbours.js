@@ -187,7 +187,9 @@
     const goal = (p, title, tint) => ({...p, title, tint});
     const stop = () => {
       const next = markerAt(home);
-      return goal(home.places[next], next ? home.voices[next-1][0] : home.name, home.accent);
+      // On the pier itself the town's name says nothing: name the letter that waits in the middle.
+      const letter = home.friend ? say(`${home.who}’s letter`,`Surat ${home.who}`) : home.name;
+      return goal(home.places[next], next ? home.voices[next-1][0] : letter, home.accent);
     };
     // Whoever wanders onto a pier is shown its light first, and the way back after that.
     if (!t && !star) return home && !met(home) && !D().roadPin && !D().guiding ? stop() : null;
@@ -242,7 +244,7 @@
   function readAt(t, i, done) {
     discover(t);
     const m = state(t);
-    const stop = say('Back to the pier','Kembali ke dermaga');
+    const stop = CH.t('keepWalking');
     const note = t.name + '  ·  ' + tx(t.culture);
     const panel = (speaker, text, choices, onChoose, question) => CH.UI.panel({
       speaker, text, glyph:t.id, note, question, choices, onChoose, instant:true,
@@ -287,7 +289,7 @@
         CH.Audio.toll();
         CH.Game.saveNow();
       }
-      const hint = m.clues === 3 ? say('Meet at the lantern in the middle.', 'Temui lentera di tengah.') : say('Look for the other light across the square.', 'Cari cahaya satunya di seberang alun-alun.');
+      const hint = m.clues === 3 ? say(`Now answer ${t.who}’s letter, at the lantern in the middle.`, `Sekarang balas surat ${t.who}, di lentera tengah.`) : say('Look for the other light across the square.', 'Cari cahaya satunya di seberang alun-alun.');
       return panel(name, tx(words), [back], () => {
         if (!complete(t)) {
           D().harbourRoute = t.id;

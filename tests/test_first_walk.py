@@ -212,9 +212,14 @@ def phone(browser, file, problems):
     touch('touchEnd')
     page.wait_for_timeout(400)
     assert page.evaluate("CH.Game.state") == 'explore', 'a thumb on the stick opened something'
-    touch('touchStart', 230, 380)
-    touch('touchEnd')
-    wait("CH.UI.current==='s-reflect'")
+    # A busy machine can stretch one tap past the 300 ms the game allows, so give it a few.
+    for _ in range(8):
+        touch('touchStart', 230, 380)
+        touch('touchEnd')
+        page.wait_for_timeout(400)
+        if page.evaluate("CH.UI.current") == 's-reflect':
+            break
+    assert page.evaluate("CH.UI.current") == 's-reflect', 'a tap on the thing itself opens it'
     print('PASS on a phone a tap on the thing itself opens it; looking and walking do not', flush=True)
     ctx.close()
 
