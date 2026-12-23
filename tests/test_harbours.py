@@ -132,6 +132,9 @@ def run(browser, path, shots):
                 assert(CH.World.height(p.x,p.z)>CH.WORLD.sea,t.id+' pier');
                 assert(!CH.World.blocked(p.x,p.z,H.level),t.id+' collider');
             }
+            // Beside the boat, on the jetty's edge or on the bank, she can be boarded. The middle of the jetty stays quiet.
+            const boat=(x,z)=>/the boat|perahu/.test(H.prompt(H.point(t,x,z))?.text||'');
+            assert(boat(-1.5,-13) && boat(-12,-14) && !boat(0,-13.5),t.id+' boat');
             if(!t.friend) continue;
             for(const lang of ['en','id']){
                 d.settings.lang=lang;
@@ -142,6 +145,9 @@ def run(browser, path, shots):
                     pick('start');
                     visit(t,1+n);
                     pick('return');
+                    const again={en:' again',id:' lagi'}[lang];
+                    const caption=i=>H.prompt(t.places[i]).text;
+                    assert(caption(1+n).endsWith(again) && !caption(2-n).endsWith(again),'who has spoken');
                     visit(t,1+n);
                     pick('return');
                     assert(d.havens[t.id].clues!==3,'not the same neighbour twice');
@@ -188,7 +194,7 @@ def run(browser, path, shots):
         return [replies.size,changes.size,types.size,sigils.size];
     }""")
     assert results==[12,12,12,12],results
-    print('PASS 4 dry piers, 6 town choices in EN/ID, both orders, 12 letters and replies, 12 different monuments, 34,848 duet combinations.',flush=True)
+    print('PASS 4 dry piers with a boat to board from both sides, 6 town choices in EN/ID, both orders, 12 letters and replies, 12 different monuments, 34,848 duet combinations.',flush=True)
     for idx,key in enumerate(['ray','ember','cerulean','rose']):
         page.evaluate("""idx=>{
             const t=CH.Harbours.towns[idx];

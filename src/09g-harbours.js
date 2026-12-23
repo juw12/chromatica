@@ -137,6 +137,14 @@
   const memory = t => complete(t) ? t.choices[state(t).promise] : null;
   const total = () => towns.filter(complete).length;
   const nearby = pos => towns.find(t => dist(t,pos) <= radius + 0.4);
+  // The boat is moored beside the jetty. Whoever walks up to her, from the planks or from the bank, can step aboard.
+  const berth = t => point(t, -7.68, -12.02);
+  const alongside = pos => towns.find(t => dist(berth(t),pos) < 7.2);
+  const aboard = t => {
+    discover(t);
+    return {text:t.name + ' · ' + say('Take the boat','Naik perahu'),
+      action:() => CH.Game.scene(done => t.friend ? cross(towns[0],done) : readAt(t,0,done))};
+  };
   // While the boat song leads to Starwell its turn answers from further along the bridge: at a run you pass it in a second.
   const atTurn = pos => towns.find(t => dist(t.turn, pos) < 4.4) ||
     (Math.abs(pos.z - towns[0].turn.z) < 8 && !active(pos) && CH.Wake.leads(pos) ? towns[0] : undefined);
@@ -327,16 +335,21 @@
       discover(t);
       // The boat answers from anywhere on its pier. A letter or a neighbour needs you close by.
       const site = t.places.reduce((a,b) => dist(b,pos) < dist(a,pos) ? b : a);
-      if (t.friend && dist(site,pos) > 4.8) return;
+      if (t.friend && dist(site,pos) > 4.8) return alongside(pos) && aboard(t);
       const {clues,open} = state(t);
       const letter = () => complete(t) ? say('A new letter','Surat baru') :
         clues===3 ? say(`Answer ${t.who}’s letter`,`Balas surat ${t.who}`) :
         open ? say(`Read ${t.who}’s letter again`,`Baca lagi surat ${t.who}`) : say(`Read ${t.who}’s letter`,`Baca surat ${t.who}`);
-      const caption = site.i ? say('Listen to ','Dengarkan ') + t.voices[site.i-1][0] : t.friend ? letter() : say('Take the boat','Naik perahu');
+      // Say when a neighbour has already spoken, or people go back to the same one.
+      const heard = clues & (1<<(site.i-1)) ? say(' again',' lagi') : '';
+      const caption = site.i ? say('Listen to ','Dengarkan ') + t.voices[site.i-1][0] + heard : t.friend ? letter() : say('Take the boat','Naik perahu');
       return {text:t.name + ' · ' + caption, action:() => CH.Game.scene(done => readAt(t,site.i,done))};
     }
+    if (CH.flags.autoplay) return;
+    const boat = alongside(pos);
+    if (boat) return aboard(boat);
     const turn = atTurn(pos);
-    if (!turn || CH.flags.autoplay) return;
+    if (!turn) return;
     // After the pivot the target is straight ahead. Don't put the same action
     // back under the player or yank them to the very start of the jetty again.
     if (D().harbourRoute===turn.id && Math.cos(CH.Player.yaw-turn.yaw)>.83) return;
@@ -370,6 +383,6 @@
     d.guestLight = other && other.top !== other.second && CH.realmById(other.top) && CH.realmById(other.second) ?
       {top:other.top, second:other.second} : null;
   }
-  CH.Harbours = {restore, towns, port, point, floor, nearby, active, level, offset, radius, prompt, target, off, route, known, total,
+  CH.Harbours = {restore, towns, port, point, berth, floor, nearby, active, level, offset, radius, prompt, target, off, route, known, total,
     state, profile, complete, met, memory, callback, markerAt, land, readAt};
 })();

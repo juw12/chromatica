@@ -1,27 +1,5 @@
 # Chromatica
 
-> **Lanternwake · 4.0.0-preview.7.** This tree is a Windows-built standalone preview based on 3.7.0, not an update to the separate Mac builds. Open the bundled `Chromatica.html` in a current WebGL browser to try the preview. Public links below are for the earlier release.
->
-> **Sail Nightjar** at the title or **Take the helm** during a crossing. Pick a port and Set sail. Arrows, A/D, the left stick or the two touch controls steer. Centre the diamond in the band and press Space (controller A or the bell) when it glows. The gate lights the water while you are lined up, and a miss tells you which side and how far. On Kilnwick, Windmere and Thornwake a current pushes the skiff sideways for a few arches; chevrons on the water show its direction. Each harbour stages one moment at the halfway arch. If you miss a bell, the result names the arches you missed and what cost them; **Practise from arch N** replays just that stretch on the same timing without changing your records. Every route has a target, and each route chip shows your best. Meet it to hang a bell on the forestay. Light every gate with at least half as many echoes to gild its rim. Pause with Escape or Start. Go ashore at any time on a story crossing. Quick play never moves your traveller or changes your answers. Sailing results are local, persist across journeys and are erased with a full reset. The two play modes have no shared score.
->
-> **Follow the first song** along the Ray bridge. Walk through each note or call it with F. Turn to Starwell for the harbour stories, or open the Journal (J) and choose a road. The pin follows that road's conversations, two-Lens puzzle and spirit. Follow all three story roads to find your Aura. You do not need all twelve spirits.
->
-> **Inspect the Nightjar** without starting a journey: My Atlas → Harbours → View Nightjar. Drag or use the arrow keys to turn the boat. Back returns to the same page. During a journey the compass star and pennant reflect your two colours, and each answered letter lights a cabin lamp. Take a skiff at Starwell or use Sail in Harbours. Skip or Escape lands immediately; reduced motion keeps instant travel.
->
-> **Local Windows preview.** The offline Windows player is built from this same HTML. It requires x64 Windows, .NET Framework 4.8, WebView2 and WebGL. Extract the complete Windows archive before running it. It has its own save profile, separate from browser saves. This is an unsigned playtest, not the public site or the unreleased Mac branch.
->
-> Start a journey, answer the prologue and open **My Atlas** with **T** or the pause menu. Track a Waystar and follow the arrow to a glowing ring just beyond a bridge. Each of twelve optional shore stories leaves a mark in the world. Waystar tendencies are separate from the 21 story choices used in the Aura. **My colours** shows evidence and a reversible “What if?” experiment. It is a story about choices, not a clinical personality test.
->
-> **Real-life practice.** From My Atlas, open Growth. Choose any colour to use a strength, practise its other side or do something for someone else. Pick a cue and save the optional pocket card. Come back to reflect privately. Rest and a harder day grow the same flower as a helpful result. The flowers appear at Starwell; the game does not verify your activities or claim an effect. There is no daily penalty, leaderboard or payment. One active plan and your check-ins are stored on the device, separately from your story. Export and erase them in Growth → Privacy & data. New journeys keep the garden, but full reset deletes it. Don't use a shared browser profile if you want your check-ins to remain private.
->
-> **Hidden Harbours.** On the first walk out, follow the Ray bridge. When the prompt says “Turn to Starwell”, press **E** (or tap the prompt), then walk forward onto the pier. Talk to the lamp in the square. The skiff leads to Kilnwick, Windmere and Thornwake. Each has two neighbours to hear, a permanent choice and a reply that comes back on the ferry. Use **T → Harbours** for tracking and return journeys. A new journey clears the towns and guest light, not your merit badges.
->
-> **Friends.** After the three opening answers, **T → Friends** displays your current two colours. Type another pair or tap two different swatches. Comparing and saving a card never change your story. Light Starwell stores only the guest's two colours in your local save; remove the light on the same page. The artwork follows your emerging colours and settles on your final Aura. The comparison invites a conversation, not a compatibility score.
->
-> Every three of the twelve achievements add a visible star to your traveller, up to four. A new journey keeps the achievements; resetting the game in Settings clears them. After the Aura, take Cinder, Kestrel or Briar on **The Last Ferry**. The chapter can also run alone when WebGL cannot start. In that case it does not edit your 3D journey.
->
-> Rebuild with `python build.py`. Run `python tests/run_tests.py`, `python tests/test_atlas.py`, `python tests/test_harbours.py`, `python tests/test_garden.py` and `python lab/ferry/test_ferry.py` with Python, Playwright and Chromium installed. Third-party notices are in `vendor/notices.txt` and in the offline build. No purchase, tracking or remote resource is needed.
-
 **A calm 3D story game in a world of twelve colours.** Walk, jump and glide across an island shaped like a colour
 wheel, where each of the twelve regions is one of the Chromatica colour archetypes (Ray, Citrine, Ember, Rose, Bloom,
 Violet, Indigo, Cerulean, Teal, Jade, Stone and Dusk), asleep and drained of colour. Three story roads (Emberfall,
@@ -36,6 +14,22 @@ is saved on the device. Works offline.
 **Play it now: [juw12.github.io/chromatica](https://juw12.github.io/chromatica/)** (any browser, phone or computer;
 best with headphones).
 
+## Lanternwake · 4.0
+
+Between the stories, you can sail. A small boat called Nightjar lies at Starwell, a few steps from where your walk begins. Take her across to Kilnwick, Windmere and Thornwake, or choose **Sail Nightjar** on the title and leave the story for later.
+
+**At the helm.** Steer with the arrow keys, A and D, the left stick or the two touch controls. Hold the diamond in the middle of the band and an arch lights up. Ring the bell as the diamond glows (Space, A on a controller, or the bell on the screen) and the arch sends back an echo. On the way to Kilnwick, Windmere and Thornwake a current pushes the boat sideways for a few arches; chevrons on the water show which way. When you miss, the game says which side and how far, and **Practise from arch N** replays only that stretch. Light enough arches and Nightjar carries that harbour's bell. Light them all, with an echo from at least half, and its rim turns gold. Pause with Escape or Start, and go ashore whenever you like. Nothing in the story depends on how well you sail, and your results stay on your device.
+
+**The first walk.** Your journey starts on the Ray bridge. Three notes of a song lead along it and end at the boat. The marker at the top of the screen names the next step, how far it is and which way. When you would rather follow one of the three story roads, open the **Journal** (J). Those three roads are all you need to find your Aura.
+
+**Four harbours.** Starwell is the first. Kilnwick, Windmere and Thornwake each have a letter, two neighbours to listen to and a promise only you can make. The harbour changes to match it, and the answer comes back on the ferry. A new journey starts the harbours afresh.
+
+**My Atlas** (T, or the pause menu) keeps the rest. Twelve **Waystars** wait beyond the bridges, each with a shore story that leaves a mark in the world. **My colours** shows which choices led to your two colours, and lets you ask "What if?" without changing anything; it is a story about choices, not a personality test. **Harbours** holds the way back to each town and a closer look at Nightjar. **Friends** lets two people compare their colours.
+
+**The Pocket Garden** (My Atlas → Growth) is for real life. Pick a colour, choose one small thing to do and the moment to do it, and come back to say how it went. A hard day grows the same flower as a good one. It does not check what you did, and there are no streaks, no ranking and nothing to pay. Your notes stay on this device, apart from your story; export or erase them under Privacy & data. In a browser you share with others, they can read them too.
+
+Every three of the twelve achievements add a star to your traveller. After your Aura, Cinder, Kestrel or Briar can take you on **The Last Ferry**, a short closing chapter.
+
 ## What remains · 3.9
 
 At the first story stone, pay attention to what you choose. A few steps further on, someone has left a place changed by it. Give a worker shade and there are two cups under a little shelter. Give two families a place to eat and two different bowls stand on the same table. There are twelve distinct keepsakes across the three roads; each playthrough shows only the ones that follow from your answers.
@@ -46,9 +40,9 @@ Approach one and listen. **Pin** it to carry its four-note call, or leave it the
 
 ## Your first walk
 
-Choose whichever bridge sounds right. Walk straight ahead to the first stone, then listen with **E** or tap its
-prompt. The arrow on the trail turns with you; **R** faces the next step. **M** opens the Wheel. Choose any bridge
-to start at its foot, or go home to the Prism. Story roads count six stones each, not motes. When the trail asks
+You start on the Ray bridge, close to the boat. To begin a story road, open the **Journal** (J) and choose one: the
+arrow leads to its first stone. Listen there with **E** or tap its prompt. The arrow on the trail turns with you;
+**R** faces the next step. **M** opens the Wheel. Choose any bridge to start at its foot, or go home to the Prism. Story roads count six stones each, not motes. When the trail asks
 you to look, use the named Lens; the climb may need a different one. When the trail says **Jump**, release the
 stick and jump once per step. You can steer away to leave the guided arc. Your declared colour is a guess, not a class.
 
@@ -188,6 +182,11 @@ first-time player. A measured frame time is specific to that machine, resolution
 pip install playwright
 python tests/run_tests.py          # wakes all twelve; add --quick for four
 python tests/walk_story.py --first rose --pin  # an optional control-only walk with three keepsake visits
+python tests/test_first_walk.py    # the first walk to the boat, the arrow and the edge of deep water
+python tests/test_lanternwake.py   # the helm, the four crossings, bells and results
+python tests/test_harbours.py      # Starwell and the three harbour letters
+python tests/test_atlas.py         # My Atlas and the twelve Waystars
+python tests/test_garden.py        # the Pocket Garden, its export and its erase
 ```
 
 Static checks (offline shell, manifest, text in both languages, versions), the M0 colour system (every colour can
@@ -217,7 +216,9 @@ music, all three side stories, a heart-to-heart with Cinder, the Murk after a lo
 | `docs/CONCEPT.md`, `docs/GDD-MVP.md` | the concept and the MVP design, with every decision (D1 to D21) |
 | `lab/m0.html`, `lab/chromatica-colour-test.html` | the text prototype of the colour system; the second is one file to send to testers |
 | `src/09e-keepsakes.js` | branching roadside miniatures, witness voices, chime guide and wearable seals |
-| `tests/run_tests.py` | the test suite |
+| `src/09f-atlas.js` ... `src/09l-wake.js` | My Atlas, the harbours, the Pocket Garden, Nightjar and the helm |
+| `desktop/pc/` | an offline Windows player built from the same file, with a save of its own (x64, .NET Framework 4.8, WebView2; unsigned) |
+| `tests/run_tests.py` | the test suite; the other `tests/test_*.py` files cover one part each |
 | `tests/walk_story.py` | a fresh offline journey using only the player controls, with no grants or debug travel |
 
 Version 1.0.0 was a rhythm rail shooter; 2.0.0 replaced it with this exploration game. The shooter is in the git

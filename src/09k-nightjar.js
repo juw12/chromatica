@@ -135,7 +135,7 @@
     mooring.visible = !!town;
     if (!town) return;
     // Parallel to the quay, outside the walking mesh and the bridge's sloped bank.
-    const point = H.point(town,-7.68,-12.02);
+    const point = H.berth(town);
     mooring.position.set(point.x,CH.WORLD.sea,point.z);
     mooring.rotation.y = town.yaw;
     pose(t);
