@@ -44,9 +44,11 @@ def exercise(browser, target, shots):
     page.click('[data-region="ray"]')
     page.wait_for_function("!!CH.Waystars.target() && !document.querySelector('#b-trail').hidden")
     assert page.evaluate("CH.Waystars.target().r.id") == 'ray'
+    # Stop well before the star (z 124): on a loaded host the key can come up seconds late,
+    # and a walker who has run past it never meets the prompt.
     page.keyboard.down('w')
     try:
-        page.wait_for_function('CH.Player.pos.z > 105', polling='raf', timeout=45000)
+        page.wait_for_function('CH.Player.pos.z > 92', polling='raf', timeout=45000)
     finally:
         page.keyboard.up('w')
     page.wait_for_function('CH.Player.vel.length() < 1')
@@ -54,6 +56,9 @@ def exercise(browser, target, shots):
     page.keyboard.down('w')
     try:
         page.wait_for_function("CH.Game.prompt?.text.includes('Waystar')", polling='raf')
+    except Exception:
+        print('no Waystar prompt; the walker is at', page.evaluate('CH.Player.pos.toArray()'), flush=True)
+        raise
     finally:
         page.keyboard.up('w')
     page.keyboard.press('e')

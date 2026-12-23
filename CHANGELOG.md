@@ -9,6 +9,7 @@ Generated from versions.json by scripts/make_changelog.py. Do not edit by hand.
 - The use button always answers. With nothing in reach it names the next step, how far it is and which way. When you stand on the spot, the road button at the top opens it.
 - A page with only one way on also takes a press beside the words or a walking key. After a story crossing with a bell, Go ashore leads. A letter you have read says so.
 - At the helm the view sits almost straight behind the mast, so the picture and the steering band point the same way.
+- It is clear what earns a ship bell: the line under your count tells how many arches are still to go. The timed press is now called an echo, an extra.
 
 ## 4.0.0 (2026-12-23): Lanternwake
 

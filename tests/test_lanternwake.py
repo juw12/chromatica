@@ -208,7 +208,10 @@ def run(browser, path, shots):
     page.wait_for_function('CH.Wake.warm()', timeout=8000)
     report('all four crossings built and uploaded while the chart is open')
     capture('chart')
+    # The bell is the prize and the press is an extra echo: the chart and the cockpit must not mix them up.
+    assert 'to earn a ship bell' in page.inner_text('#wake-task') and 'extra echo' in page.inner_text('#wake-task')
     start()
+    assert page.inner_text('#wake-target')=='Ship bell: 6 arches to go', page.inner_text('#wake-target')
     page.keyboard.down('ArrowLeft')
     page.wait_for_function("parseFloat(document.querySelector('#wake-needle').style.left)<28")
     page.keyboard.up('ArrowLeft')
@@ -233,7 +236,7 @@ def run(browser, path, shots):
     missed=play('drift', False, False)
     assert missed['lit']<=3 and missed['gold']==0, missed
     assert page.inner_text('#wake-caption').lower()=='lights to find'
-    assert 'lights short of the bell' in page.inner_text('#wake-line'), page.inner_text('#wake-line')
+    assert 'arches short of the ship bell' in page.inner_text('#wake-line'), page.inner_text('#wake-line')
     assert page.evaluate('document.activeElement.id')=='wake-start'
     assert page.evaluate('CH.Wake.award(CH.Harbours.towns[0])')==0
     misses=[s for s in missed['said'] if 'too far' in s]
@@ -258,6 +261,8 @@ def run(browser, path, shots):
     phase('chart')
     trial=play('bronze', True, False)
     assert trial['lit']>=6 and trial['gold']==0
+    assert 'Ship bell earned' in trial['said'], trial['said']
+    assert f"{trial['lit']} arches lit: the ship bell now hangs on Nightjar." in page.inner_text('#wake-record'), page.inner_text('#wake-record')
     assert page.evaluate('CH.Wake.award(CH.Harbours.towns[0])')==1
     report('earned first ship bell by steering without chimes')
 
