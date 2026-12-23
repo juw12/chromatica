@@ -276,7 +276,7 @@
     else if (right>left) text+=tr(' Most misses drifted right.',' Kebanyakan meleset ke kanan.');
     if (current) text+=tr(` ${current} came inside a current: watch the chevrons and correct early.`,
       ` ${current} terjadi di dalam arus: perhatikan chevron dan koreksi lebih awal.`);
-    else text+=tr(' Line up the diamond inside the band before each arch.',' Sejajarkan wajik di dalam pita sebelum tiap gerbang.');
+    else text+=tr(' Line up the small boat inside the band before each arch.',' Sejajarkan perahu kecil di dalam pita sebelum tiap gerbang.');
     return text;
   }
   function chart(state,focus=true) {
@@ -514,11 +514,13 @@
       run.hits++;
       run.chain++;
       if (mark.pulse) run.echo++;
-      const symbol = mark.pulse ? tr('Echo','Gema') : tr('Lit','Terang');
       const chain = run.chain>1 ? `  ·  ${run.chain} `+tr('in a row','beruntun') : '';
-      const earned = run.hits===run.spec.need && run.drill==null && !run.owned;
-      if (earned) feedback(tr('Ship bell earned','Lonceng kapal diraih'),1.45);
-      else feedback(symbol+chain,.92);
+      const winning = run.drill==null && !run.owned, short=run.spec.need-run.hits;
+      // Until the bell is won, each lit arch says how many are left, right where the player is looking.
+      if (winning && short>0) feedback((mark.pulse ? tr('Lit + echo','Terang + gema') : tr('Lit','Terang'))+
+        tr(`  ·  ${short} arch${short===1?'':'es'} to the bell`,`  ·  ${short} gerbang ke lonceng`),1.25);
+      else if (winning && !short) feedback(tr('Ship bell earned','Lonceng kapal diraih'),1.45);
+      else feedback((mark.pulse ? tr('Echo','Gema') : tr('Lit','Terang'))+chain,.92);
       A.mote((run.chain-1)%6);
       if (run.chain===3) A.setIntensity(2);
       if (run.hits===run.spec.need) A.joinMotif();
@@ -614,12 +616,9 @@
   };
   function hud(next) {
     const {x,hits,spec,echo}=run;
-    // Counting down to the bell shows what earns it, arch by arch.
-    const short=spec.need-hits;
-    const goal=run.drill!=null ? tr('Practice · no score','Latihan · tanpa skor') :
-      run.owned ? tr('Ship bell aboard','Lonceng kapal terpasang') :
-      short>0 ? tr(`Ship bell: ${short} arch${short===1?'':'es'} to go`,`Lonceng kapal: ${short} gerbang lagi`) :
-      tr('Ship bell earned','Lonceng kapal diraih');
+    // The rule stays in sight for the whole crossing. A tick (drawn in the style sheet) says it is met.
+    const goal=run.drill!=null ? tr('Practice · no score','Latihan · tanpa skor') : price(spec.need);
+    paint('met',run.drill==null && (run.owned || hits>=spec.need),v=>$('wake-target').classList.toggle('met',v));
     word('wake-count',`${hits} / ${run.marks.length}` + tr(' arches lit',' gerbang menyala'));
     word('wake-target',goal+(echo ? `  ·  ${echo} `+echoWord(echo) : ''));
     const lit=!!awake(next);

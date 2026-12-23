@@ -1,6 +1,15 @@
 {
   "releases": [
     {
+      "version": "4.0.2",
+      "date": "2026-12-23",
+      "title": "Lanternwake · the rule in sight",
+      "changes": [
+        "What earns a ship bell stays on screen for the whole crossing, with a tick once you have it. Each arch you light says how many are left to the bell.",
+        "The marker on the steering band is now a small boat, so you can see at a glance which one is you."
+      ]
+    },
+    {
       "version": "4.0.1",
       "date": "2026-12-23",
       "title": "Lanternwake · clear piers",
