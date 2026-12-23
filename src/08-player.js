@@ -21,6 +21,7 @@
   const inPlay = () => P.enabled && CH.Game.state === 'explore';
   let drag = null;
   let stick = null;
+  let tap = null;
   P.initInput = () => {
     window.addEventListener('keydown', (e) => {
       if (!inPlay() || e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey) return;
@@ -39,10 +40,22 @@
       if (/^Digit[123]$/.test(e.code) && !e.repeat) CH.Quest.useLens(['ember', 'cerulean', 'rose'][Number(e.code.slice(5)) - 1]);
     });
     window.addEventListener('keyup', (e) => keys.delete(e.code));
-    window.addEventListener('blur', () => keys.clear());
+    // A lost key-up or touch release must not move the traveller after returning.
+    window.addEventListener('blur', () => {
+      keys.clear();
+      if (stick) up({pointerId:stick.id});
+      drag = null;
+      P.touchMove = P.padMove = null;
+      P.touchJump = P.padJump = P.jumpPress = false;
+      P.interactPressed = P.chimePressed = P.mapPressed = P.journalPressed = false;
+      P.lensPress = null;
+    });
     const gl = document.getElementById('gl');
     window.addEventListener('pointerdown', (e) => {
       if (!inPlay() || (e.target.closest && e.target.closest('button, .prompt'))) return;
+      // People tap the thing itself, not only its label. A resting thumb on the stick does not count.
+      const thumb = e.pointerType === 'touch' && e.clientX < window.innerWidth * 0.45 && e.clientY > window.innerHeight * 0.6;
+      tap = thumb || e.button > 0 ? null : { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now() };
       if (e.pointerType === 'touch') {
         P.device = 'touch';
         if (e.clientX < window.innerWidth * 0.45 && !stick) {
@@ -71,7 +84,26 @@
         P.lastLook = CH.G.uTime.value;
       }
     });
+    /* A press on the world far from anything does nothing. After two, say how to get there (twice at most). */
+    let idle = 0;
+    let idleAt = -99;
+    let told = 0;
+    const idlePress = () => {
+      const now = CH.G.uTime.value;
+      idle = now - idleAt < 12 ? idle + 1 : 1;
+      idleAt = now;
+      if (idle < 2 || told > 1) return;
+      idle = 0;
+      told++;
+      CH.UI.toast(CH.t(P.device === 'touch' ? 'pressTouch' : 'pressMouse'), 4800);
+    };
     const up = (e) => {
+      if (tap && e.type === 'pointerup' && e.pointerId === tap.id && performance.now() - tap.t < 300 &&
+        Math.hypot(e.clientX - tap.x, e.clientY - tap.y) < 10 && inPlay()) {
+        if (CH.Game.prompt?.action) P.interactPressed = true;
+        else idlePress();
+      }
+      tap = null;
       if (stick && e.pointerId === stick.id) {
         stick = null;
         P.touchMove = null;
@@ -113,15 +145,33 @@
     tb('b-t-lens', () => CH.Quest.useLens('cycle'));
   };
 
-  P.pollPad = () => {
-    const pads = navigator.getGamepads ? navigator.getGamepads() : [];
+  let deniedUntil = 0;
+  P.pollPad = (seconds = 1 / 60) => {
     let pad = null;
-    for (const p of pads) if (p && p.connected) pad = pad || p;
+    // An embedded browser may deny this API. Keep keyboard and touch responsive.
+    if (performance.now() >= deniedUntil) {
+      try {
+        for (const p of navigator.getGamepads?.() || []) {
+          if (p?.connected) { pad = p; break; }
+        }
+      } catch {
+        deniedUntil = performance.now() + 2000;
+      }
+    }
     const out = { up: false, down: false, left: false, right: false, a: false, b: false, start: false, any: false };
     if (!pad) {
+      const wasActive = P.device === 'pad' && P.padConnected;
       P.padMove = null;
+      P.padJump = false;
+      P.padPrev = P.padAxPrev = null;
+      P.padConnected = false;
+      if (wasActive) {
+        P.device = CH.flags.touch ? 'touch' : 'mouse';
+        if (inPlay()) CH.Game.pause();
+      }
       return out;
     }
+    P.padConnected = true;
     const b = pad.buttons.map((x) => x.pressed);
     const prev = P.padPrev || [];
     const edge = (i) => b[i] && !prev[i];
@@ -132,6 +182,9 @@
     out.down = edge(13) || (ay > 0.6 && prevAx[1] <= 0.6);
     out.left = edge(14) || (ax < -0.6 && prevAx[0] >= -0.6);
     out.right = edge(15) || (ax > 0.6 && prevAx[0] <= 0.6);
+    // Sailing needs a held rudder, not just a single menu edge.
+    out.rudder = b[14] || b[15] ? Number(b[15]) - Number(b[14]) :
+      Math.sign(ax) * U.clamp((Math.abs(ax) - 0.16) / 0.84, 0, 1);
     out.a = edge(0);
     out.b = edge(1);
     out.start = edge(9);
@@ -146,8 +199,8 @@
       if (mx || my || lx || ly || b.some((x) => x)) P.device = 'pad';
       P.padMove = mx || my ? { x: mx, y: -my } : null;
       if (lx || ly) {
-        P.yaw -= lx * 2.4 * CH.Save.settings.lookSpeed / 60;
-        P.pitch = U.clamp(P.pitch + ly * 1.6 * CH.Save.settings.lookSpeed / 60 * (CH.Save.settings.invertY ? -1 : 1), -0.2, 1.15);
+        P.yaw -= lx * 2.4 * CH.Save.settings.lookSpeed * seconds;
+        P.pitch = U.clamp(P.pitch + ly * 1.6 * CH.Save.settings.lookSpeed * seconds * (CH.Save.settings.invertY ? -1 : 1), -0.2, 1.15);
         P.lastLook = CH.G.uTime.value;
       }
       if (edge(0)) {
@@ -159,6 +212,7 @@
       if (edge(3)) P.mapPressed = true;
       if (edge(4)) CH.Quest.useLens('cycle');
       if (edge(5)) CH.Game.orient();
+      if (edge(8)) P.journalPressed = true;
     }
     P.padPrev = b;
     return out;
@@ -219,6 +273,7 @@
     scarf.frustumCulled = false;
     CH.R.scene.add(scarf);
     P.av = { g, cloak, head, scarf, seam, crest, sleeves, trail: [] };
+    P.refreshScarf(); // A saved Aura or the Atlas can open before starting the walk.
     g.visible = false;
     scarf.visible = false;
   };
@@ -248,7 +303,7 @@
       const note = CH.Side.outcome(r.id);
       if (note) scarfCols.push(CH.col(CH.realmById(note.hue).glow));
     });
-    if (!scarfCols.length) scarfCols.push(new THREE.Color(0.75, 0.74, 0.85));
+    if (!scarfCols.length) scarfCols.push(CH.col('#ff8354'),CH.col('#ffcf81'));
     const worn = CH.Keepsakes.worn();
     CH.Keepsakes.refreshPin(worn);
     if (worn) scarfCols.push(CH.col(CH.realmById(CH.Keepsakes.hue(worn.road,worn.k)).glow));
@@ -272,6 +327,55 @@
     document.getElementById('h-knob').style.transform = '';
     if (P.gliding) CH.Audio.glide(0);
   };
+  /* Deep water stops only the part of a step that leads into it: a slanted walk follows the shore or the edge of a pier. */
+  const deep = (x, z) => CH.World.height(x, z) < W.sea - 0.2;
+  function alongShore(ox, oz) {
+    const e = 0.6;
+    let nx = CH.World.height(ox + e, oz) - CH.World.height(ox - e, oz);
+    let nz = CH.World.height(ox, oz + e) - CH.World.height(ox, oz - e);
+    const slope = Math.hypot(nx, nz) || 1;
+    nx /= slope;
+    nz /= slope;
+    const out = Math.min(0, (P.pos.x - ox) * nx + (P.pos.z - oz) * nz);
+    const push = Math.min(0, P.vel.x * nx + P.vel.z * nz);
+    P.pos.x += nx * (0.03 - out);
+    P.pos.z += nz * (0.03 - out);
+    P.vel.x -= nx * push;
+    P.vel.z -= nz * push;
+    if (!deep(P.pos.x, P.pos.z)) return;
+    /* In a notch, where a pier meets a bank, the slope leads nowhere: turn the step until it lands on something dry. */
+    const step = Math.hypot(P.pos.x - ox, P.pos.z - oz) || 0.03;
+    const way = Math.atan2(P.pos.x - ox, P.pos.z - oz);
+    for (const turn of [0.4, -0.4, 0.8, -0.8, 1.2, -1.2, 1.57, -1.57]) {
+      P.pos.x = ox + Math.sin(way + turn) * step;
+      P.pos.z = oz + Math.cos(way + turn) * step;
+      if (!deep(P.pos.x, P.pos.z)) return;
+    }
+    P.pos.x = ox;
+    P.pos.z = oz;
+    P.vel.x = P.vel.z = 0;
+  }
+  /* The edge of the deep water feels like an invisible wall. Spray shows what stops the walk; words say it twice at most. */
+  const SPRAY = CH.col('#cfeeff');
+  let pushing = 0;
+  let warned = 0;
+  let warnedAt = -99;
+  function waterSays(dt) {
+    pushing += dt;
+    if (pushing < 0.5) return;
+    pushing = 0;
+    const x = P.pos.x + Math.sin(P.yaw) * 0.5;
+    const z = P.pos.z + Math.cos(P.yaw) * 0.5;
+    for (let i = 0; i < 9 && !CH.Save.settings.reduceMotion; i++) {
+      const a = Math.random() * Math.PI * 2;
+      CH.FX.emit(x, Math.max(P.pos.y, W.sea) + 0.15, z, Math.sin(a) * 1.3, 2.4 + Math.random() * 1.4, Math.cos(a) * 1.3, SPRAY, 0.26, 0.6, 0, 9);
+    }
+    const now = CH.G.uTime.value;
+    if (warned > 1 || now - warnedAt < 40) return;
+    warned++;
+    warnedAt = now;
+    CH.UI.toast(CH.t(Math.hypot(P.pos.x, P.pos.z) < W.lakeR + 45 ? 'deepLake' : 'deepSea'), 3600);
+  }
   P.update = (dt, active) => {
     if (!active) {
       if (!P.camHold && !P.camInit) P.updateCamera(dt);
@@ -305,7 +409,9 @@
       mx /= len;
       my /= len;
     }
-    const running = keys.has('ShiftLeft') || keys.has('ShiftRight') || len > 0.92 || CH.flags.autoplay;
+    // The first bridge and the piers are short. A walk leaves time to look at them; Shift still runs.
+    const stroll = CH.Harbours.active(P.pos) || CH.Wake.leads(P.pos);
+    const running = keys.has('ShiftLeft') || keys.has('ShiftRight') || CH.flags.autoplay || (len > 0.92 && !stroll);
     const speed = (running ? RUN : WALK) * Math.min(1, len);
     fwd.set(Math.sin(P.yaw), 0, Math.cos(P.yaw));
     right.set(-Math.cos(P.yaw), 0, Math.sin(P.yaw));
@@ -364,14 +470,11 @@
     P.pos.x += P.vel.x * dt;
     P.pos.z += P.vel.z * dt;
     CH.World.collide(P.pos, 0.7);
-    let ground = CH.World.height(P.pos.x, P.pos.z);
-    if (ground < W.sea - 0.2) {
-      P.pos.x = ox;
-      P.pos.z = oz;
-      P.vel.x *= -0.2;
-      P.vel.z *= -0.2;
-      ground = CH.World.height(P.pos.x, P.pos.z);
+    if (deep(P.pos.x, P.pos.z)) {
+      alongShore(ox, oz);
+      if (len > 0.3 && Math.hypot(P.vel.x, P.vel.z) < speed * 0.5 && !CH.flags.autoplay) waterSays(dt);
     }
+    let ground = CH.World.height(P.pos.x, P.pos.z);
     /* tower tops, and ledges that exist only through a Lens (checked before the fall, so you land from above) */
     const plat = CH.World.platformTop(P.pos.x, P.pos.z, P.pos.y);
     if (plat > ground) ground = plat;
@@ -435,6 +538,8 @@
       }
     }
     P.camDist = U.damp(P.camDist || dist, dist, dist < (P.camDist || dist) ? 20 : 3, dt);
+    /* close behind the walker, look over the cowl: the figure must not cover the way ahead */
+    camTarget.y += 1.7 * U.clamp(1 - P.camDist / Math.min(P.dist, 7), 0, 1);
     camPos.set(camTarget.x + dx * P.camDist, camTarget.y + dy * P.camDist, camTarget.z + dz * P.camDist);
     const g = Math.max(CH.World.height(camPos.x, camPos.z), W.sea) + 1.2;
     if (camPos.y < g) camPos.y = g;
@@ -497,9 +602,13 @@
       side.subVectors(cam, p).cross(dir).normalize();
       const k = i / (SCARF - 1);
       const w = 0.21 * (1 - k * 0.78);
-      const sag = k * k * 1.1;
-      pos.setXYZ(i * 2, p.x + side.x * w, p.y + side.y * w - sag + Math.sin(t * 5 + i * 0.5) * 0.03 * k, p.z + side.z * w);
-      pos.setXYZ(i * 2 + 1, p.x - side.x * w, p.y - side.y * w - sag, p.z - side.z * w);
+      const slack = CH.Save.settings.reduceMotion ? 0 : Math.sin(t*3.6+i*.43)*.12*k;
+      const sag = k*k*.48+slack;
+      const wind = k*(.61+Math.max(0,1-hs/4)*.72);
+      const rx = p.x+Math.cos(P.facing)*wind;
+      const rz = p.z-Math.sin(P.facing)*wind;
+      pos.setXYZ(i * 2,rx+side.x*w,p.y+side.y*w-sag,rz+side.z*w);
+      pos.setXYZ(i * 2 + 1,rx-side.x*w,p.y-side.y*w-sag,rz-side.z*w);
       const c = scarfCols[Math.min(scarfCols.length - 1, Math.floor(k * scarfCols.length))];
       const fade = (1 - k * 0.85) * 0.85;
       col.setXYZ(i * 2, c.r * fade, c.g * fade, c.b * fade);
@@ -512,11 +621,5 @@
   P.show = (on) => {
     P.av.g.visible = on;
     P.av.scarf.visible = on;
-  };
-
-  P.clearHud = () => {
-    const c = document.getElementById('hud');
-    const ctx = c.getContext('2d');
-    ctx.clearRect(0, 0, c.width, c.height);
   };
 })();

@@ -125,6 +125,12 @@ class Quiet(http.server.SimpleHTTPRequestHandler):
         pass
 
 
+# The unbundled sources come from a local server; on a busy host loading them can take over 30 s.
+NAV_MS = 90000
+# Scene changes run on game time, which slows when frames are starved; allow for a saturated host.
+SLOW_MS = 15000
+
+
 def serve():
     httpd = socketserver.ThreadingTCPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=str(ROOT)))
     httpd.daemon_threads = True
@@ -158,8 +164,13 @@ def launch(p):
     # Metal is a Mac backend. On Windows it sends the same test to the software renderer.
     if sys.platform == "darwin":
         args.append("--use-angle=metal")
+    # CHROMATICA_GL=swiftshader draws in software, for a machine without a graphics card (GitHub's runners).
+    elif os.environ.get("CHROMATICA_GL"):
+        args += ["--use-angle=" + os.environ["CHROMATICA_GL"], "--enable-unsafe-swiftshader"]
+    # CHROMATICA_BROWSER=msedge runs the same checks in Edge.
+    channel = os.environ.get("CHROMATICA_BROWSER", "chrome")
     try:
-        return p.chromium.launch(channel="chrome", headless=True, args=args)
+        return p.chromium.launch(channel=channel, headless=True, args=args)
     except Exception:
         return p.chromium.launch(headless=True, args=args)
 
@@ -192,7 +203,9 @@ def exploration_checks(browser, base, shots):
       const errors = [];
       for (const [i, id] of ['ember', 'cerulean', 'rose'].entries()) {
         d.acts[2].k = i;
-        CH.Game.landAt(CH.Quest.firstRoad());
+        // As a player does it: the bridge is picked on the map. Without that the boat song leads first.
+        CH.Game.openMap();
+        CH.Game.travel(CH.Quest.firstRoad());
         const g = CH.Game.target();
         const realm = CH.realmById(id);
         if (d.trail !== id || Math.abs(Math.sin(P.yaw - realm.angle)) > 0.00001 || !g.text.includes(realm.name)) errors.push(id);
@@ -447,7 +460,7 @@ def exploration_checks(browser, base, shots):
     page.goto(base + "?test&mute")
     page.evaluate("async () => { await caches.open('other-app-fixture'); await caches.open('chromatica-0'); }")
     page.goto(base + "?mute")
-    ready = wait_for(page, "navigator.serviceWorker.controller !== null", 14000)
+    ready = wait_for(page, "navigator.serviceWorker.controller !== null", NAV_MS)
     names = page.evaluate("caches.keys()")
     check("X8 worker updates only its own numbered caches", ready and "other-app-fixture" in names and "chromatica-0" not in names, names)
     if ready:
@@ -616,6 +629,7 @@ def browser_checks(quick, shots):
 
         # ---------- desktop: the whole journey
         ctx = browser.new_context(viewport={"width": 1280, "height": 800}, device_scale_factor=2)
+        ctx.set_default_navigation_timeout(NAV_MS)
         page = ctx.new_page()
         errors = []
         page.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
@@ -664,9 +678,47 @@ def browser_checks(quick, shots):
         moved = page.evaluate("CH.Player.pos.toArray()")
         dist = ((moved[0] - start[0]) ** 2 + (moved[2] - start[2]) ** 2) ** 0.5
         check("G3 W walks forward", dist > 5, {"start": start, "end": moved})
+        # A slanted run into the water's edge follows it, on the causeway, a jetty, a pier, a bank and in the corners between them.
+        edge = page.evaluate("""() => {
+            const P = CH.Player, W = CH.WORLD, home = P.pos.toArray(), yaw = P.yaw, t = CH.Harbours.towns[0], out = [];
+            const at = (x, z) => [t.x + x * t.cos + z * t.sin, t.z - x * t.sin + z * t.cos];
+            const key = type => ['KeyW', 'ShiftLeft'].forEach(code => dispatchEvent(new KeyboardEvent(type, { code })));
+            const walk = (name, [x, z], way, least) => {
+                P.place(x, z, way);
+                key('keydown');
+                let path = 0, wet = 0;
+                for (let i = 0; i < 120; i++) {
+                    const a = P.pos.x, b = P.pos.z;
+                    P.update(1 / 60, true);
+                    path += Math.hypot(P.pos.x - a, P.pos.z - b);
+                    if (CH.World.height(P.pos.x, P.pos.z) < W.sea - 0.2) wet++;
+                }
+                key('keyup');
+                if (path < least || wet) out.push([name, Math.round(path * 10) / 10, wet]);
+            };
+            for (const a of [-0.8, -0.35, -0.15, 0.15, 0.35, 0.8]) walk('causeway ' + a, [a < 0 ? -7.5 : 7.5, 60], a, 12);
+            for (const a of [-0.6, -0.2, 0.2, 0.6]) walk('jetty ' + a, at(a < 0 ? -1.6 : 1.6, -15), t.yaw + a, 12);
+            for (const x of [7.6, 8, 8.4]) for (const a of [0, 0.1, 0.3, 0.6]) walk('corner ' + x + ' ' + a, [x, 62], a, 18);
+            for (const a of [-2.4, -2, -1.6]) walk('bank ' + a, [-13.7, 130], a, 12);
+            P.place(home[0], home[2], yaw);
+            return out;
+        }""")
+        check("G3 nobody gets stuck at the water's edge, or walks into deep water", edge == [], edge)
+        # Observe the jump at its source. On a busy host the 250 ms sample can arrive after landing.
+        page.wait_for_function("CH.Player.grounded")
+        page.evaluate("""() => {
+            const y = CH.Player.pos.y;
+            window.jumpObserved = false;
+            const observe = () => {
+                if (CH.Player.airTime > 0 && !CH.Player.grounded && CH.Player.pos.y > y + 0.2) {
+                    window.jumpObserved = true;
+                } else if (performance.now() < stop) requestAnimationFrame(observe);
+            };
+            const stop = performance.now() + 5000;
+            requestAnimationFrame(observe);
+        }""")
         page.keyboard.press("Space")
-        page.wait_for_timeout(250)
-        check("G3 Space jumps", page.evaluate("CH.Player.airTime > 0 || !CH.Player.grounded"))
+        check("G3 Space jumps", wait_for(page, "window.jumpObserved === true", 5000))
         px = page.evaluate("""(() => { CH.Player.camHold = true; CH.R.camera.position.set(47, 28, 54); CH.R.camera.lookAt(0, 20, 0); CH.R.render();
             const gl = CH.R.renderer.getContext(); const p = new Uint8Array(4); gl.readPixels(Math.floor(CH.R.post.w / 2), Math.floor(CH.R.post.h / 2), 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, p);
             CH.Player.camHold = false; CH.Player.camInit = false; return Array.from(p); })()""")
@@ -777,11 +829,11 @@ def browser_checks(quick, shots):
         bad = []
         for i in realms:
             page.evaluate(f"CH.debug.collect({i}); CH.debug.toShrine({i})")
-            if not wait_for(page, f"!!(CH.Game.prompt && CH.Game.prompt.action && CH.Game.prompt.text.indexOf(CH.REALMS[{i}].name) >= 0)", 5000):
-                bad.append((i, "no prompt"))
+            if not wait_for(page, f"!!(CH.Game.prompt && CH.Game.prompt.action && CH.Game.prompt.text.indexOf(CH.REALMS[{i}].name) >= 0)", SLOW_MS):
+                bad.append((i, "no prompt", page.evaluate("CH.debug.state()"), errors[:1]))
                 continue
             page.evaluate("CH.Game.prompt.action()")
-            if not wait_for(page, "CH.UI.current === 's-reflect'", 5000):
+            if not wait_for(page, "CH.UI.current === 's-reflect'", SLOW_MS):
                 bad.append((i, "no dialogue"))
                 continue
             if page.evaluate("!!CH.Quest.enc"):
@@ -793,7 +845,7 @@ def browser_checks(quick, shots):
                 wait_for(page, "document.querySelectorAll('#rf-answers button').length > 0", 5000)
                 count = page.locator("#rf-answers button").count()
                 page.click(f"#rf-answers button >> nth={min(i % 3, count - 1)}")
-            if not wait_for(page, f"CH.Game.state === 'explore' && CH.Spirits.list[{i}].state === 'awake'", 15000):
+            if not wait_for(page, f"CH.Game.state === 'explore' && CH.Spirits.list[{i}].state === 'awake'", 3 * SLOW_MS):
                 bad.append((i, "not awake"))
         check(f"G2 {len(realms)} more regions wake through their spirits", not bad, bad)
         if quick:
@@ -818,13 +870,16 @@ def browser_checks(quick, shots):
 
         page.evaluate("CH.Game.title()")
         page.click("#b-versions")
-        page.wait_for_timeout(400)
-        check("G9 version history opens with the running version", page.is_visible("#s-versions") and page.locator("#versions-list details").count() >= 1)
+        # The source build loads its version history asynchronously. Verify the actual running
+        # version rather than counting whatever happened to render in the first 400 ms.
+        loaded = wait_for(page, "document.querySelector('#versions-list details[open] summary b')?.textContent === CH.VERSION", 10000)
+        check("G9 version history opens with the running version", loaded and page.is_visible("#s-versions") and page.locator("#versions-list details").count() >= 1)
         check("G1 no errors on desktop", not errors, errors[:5])
         ctx.close()
 
         # ---------- the MVP story systems: Lenses, Strain, a two-Lens puzzle, Cinder, an encounter, the Camp, the finale
         ctx = browser.new_context(viewport={"width": 1280, "height": 800}, device_scale_factor=1)
+        ctx.set_default_navigation_timeout(NAV_MS)
         page = ctx.new_page()
         qerrors = []
         page.on("console", lambda m: qerrors.append(m.text) if m.type == "error" else None)
@@ -844,9 +899,19 @@ def browser_checks(quick, shots):
         ok = wait_for(page, "CH.Save.data.lenses.length === 1", 3000)
         q = page.evaluate("CH.debug.quest()")
         check("L1 the bridge you choose in the prologue gives your first Lens", ok and q["lenses"] == [bridge] and page.is_visible("#b-lens"), {"bridge": bridge, "lenses": q["lenses"]})
-        page.evaluate("CH.Game.tut = { step: 2, t: 0, chimed: true }; CH.Game.tutorialTick(0.016); CH.Game.tutorialTick(0.016)")
-        tut = page.inner_text("#h-tut")
-        page.evaluate("CH.Game.tut = null; CH.UI.tutorial(null)")
+        # On the Ray bridge the three notes have the floor. Away from it the chime is followed by the Lens.
+        lesson = """([x, z]) => {
+          const P = CH.Player.pos, was = P.clone();
+          P.set(x, P.y, z);
+          CH.Game.tut = { step: 2, t: 0, chimed: true };
+          CH.Game.tutorialTick(0.016); CH.Game.tutorialTick(0.016);
+          const said = document.getElementById('h-tut').textContent;
+          P.copy(was); CH.Game.tut = null; CH.UI.tutorial(null);
+          return said;
+        }"""
+        led = page.evaluate(lesson, [0, 34])
+        tut = page.evaluate(lesson, [100, 100])
+        check("U3 while the three notes lead to the boat, no other lesson talks over them", "three notes" in led and "Lens" not in led, led)
         check("U3 right after the chime, the tutorial teaches the Lens once", "Lens" in tut and "Q" in tut, tut)
 
         page.keyboard.press("KeyQ")
@@ -912,7 +977,7 @@ def browser_checks(quick, shots):
         page.wait_for_timeout(1400)
         hidden_first = not page.evaluate("CH.debug.tower('ember').itemVisible") and not page.evaluate("CH.Quest.found('ember')")
         page.keyboard.press("Digit2")
-        ok = wait_for(page, "CH.Quest.found('ember')", 3000)
+        ok = wait_for(page, "CH.Quest.found('ember')", SLOW_MS)
         check("P2 the valve is hidden until you look through the Cerulean Lens, and stays found", hidden_first and ok and page.evaluate("CH.debug.tower('ember').itemVisible"))
         if shots:
             page.wait_for_timeout(400)
@@ -1015,7 +1080,7 @@ def browser_checks(quick, shots):
         page.evaluate("CH.debug.teleport(0, 10, Math.PI)")
         ok = wait_for(page, "!!(CH.Game.prompt && CH.Game.prompt.action) && CH.Quest.finaleReady() && !CH.Spirits.allAwake()", 5000)
         page.keyboard.press("KeyE")
-        cine = wait_for(page, "!!CH.Quest.cine", 2000)
+        cine = wait_for(page, "!!CH.Quest.cine", SLOW_MS)
         wait_for(page, "CH.UI.current === 's-reflect'", 9000)
         page.click("#s-reflect .speech")
         light = page.inner_text("#rf-speech")
@@ -1050,6 +1115,7 @@ def browser_checks(quick, shots):
 
         # ---------- the rest of the MVP: Lens lines, Lens music, side stories, a heart-to-heart, the Murk, the Journal
         ctx = browser.new_context(viewport={"width": 1280, "height": 800}, device_scale_factor=1)
+        ctx.set_default_navigation_timeout(NAV_MS)
         page = ctx.new_page()
         serrors = []
         page.on("console", lambda m: serrors.append(m.text) if m.type == "error" else None)
@@ -1258,6 +1324,7 @@ def browser_checks(quick, shots):
         # ---------- phone: touch walking, layout, sharpness
         ctx = browser.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=3, is_mobile=True, has_touch=True,
                                   user_agent="Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1")
+        ctx.set_default_navigation_timeout(NAV_MS)
         page = ctx.new_page()
         perrors = []
         page.on("console", lambda m: perrors.append(m.text) if m.type == "error" else None)
@@ -1322,6 +1389,7 @@ def browser_checks(quick, shots):
 
         # ---------- M0: the text prototype of the colour system (lab/m0.html)
         ctx = browser.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2, is_mobile=True, has_touch=True)
+        ctx.set_default_navigation_timeout(NAV_MS)
         page = ctx.new_page()
         merrors = []
         page.on("console", lambda m: merrors.append(m.text) if m.type == "error" else None)

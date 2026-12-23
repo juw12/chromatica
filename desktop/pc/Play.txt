@@ -1,0 +1,77 @@
+CHROMATICA  /  LANTERNWAKE   ·   WINDOWS PLAYTEST 05
+
+Extract the entire archive to a regular folder. Open Chromatica.exe.
+Keep the three Microsoft libraries and the notices alongside it.
+This is an unsigned preview, not a Steam release or a Steam key.
+
+Target: Windows x64, .NET Framework 4.8 and the Microsoft WebView2 Runtime.
+The 3D journey needs working WebGL graphics. The game itself is embedded
+and requires no login, browser tab, internet connection or local server.
+If WebView2 is absent, use the official Microsoft installer:
+https://developer.microsoft.com/microsoft-edge/webview2/
+
+PLAY A CROSSING
+Choose Sail Nightjar, a port and Set sail. Use Left/Right or A/D to
+steer the diamond into the band. Press Space when the bell glows for an
+echo. On a controller use the left stick or D-pad, A to ring and Start
+to pause. Earn one bell per crossing by meeting the light target. Clear
+all gates and echo at half of them or more to gild the bell. Esc pauses.
+A miss names the side and the distance. On three routes a current pushes
+the skiff sideways; the chevrons on the water point the way it pulls.
+Each route button shows your best run. A missed bell names the
+arches you missed and what cost them. Practise from arch N
+replays just that stretch; practice never changes your records.
+
+You can also Take the helm during a story trip. Go ashore at any time;
+your Aura and onward travel never depend on a score. New journeys keep
+sailing records. A full reset erases them along with the garden.
+
+SEE THE SKIFF
+From the title menu: My Atlas > Harbours > View Nightjar. Drag or use
+Left / Right to turn it. Back returns to the same page without moving you.
+In a journey the star and pennant take your colours. Each answered harbour
+letter lights one more lamp. Sail from the Starwell lantern or the Atlas.
+Escape or Skip lands immediately. Reduced motion omits the ride.
+
+YOUR FIRST MINUTE
+Press Enter to begin. Select New Journey. Guess your colour, then make
+three choices. The guess does not determine your result. Follow the Ray
+bridge notes on foot or call them with F. At the Starwell prompt press E,
+then walk onto the pier. For the main story press J and follow a road.
+Wake the three story spirits and return to the Prism to find your Aura.
+
+WASD or arrows   Walk      Drag    Look        Space    Jump / glide
+E    Interact              Q       Cycle Lens   1/2/3    Select Lens
+F    Chime                 M       Map          J        Journal
+T    My Atlas              Esc     Pause/back   F5       Save during play
+F11 or Alt+Enter   Window / fullscreen          Alt+F4   Save and close
+
+My Atlas > Growth: choose one of 36 optional activities away from the game.
+Rest and an honest check-in count just as much as a helpful outcome.
+My Atlas > Friends: compare colour names with a friend. No account needed.
+
+Controller mapping (standard layout, simulated input tested only):
+Left stick moves, right stick looks. A jumps or interacts; X chimes; Y opens
+the map. LB changes Lens, RB opens Journal, Start pauses, B returns.
+
+The desktop player uses its own local PC save, separate from the browser.
+It does not import your web progress. Use Continue after a restart.
+If the last save cannot be read, Continue can recover a prior checkpoint.
+Keep this build on one Windows account. Back up its profile only with the
+player closed: %LOCALAPPDATA%\Chromatica\PC-Preview\Profile.
+
+CHECK THIS PC (organiser, about four minutes, no player data touched)
+Close the game. Open a Command Prompt in the extracted folder and run:
+  Chromatica.exe --verify-first
+  Chromatica.exe --verify-resume
+Each opens the game, plays itself and closes. The results go to the
+playtest-checks folder beside it: first.log and resume.log list every
+check, and the FRAME lines give frame timing on this PC at the helm, on
+the bridge and during a crossing. The check keeps its own profile in that
+folder; delete the folder before running the check again.
+The garden is kept separately from a journey and is private to this Windows
+profile, not encrypted. A full reset clears it. There is no Steam Cloud or
+Steam achievement integration; achievements live in the game.
+
+This development build contains AI-assisted writing, code and art direction.
+The game does not call a live AI service. Results are for reflection only.

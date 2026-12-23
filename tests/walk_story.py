@@ -233,7 +233,8 @@ WALK = r"""async ({order, pin}) => {
         await waitUntil(()=>G.state==='explore',5000,'camp');
         log('camp '+save().camp);
       }
-      if (i>0) await map(id);
+      // Since 4.0 every journey begins beside Starwell: the first road is reached by the map as well.
+      await map(id);
       log('starting '+id);
       for (let k=0;k<6;k++) {
         const stone=CH.Story.stones.find(s=>s.mi===CH.Story.next(id));

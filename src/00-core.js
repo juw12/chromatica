@@ -2,8 +2,8 @@
 (() => {
   'use strict';
   const CH = window.CH = window.CH || {};
-  CH.VERSION = '3.9.0';
-  CH.BUILD = 18;
+  CH.VERSION = '4.0.0';
+  CH.BUILD = 26;
 
   const U = CH.U = {
     clamp: (v, a, b) => (v < a ? a : v > b ? b : v),
@@ -124,55 +124,143 @@
     keepsake: null,
     lensSwitches: 0,
     lensUsed: {},
+    havens: {},
+    guestLight: null,
+    harbourRoute: null,
+    crossed: false,
+    bridgeNotes: 0,
+    waystars: {},
+    guiding: null,
+    roadPin: null,
+    merits: {},
+    showCrown: true,
+    ferryHome: false,
   });
 
+  // A rolling prior journey only. The separately managed Garden is never put in this slot.
+  const PREVIOUS = SAVE_SLOT + '.previous';
+  let lastGood = null;
+  const isRecord = value => !!value && typeof value === 'object' && !Array.isArray(value);
+  function decode(raw) {
+    if (!raw) return null;
+    let parsed;
+    try { parsed=JSON.parse(raw); } catch { return null; }
+    if (!isRecord(parsed) || (parsed.v ?? 2)!==2 || !isRecord(parsed.settings) || typeof parsed.started!=='boolean') return null;
+    const base=defaults();
+    const d={};
+    for (const [key,fallback] of Object.entries(base)) {
+      const value=Object.hasOwn(parsed,key) ? parsed[key] : fallback;
+      if (Array.isArray(fallback) && !Array.isArray(value)) return null;
+      if (isRecord(fallback) && !isRecord(value)) return null;
+      if (typeof fallback==='number' && !Number.isFinite(value)) return null;
+      if (typeof fallback==='boolean' && typeof value!=='boolean') return null;
+      d[key]=value;
+    }
+    const settings=base.settings;
+    for (const [k,v] of Object.entries(parsed.settings)) {
+      if (!Object.hasOwn(settings,k) || typeof v!==typeof settings[k]) continue;
+      if (typeof v==='number' && !Number.isFinite(v)) continue;
+      settings[k]=v;
+    }
+    if (!['auto','high','balanced','battery'].includes(settings.quality)) settings.quality='auto';
+    if (!['en','id'].includes(settings.lang)) settings.lang='en';
+    settings.music=U.clamp(settings.music,0,1);
+    settings.sfx=U.clamp(settings.sfx,0,1);
+    settings.lookSpeed=U.clamp(settings.lookSpeed,0.3,3);
+    settings.lensStrength=U.clamp(settings.lensStrength,0,2);
+    settings.textSpeed=U.clamp(settings.textSpeed,0,4);
+    d.settings=settings;
+    const lens=v=>['ember','cerulean','rose'].includes(v);
+    if (!lens(d.roadPin)) d.roadPin=null;
+    if (!lens(d.restingLens)) d.restingLens=null;
+    if (!Number.isInteger(d.bridgeNotes) || d.bridgeNotes < 0 || d.bridgeNotes > 7) d.bridgeNotes=0;
+    const {MOMENTS,IDS}=CH.Colours;
+    const ids=new Set();
+    for (const a of d.acts) {
+      if (!isRecord(a) || !Number.isInteger(a.i) || !Number.isInteger(a.k) || !MOMENTS[a.i]?.o[a.k] || ids.has(a.i)) return null;
+      ids.add(a.i);
+    }
+    if (d.pos!==null && (!Array.isArray(d.pos) || d.pos.length!==3 || !d.pos.every(Number.isFinite) || Math.hypot(d.pos[0],d.pos[2])>650)) return null;
+    if (d.declared!==null && !IDS.includes(d.declared)) return null;
+    if (d.trail!=='prism' && !IDS.includes(d.trail)) d.trail=null;
+    if (Object.values(d.motes).some(a=>!Array.isArray(a)) || Object.values(d.encSeen).some(a=>!Array.isArray(a))) return null;
+    if (Object.values(d.side).some(v=>!isRecord(v)) || (d.side.map?.marks && !Array.isArray(d.side.map.marks))) return null;
+    for (const result of [d.aura,d.lastAura]) {
+      if (result && (!IDS.includes(result.top) || !IDS.includes(result.second))) return null;
+    }
+    for (const who of Object.keys(base.trust)) {
+      if (!Number.isFinite(d.trust[who])) d.trust[who]=base.trust[who];
+    }
+    d.lenses=d.lenses.filter(lens);
+    d.storyOrder=d.storyOrder.filter(lens);
+    return d;
+  }
   const Save = (CH.Save = {
     data: defaults(),
+    notice: '',
+    notify(code) {
+      this.notice=code;
+      const note=document.getElementById('save-warning');
+      if (!note) return;
+      note.hidden=!code;
+      note.textContent=code ? CH.t(code) : '';
+    },
     load() {
+      lastGood=null;
       try {
-        const raw = localStorage.getItem(SAVE_SLOT);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          const base = defaults();
-          if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return this.data;
-          this.data = Object.assign({}, base, parsed);
-          // Merge nested defaults too: older saves predate trust, Lens strength and text speed.
-          for (const [key, value] of Object.entries(base)) {
-            if (Array.isArray(value)) {
-              if (!Array.isArray(parsed[key])) this.data[key] = [];
-            } else if (value && typeof value === 'object') {
-              const record = parsed[key];
-              this.data[key] = Object.assign({}, value, record && !Array.isArray(record) ? record : {});
-            }
-          }
-          const pos = this.data.pos;
-          if (!Array.isArray(pos) || pos.length !== 3 || !pos.every(Number.isFinite)) this.data.pos = null;
-          if (!Number.isFinite(this.data.yaw)) this.data.yaw = 0;
+        const current=localStorage.getItem(SAVE_SLOT);
+        const main=decode(current);
+        if (main) {
+          lastGood=current;
+          this.data=main;
+          this.notify('');
+        } else {
+          const backup=localStorage.getItem(PREVIOUS);
+          const previous=decode(backup);
+          this.data=previous || defaults();
+          if (previous) lastGood=backup;
+          this.notify(previous ? 'recoveredJourney' : current || backup ? 'damagedJourney' : '');
         }
-      } catch (err) {
-        this.data = defaults();
+      } catch {
+        this.data=defaults();
+        this.notify('storageOff');
       }
       return this.data;
     },
     save() {
+      if (CH.Atlas) CH.Atlas.check();
+      CH.Lanterns?.sync();
+      // Keep damaged data intact unless a player explicitly elects to start or reset.
+      if (this.notice==='damagedJourney' && !this.data.started) return false;
       try {
-        localStorage.setItem(SAVE_SLOT, JSON.stringify(this.data));
-        const warning = document.getElementById('save-warning');
-        if (warning) warning.hidden = true;
-      } catch (err) {
-        // In-memory play is still available, but don't imply that a reload is safe.
-        const warning = document.getElementById('save-warning');
-        if (warning && CH.t) {
-          warning.textContent = CH.t('noStorage');
-          warning.hidden = false;
+        const next=JSON.stringify(this.data);
+        if (lastGood && next!==lastGood) {
+          try { localStorage.setItem(PREVIOUS,lastGood); } catch { /* the primary has priority */ }
         }
+        localStorage.setItem(SAVE_SLOT,next);
+        lastGood=next;
+        if (this.notice==='storageOff' || this.notice==='damagedJourney') this.notify('');
+        return true;
+      } catch {
+        this.notify('storageOff');
+        return false;
       }
     },
-    reset() {
+    reset(keep) {
       const lang = this.data.settings.lang;
+      lastGood=null;
       this.data = defaults();
       this.data.settings.lang = lang;
-      this.save();
+      if (keep) Object.assign(this.data,keep);
+      this.notify('');
+      try {
+        localStorage.removeItem(PREVIOUS);
+        if (!keep) {
+          localStorage.removeItem(SAVE_SLOT);
+          localStorage.removeItem('chromatica.ferry.coda.v1');
+        }
+      } catch { this.notify('storageOff'); }
+      return this.save();
     },
     get settings() {
       return this.data.settings;
@@ -188,5 +276,4 @@
       return Object.keys(this.data.restored).filter((k) => this.data.restored[k]).length;
     },
   });
-  Save.load();
 })();

@@ -1,5 +1,6 @@
 """Bundle Chromatica into one offline HTML file: Chromatica.html (double-click to play, no server)."""
 import base64
+import html
 import json
 import re
 from pathlib import Path
@@ -30,6 +31,13 @@ def main():
     page = page.replace('href="icons/icon-192.png"', f'href="{icon}"')
     page = page.replace('<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">\n', "")
 
+    for name in ('css/atlas.css', 'css/wake.css', 'lab/ferry/ferry.css'):
+        style = (ROOT / name).read_text(encoding='utf-8')
+        for art in ('prism-hero', 'prism-pocket'):
+            picture = ROOT / 'docs' / 'media' / (art + '.jpg')
+            style = style.replace(f'../docs/media/{art}.jpg', data_uri(picture, 'image/jpeg'))
+        page = page.replace(f'<link rel="stylesheet" href="{name}">', '<style>\n' + style + '\n</style>')
+
     versions = json.loads((ROOT / "versions.json").read_text(encoding="utf-8"))
     scripts = re.findall(r'<script src="([^"]+)"></script>', page)
     inlined = 0
@@ -42,6 +50,10 @@ def main():
             block = "<script>window.CH_VERSIONS = " + json.dumps(versions) + ";</script>\n" + block
         page = page.replace(f'<script src="{src}"></script>', block)
         inlined += 1
+
+    notices = (ROOT / 'vendor' / 'notices.txt').read_text(encoding='utf-8')
+    legal = '<template id="license-notices"><pre>' + html.escape(notices) + '</pre></template>'
+    page = page.replace('</body>', legal + '\n</body>')
 
     out = ROOT / "Chromatica.html"
     out.write_text(page, encoding="utf-8", newline="\n")

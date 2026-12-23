@@ -617,7 +617,7 @@
     const short = dist(closest) < 6;
     return { x: short ? closest.x : (left.x + right.x) / 2,
       z: short ? closest.z : (left.z + right.z) / 2,
-      label: short ? tx(closest.note.title) : CH.t('echoChoose') };
+      label: CH.t('echoChoose') };
   };
   const noteNames = (event) => CH.t('echoPair', {
     a: tx(event.notes[0].title), b: tx(event.notes[1].title),
@@ -952,10 +952,78 @@
     if (s.step === 2) return CH.t('jBellRing');
     return CH.t('jDone');
   };
+  // A journal pin always points to a playable action. Unlike the optional
+  // Waystars it follows a road through its six conversations, tower and spirit.
+  const roadName = id => CH.realmById(id).name;
+  const roadText = (en,id) => CH.lang()==='id' ? id : en;
+  function milestone(ch) {
+    const realm=CH.realmById(ch);
+    const next=CH.Story.next(ch);
+    if (next!==undefined) {
+      const stone=CH.Story.stones.find(s=>s.mi===next);
+      const n=stone.n+1;
+      return {point:stone, title:realm.name+'  '+n+'/6',
+        line:roadText(`Walk up to stone ${n} of 6 and open its story.`,`Hampiri batu ${n} dari 6 dan buka ceritanya.`)};
+    }
+    if (!Q.solved(ch)) {
+      const tw=Q.towers[ch];
+      const found=Q.found(ch);
+      const lens=found ? tw.P.climb : tw.P.see;
+      const name=CH.t('lensName',{c:roadName(lens)});
+      const line=found ? roadText(`Climb the steps with the ${name}.`,`Naiki tangga dengan ${name}.`) :
+        roadText(`Find the hidden object with the ${name}.`,`Temukan benda tersembunyi dengan ${name}.`);
+      return {point:tw,title:name,line};
+    }
+    const title=Q.won(ch) ? realm.name : Q.who(ch);
+    return {point:CH.Spirits.list[realm.index].sh,title,
+      line:Q.won(ch) ? CH.t('wake',{name:title}) : roadText(`Meet ${title} at the shrine.`,`Temui ${title} di kuil.`)};
+  }
+  S.guide = pos => {
+    const road=D().roadPin;
+    const active=CH.Story.isStory(road) && !D().restored[road];
+    const finale=Q.finaleReady() && !D().finale;
+    if (!active && !finale) return null;
+    const port=CH.Harbours.active(pos);
+    if (port) return {...CH.Harbours.off(port,pos),title:roadText('Bridge','Jembatan'),tint:port.accent};
+    const radius=Math.hypot(pos.x,pos.z);
+    if (!active) {
+      // The last question waits at the Prism itself: back along this causeway first.
+      const back=radius>127 ? CH.REALMS[CH.WORLD.sector(pos.x,pos.z)].angle : null;
+      const point=back===null ? {x:0,z:0} : {x:119*Math.sin(back),z:119*Math.cos(back),then:{x:0,z:0}};
+      return {...point,title:CH.t('routeEnd'),tint:'#ffe29a'};
+    }
+    const realm=CH.realmById(road);
+    const tint=realm.ui;
+    const goal=milestone(road);
+    const way=CH.Waystars.via(pos,realm,goal.point);
+    if (way) return {...way,title:way.hub ? CH.t('starHub',{name:realm.name}) : realm.name,tint};
+    if (radius<120) return {x:127*Math.sin(realm.angle),z:127*Math.cos(realm.angle),then:goal.point,title:realm.name,tint};
+    return {x:goal.point.x,z:goal.point.z,title:goal.title,tint};
+  };
+  S.pin = ch => {
+    if (CH.Game.state!=='journal' || !CH.Story.isStory(ch) || D().restored[ch]) return;
+    const track=D().roadPin!==ch;
+    D().roadPin=track ? ch : null;
+    if (track) {
+      D().guiding=null;
+      D().harbourRoute=null;
+    }
+    CH.Game.saveNow();
+    CH.Game.resume(true);
+    if (track) {
+      CH.Audio.ui('select');
+      CH.UI.toast(roadName(ch)+'  ·  '+milestone(ch).line,3000);
+    }
+  };
   S.journalHtml = () => {
     const d = D();
     const row = (title, line, done) => '<div class="jrow' + (done ? ' done' : '') + '"><b>' + esc(title) + '</b><span>' + esc(line) + '</span></div>';
-    let html = '<p class="kicker">' + esc(CH.t('roads')) + '</p>';
+    let html = '<p class="kicker">'+esc(CH.t('roads'))+' · '+Q.storyAwake().length+' / 3</p>';
+    if (!d.finale) {
+      const tip=Q.finaleReady() ? CH.t('storyCalls') : roadText('Wake these three spirits to learn your Aura. Choose a road to follow it.',
+        'Bangunkan ketiga roh ini untuk menemukan Auramu. Pilih jalan untuk mengikutinya.');
+      html+='<p class="journal-tip">'+esc(tip)+'</p>';
+    }
     CH.Story.STORY_REGIONS.forEach((ch) => {
       const n = K.CHAPTERS[ch].filter((mi) => CH.Story.done(mi)).length;
       const puzzle = Q.solved(ch) ? CH.t('jSolved') : Q.found(ch) ? CH.t('jFound') : CH.t('jNotFound');
@@ -963,6 +1031,11 @@
       const sp = CH.Spirits.list[CH.realmById(ch).index].state;
       const line = [CH.t('jMoments', { n }), CH.t('jHidden', { s: puzzle }), Q.who(ch) + ': ' + enc, CH.t('jSpirit', { s: CH.t('jState_' + sp) })].join(' · ');
       html += row(tx(K.MOMENTS[K.CHAPTERS[ch][0]].at), line, !!d.restored[ch]);
+      if (!d.restored[ch]) {
+        const action=d.roadPin===ch ? roadText('Stop','Berhenti') : roadText('Follow','Ikuti');
+        html+='<button type="button" class="road-guide" data-road="'+ch+'" style="--road:'+CH.realmById(ch).ui+'">'+
+          '<b>'+esc(action+' '+roadName(ch))+'</b><span>'+esc(milestone(ch).line)+'</span></button>';
+      }
     });
     html += CH.Keepsakes.journal(row);
     html += '<p class="kicker">' + esc(CH.t('sideStories')) + '</p>';

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Chromatica: a calm 3D story game about finding your colour</title>
 <meta name="description" content="Chromatica is a calm 3D story game in your browser. Walk three story roads with companions, look through colour Lenses, reach people caught in their colour's shadow and find the colour that is yours. Free, no account, works offline.">
 <meta name="theme-color" content="#07070c">
@@ -14,26 +14,20 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Chromatica">
 <link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/atlas.css">
+<link rel="stylesheet" href="css/wake.css">
+<link rel="stylesheet" href="lab/ferry/ferry.css">
 </head>
 <body>
-<canvas id="gl" aria-label="Chromatica game view"></canvas>
-<div id="save-warning" role="alert" hidden></div>
-<canvas id="hud" aria-hidden="true"></canvas>
+<section aria-label="Chromatica game view"><canvas id="gl" aria-label="Chromatica game view"></canvas></section>
 
+<p id="save-warning" role="status" hidden></p>
 <main id="ui">
   <section class="screen on" id="s-boot">
     <div class="boot">
-      <div class="seal" aria-hidden="true">
-        <div class="wheel-ring"></div>
-        <svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="1.1">
-          <circle cx="50" cy="50" r="38" stroke-dasharray="0.6 4.37"/>
-          <path d="M50 19 74 53 50 81 26 53Z M50 19 43 56 50 81 57 56Z M26 53 43 56 57 56 74 53 50 42Z"/>
-          <path d="M50 19 50 42 43 56Z" fill="currentColor" opacity=".35"/>
-          <path d="M57 56 74 53 50 81Z" fill="currentColor" opacity=".62"/>
-        </svg>
-      </div>
-      <h1 class="logo" aria-label="Chromatica"><span class="logo-word">CHROMATICA</span></h1>
-      <p class="kicker" data-t="bootKicker">A world of twelve colours</p>
+      <div class="boot-sign"><div class="wheel-ring" aria-hidden="true"></div><p class="kicker" data-t="bootKicker">A world of twelve colours</p></div>
+      <h1 class="boot-name">Chromatica</h1>
+      <p class="boot-story" data-t="bootStory">Walk a world of twelve colours. Find yourself in the choices you make.</p>
       <button class="btn primary big" id="b-begin" data-t="begin">Press to begin</button>
       <p class="note" data-t="bootNote">Best with headphones. A calm game: no enemies, no timer, nothing to lose.</p>
       <p class="note dim" id="boot-status"></p>
@@ -48,6 +42,8 @@
         <button class="btn" id="b-continue"><span data-t="continue">Continue</span><small id="continue-meta"></small></button>
         <button class="btn" id="b-new"><span data-t="newJourney">New journey</span></button>
         <button class="btn" id="b-aura" hidden><span data-t="yourAura">Your Aura</span></button>
+        <button class="btn" id="b-atlas" data-open-atlas="stars"><span data-t="atlas">My Atlas</span><small id="atlas-count"></small></button>
+        <button class="btn" id="b-sail"><span data-t="wakeSail">Sail Nightjar</span><small id="wake-earned"></small></button>
         <button class="btn" id="b-settings"><span data-t="settings">Settings</span></button>
         <button class="btn" id="b-about"><span data-t="about">About</span></button>
       </nav>
@@ -60,7 +56,7 @@
     <div class="compass" id="h-compass" aria-hidden="true"><div class="compass-strip" id="h-strip"></div><i class="compass-tick"></i></div>
     <button id="b-trail" class="trail" hidden>
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 21 21 12 17 3 21Z"/></svg>
-      <span id="h-dest"></span><span id="h-distance"></span><kbd id="h-orient"></kbd>
+      <span id="h-dest"></span><span id="h-distance"></span><kbd id="h-orient" hidden></kbd><span id="h-turn" data-t="routeTurn" hidden>look there</span>
     </button>
     <div class="hud-tl">
       <p class="hud-region"><span class="glyph" id="h-glyph"></span><span id="h-region"></span></p>
@@ -129,7 +125,7 @@
     <div class="panel mirror">
       <h2 data-t="mirror">Mirror</h2>
       <div id="mirror-body"></div>
-      <div class="row"><button class="btn primary" id="b-mirror-back"><span data-t="back">Back</span></button><button class="btn" id="b-declare"><span data-t="changeDeclared">Change the colour you picked</span></button></div>
+      <div class="row"><button class="btn" data-open-atlas="colours" data-t="atlasMe">My colours</button><button class="btn primary" id="b-mirror-back"><span data-t="back">Back</span></button><button class="btn" id="b-declare"><span data-t="changeDeclared">Change the colour you picked</span></button></div>
     </div>
   </section>
 
@@ -138,7 +134,7 @@
     <div class="panel journal">
       <h2 data-t="journal">Journal</h2>
       <div id="journal-body"></div>
-      <div class="row"><button class="btn primary" id="b-journal-back"><span data-t="back">Back</span></button></div>
+      <div class="row"><button class="btn" data-open-atlas="merits" data-t="atlasMerit">Achievements</button><button class="btn primary" id="b-journal-back"><span data-t="back">Back</span></button></div>
     </div>
   </section>
 
@@ -156,6 +152,7 @@
       <h2 data-t="paused">Paused</h2>
       <nav class="menu">
         <button class="btn" id="b-resume"><span data-t="resume">Resume</span></button>
+        <button class="btn" id="b-pz-atlas" data-open-atlas="stars"><span data-t="atlas">My Atlas</span><small>T</small></button>
         <button class="btn" id="b-pz-mirror"><span data-t="mirror">Mirror</span></button>
         <button class="btn" id="b-pz-journal"><span data-t="journal">Journal</span></button>
         <button class="btn" id="b-pz-help"><span data-t="controls">Controls</span></button>
@@ -173,6 +170,31 @@
       <div class="row">
         <button class="btn primary" id="b-set-back"><span data-t="done">Done</span></button>
         <button class="btn danger" id="b-reset"><span data-t="resetProgress">Erase progress</span></button>
+      </div>
+    </div>
+  </section>
+
+  <section class="screen" id="s-atlas" aria-labelledby="atlas-title">
+    <div class="atlas-window">
+      <header class="atlas-top">
+        <strong id="atlas-title" data-t="atlas">My Atlas</strong>
+        <button class="btn" id="atlas-back" data-t="back">Back</button>
+      </header>
+      <nav class="atlas-tabs">
+        <button class="btn" id="atlas-stars" data-atlas="stars" data-t="atlasShore">Waystars</button>
+        <button class="btn" id="atlas-colours" data-atlas="colours" data-t="atlasMe">My colours</button>
+        <button class="btn" id="atlas-merits" data-atlas="merits" data-t="atlasMerit">Achievements</button>
+        <button class="btn" id="atlas-havens" data-atlas="havens" data-t="atlasHavens">Harbours</button>
+        <button class="btn" id="atlas-friends" data-atlas="friends" data-t="atlasFriends">Friends</button>
+        <button class="btn" id="atlas-garden" data-atlas="garden" data-t="atlasGarden">Growth</button>
+      </nav>
+      <div class="atlas-columns">
+        <aside>
+          <div id="atlas-wheel"></div>
+          <strong id="atlas-caption"></strong>
+          <p data-t="atlasIntro">Action by action, a picture of you.</p>
+        </aside>
+        <div id="atlas-body" tabindex="0"></div>
       </div>
     </div>
   </section>
@@ -198,6 +220,12 @@
           <button class="btn primary" id="b-au-save"><span data-t="saveCard">Save the card</span></button>
           <button class="btn" id="b-au-done"><span data-t="keepWalking">Keep walking</span></button>
         </div>
+        <div class="row atlas-au-actions">
+          <button class="btn" data-open-atlas="colours" data-t="atlasMe">My colours</button>
+          <button class="btn" id="b-ferry" data-t="atlasFerry">Sail the last ferry</button>
+          <button class="btn" data-open-atlas="friends" data-t="atlasFriends">Friends</button>
+          <button class="btn" data-open-atlas="garden" data-t="gardenHome">Take it home</button>
+        </div>
         <div class="fit" id="au-fit">
           <p class="kicker" data-t="fitQ">How well does this fit you?</p>
           <div class="seg" id="au-fit-seg" role="group"></div>
@@ -207,6 +235,7 @@
           <button class="btn" id="b-au-again"><span data-t="walkAgain">Walk again</span></button>
         </div>
         <p class="note" id="au-note" aria-live="polite"></p>
+        <!-- optional-store-link -->
       </div>
     </div>
   </section>
@@ -218,6 +247,7 @@
       <p data-t="about2">There is nothing to fight. Walk the story roads of Emberfall, Cerulean Spires and Rose Hearth, look through their Lenses and meet the people there. When those three spirits are awake, the Prism at the centre shows you your own colour. The other nine regions wake when you find their five motes.</p>
       <p data-t="about3">Every sound is synthesised live in your browser. Nothing is recorded or sent anywhere; your journey is saved on this device.</p>
       <p class="dim" data-t="about4">Made by Juwen Lie with three.js (MIT). Fonts: Unbounded and Figtree (SIL Open Font License).</p>
+      <!-- optional-store-link -->
       <div class="row"><button class="btn primary" id="b-about-back"><span data-t="back">Back</span></button></div>
     </div>
   </section>
@@ -230,8 +260,55 @@
     </div>
   </section>
 
+  <section class="screen" id="s-helm" aria-labelledby="wake-name">
+    <div id="wake-chart">
+      <div class="wake-kicker" id="wake-caption"></div>
+      <h2 id="wake-name"></h2>
+      <div id="wake-routes" role="group"></div>
+      <p id="wake-line"></p>
+      <p id="wake-task"></p>
+      <p id="wake-record" role="status"></p>
+      <div id="wake-actions">
+        <button type="button" class="btn" id="wake-start"></button>
+        <button type="button" class="btn" id="wake-next"></button>
+        <button type="button" class="btn" id="wake-leave"></button>
+      </div>
+    </div>
+    <div id="wake-cockpit" hidden>
+      <div class="wake-top">
+        <div><div id="wake-tag" class="wake-kicker"></div><strong id="wake-count"></strong><span id="wake-target"></span></div>
+        <div id="wake-song" aria-hidden="true"></div>
+        <button type="button" id="wake-pause" class="btn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg></button>
+      </div>
+      <div id="wake-echo" aria-live="polite" aria-atomic="true"></div>
+      <div id="wake-helm">
+        <div id="wake-radar" aria-hidden="true"><div id="wake-range"></div><i id="wake-needle"></i></div>
+        <div id="wake-hint"></div>
+      </div>
+      <button type="button" class="wake-control" id="wake-left" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4l-8 8 8 8"/></svg></button>
+      <button type="button" class="wake-control" id="wake-right" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4l8 8-8 8"/></svg></button>
+      <button type="button" id="wake-bell"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v3M4 17h16c-3-2-2-5-3-9a5.5 5.5 0 00-10 0c-1 4 0 7-3 9M10 20a2.5 2.5 0 004 0"/></svg><span></span></button>
+    </div>
+  </section>
+  <section class="screen" id="s-nightjar" aria-labelledby="nj-name">
+    <div class="nj-bar">
+      <div><span id="nj-route"></span><h2 id="nj-name"></h2></div>
+      <button type="button" id="nj-end" class="btn"></button>
+    </div>
+    <div class="nj-footer"><span id="nj-lights"></span><button type="button" id="nj-helm" class="btn"></button><span id="nj-instruction"></span></div>
+    <div id="nj-progress" aria-hidden="true"></div>
+  </section>
+
   <div class="fade" id="fade" aria-hidden="true"></div>
 </main>
+<!-- The device took the graphics away and did not give them back -->
+<section id="lost" role="alertdialog" aria-modal="true" aria-labelledby="lost-text" hidden>
+  <div class="panel narrow">
+    <p id="lost-text" data-t="pictureLost">The graphics on this device stopped. Your journey is saved.</p>
+    <button type="button" class="btn primary" id="b-lost" data-t="pictureBack">Bring the picture back</button>
+  </div>
+</section>
+<div id="ferry" hidden></div>
 <noscript><p style="color:#fff;padding:24px">Chromatica needs JavaScript and WebGL.</p></noscript>
 
 <script src="vendor/three.min.js"></script>
@@ -251,6 +328,19 @@
 <script src="src/09d-bell.js"></script>
 <script src="src/09d-side.js"></script>
 <script src="src/09e-keepsakes.js"></script>
+<script src="src/09e-waystars.js"></script>
+<script src="src/09f-atlas.js"></script>
+<script src="src/09g-harbours.js"></script>
+<script src="src/09h-lanterns.js"></script>
+<script src="src/09i-duets.js"></script>
+<script src="src/09j-garden.js"></script>
+<script src="lab/ferry/story.js"></script>
+<script src="lab/ferry/lake.js"></script>
+<script src="lab/ferry/ferry.js"></script>
+<script src="src/09k-nightjar-data.js"></script>
+<script src="src/09k-nightjar.js"></script>
+<script src="src/09l-wake.js"></script>
+<script src="src/09m-channel.js"></script>
 <script src="src/10-game.js"></script>
 <script src="src/11-main.js"></script>
 </body>

@@ -1,21 +1,35 @@
 {
   "blender": "5.3.1",
   "inputs": {
-    ".blender-pass/manifest.json": "385290b6a9889e6590830761d13495c531bf5c510cd9713f004c23d37d87aa2e",
+    ".blender-pass/manifest.json": "f3128b27740f4dac6d89c31cffbf91eb2ba013ab9edaa8f67485d35781a2e0dc",
     ".blender-pass/source/Suzu.blend": "22ac27880fe1417f7540ab97e960dd9d4bff1918754cf9cb0d7967d536bdbccd",
     "art/keepsakes/Chromatica-Keepsakes.blend": "700b0926c61e0ccc0548ea8390dbf6f387a45602a7b58a596f156c86310b76cd",
     "art/keepsakes/build_props.py": "b2f249e7d61226bfd1ef530646f06b75cd088e3a97653c7cc8486d196de36831",
     "art/keepsakes/export_props.py": "9eaf517ea98464d4071a3ac801c981ea785fc379f4f1e6e715a1e333e5209069",
-    "src/04-render.js": "24f19ee0fc19e4b10cb6234f847f8813a5382df9cf0c5162168d13503c58e883",
-    "src/05-world.js": "0a2b01ee566bcfb85834432a3e8d1d17be618c32e31fd1fe748f92f741c1ab48",
-    "src/06-fx.js": "b0b8a2ea176d9b15b3b974c62ebef14981d5d91154803f050fd5132b1afd11c3",
-    "src/07-spirits.js": "6428675698ba0e3cd82bff8bcc24f0a8b9420137347dc8afb366976523e3ef49",
-    "src/08-player.js": "595557bb34b80b24e683fa0ddd1711d9fdccbdd51bed7d8f68584baef9125dff",
-    "src/09b-story.js": "2aeee4f8da4a4f5e78bcc980b6b93e6cfcc5afd2c8a57226a4977d064f1dd087",
-    "src/09c-quest.js": "648967bb9222c2139384faa4b1a04a61bff47cf2452ce55dbeb57b590c024a15",
+    "art/lanternwake/Lanternwake-Props.blend": "3257cca9dae74f0a648ada65c808d3182fa750cdb6cbbf048b8ff725fe3e5a8b",
+    "art/lanternwake/build_props.py": "050bbf28ad4554572a6c3addadc52e8d177e8b2a09bc2efc9e3d34eaac1d7161",
+    "art/lanternwake/export_props.py": "70056df2cfb2698626658ca81b87ac246c9a2cff56bab812d9cb9af94298d872",
+    "art/nightjar/Chromatica-Nightjar.blend": "0ab46f8674d26f2cf45a0de156fc2484b9ced96f553bdbb24a7349af8fd44a25",
+    "art/nightjar/export.py": "9ca2528d186bd78e9c4438c3f564abc43e9d0bb1562c51ed408b7a74d18d21b5",
+    "art/nightjar/nightjar.py": "2ae80171543e04b0846897d2b5446567ceb23bb5f395eefda06db77690102cbc",
+    "src/04-render.js": "cdcab7194a26cc37dc89cef44329e3583f6e2a76a29cbec67ce9799889cf147f",
+    "src/05-world.js": "c1636fbc9869543f416333ee44c4b2f861f0905b1be93d7224e71949b1aa9952",
+    "src/06-fx.js": "f66039c510da85d416f05faeef30b3d488adc6efc889039501cdab2b68ce2bfb",
+    "src/07-spirits.js": "3cde79f0705cd2585612596973de591a313169285b129723c3c8735a6d548934",
+    "src/08-player.js": "092efbd5e630099fe10318e5a02908b4f2b076081e533dea1f9b1be339338990",
+    "src/09b-story.js": "0eec943c38637d246b353ac7c808f198062ccf64b484db203afe825f69812030",
+    "src/09c-quest.js": "7328d0d873128b30c2d416d738b4f40696747385c359eefb91585de3070dc620",
     "src/09d-bell.js": "2079a497e653518ac5ae5ee2af895cc646a28d4b6faea0be000e9d46ee61a316",
-    "src/09d-side.js": "0f54622ce77afa2b04f0f9bfa3b9a3009795eed39af06a7978056637ae75e8ff",
-    "src/09e-keepsakes.js": "053b9171db0cf8be0490cf9d9eba0381c2483853414e2bdf6b9cf645ceb22e69"
+    "src/09d-side.js": "ffe9d92974dca21047fdddf9f761cd7ab7b5901237329cb6430e39d33c05731f",
+    "src/09e-keepsakes.js": "053b9171db0cf8be0490cf9d9eba0381c2483853414e2bdf6b9cf645ceb22e69",
+    "src/09e-waystars.js": "830b7697d1048e97cf841c8531c3ec4d76e6a315b1fc25be4e90c18f49f360e5",
+    "src/09f-atlas.js": "4b1f8916c91c3e0ff0ba83e0f43641c9e23ef6e73d8e6dbdf6b5116ef692fc8b",
+    "src/09g-harbours.js": "03fe97e81b356a6d7d513d219b8685bd775b33c288a0dc1baa92965998653190",
+    "src/09h-lanterns.js": "f0b7dfb32b0b5d6ca20028e6f2f4599c1fe0b6f20675a89c0d0c2764ec42a406",
+    "src/09k-nightjar-data.js": "6aa7eb691789e341b66cae4fd99a4d6f14540978cddf5ed9662761ac5b4af0da",
+    "src/09k-nightjar.js": "0fc940a7695b421d012edc0adc4e8335f7bb89db44e189be90d93da4e2181b2c",
+    "src/09l-wake.js": "e4a77d039375651431d2406ffa46ceaa358ac6b4888d55347c249f5f45feb9b9",
+    "src/09m-channel.js": "eb64b528c09006c2a99cf6d03b66a73a0904acd75a03227fff3ead87610d86e7"
   },
   "opened": {
     ".blender-pass/source/Suzu.blend": {
@@ -27,6 +41,21 @@
       "mesh_objects": 12,
       "triangles": 3856,
       "vertices": 2278
+    },
+    "art/lanternwake/Lanternwake-Props.blend": {
+      "mesh_objects": 40,
+      "triangles": 71253,
+      "vertices": 212976
+    },
+    "art/nightjar/Chromatica-Nightjar.blend": {
+      "animation": {
+        "end": 120,
+        "fps": 24.0,
+        "start": 1
+      },
+      "mesh_objects": 23,
+      "triangles": 15744,
+      "vertices": 11371
     }
   },
   "schema": 1

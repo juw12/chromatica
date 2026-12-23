@@ -1,5 +1,5 @@
 /* One coherent build at a time. Never reclaim another project’s cache on a shared origin. */
-const CACHE = 'chromatica-18';
+const CACHE = 'chromatica-26';
 const SHELL = [
   './',
   'index.html',
@@ -21,6 +21,24 @@ const SHELL = [
   'src/09d-bell.js',
   'src/09d-side.js',
   'src/09e-keepsakes.js',
+  'src/09e-waystars.js',
+  'src/09f-atlas.js',
+  'src/09g-harbours.js',
+  'src/09h-lanterns.js',
+  'src/09i-duets.js',
+  'src/09j-garden.js',
+  'lab/ferry/story.js',
+  'lab/ferry/lake.js',
+  'lab/ferry/ferry.js',
+  'css/atlas.css',
+  'css/wake.css',
+  'docs/media/prism-hero.jpg',
+  'docs/media/prism-pocket.jpg',
+  'lab/ferry/ferry.css',
+  'src/09k-nightjar-data.js',
+  'src/09k-nightjar.js',
+  'src/09l-wake.js',
+  'src/09m-channel.js',
   'src/10-game.js',
   'src/11-main.js',
   'fonts/Unbounded.woff2',

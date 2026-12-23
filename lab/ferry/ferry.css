@@ -1,0 +1,248 @@
+/* The lake is a stage. Keep text on the dark quay, with the sky open above the boat. */
+#ferry {
+  --f-paper: #fff5df;
+  --f-muted: #b7cade;
+  --f-deep: #071126;
+  --f-light: #ffce87;
+  --f-font: Unbounded, sans-serif;
+  --f-margin: clamp(28px, 5.5vw, 112px);
+  position: fixed;
+  inset: 0;
+  z-index: 35;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  color: var(--f-paper);
+  background: var(--f-deep);
+  text-align: left;
+  line-height: 1.45;
+  font-family: Figtree, sans-serif;
+  font-size: 17px;
+  overflow: hidden;
+  isolation: isolate;
+  touch-action: manipulation;
+  user-select: none;
+}
+#ferry[hidden], #ferry [hidden] {display:none !important}
+#ferry *, #ferry *::after, #ferry *::before {box-sizing:border-box}
+#ferry p, #ferry h1 {margin:0; text-transform:none}
+#ferry button {
+  min-height: 48px;
+  height: auto;
+  min-width: 48px;
+  padding: 0;
+  border: 0;
+  border-radius: 2px;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  letter-spacing: normal;
+  text-transform: none;
+  appearance: none;
+  cursor: pointer;
+  background: transparent;
+  -webkit-tap-highlight-color: transparent;
+}
+#ferry button:focus-visible {outline:3px solid var(--f-light);outline-offset:3px}
+#ferry .fy-top {
+  grid-row: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: max(22px, env(safe-area-inset-top)) var(--f-margin) 10px;
+  position: relative;
+  z-index: 2;
+}
+#ferry .fy-brand {display:flex;gap:13px;align-items:center;font:500 13px var(--f-font);letter-spacing:.24em}
+#ferry .fy-brand svg {width:30px;height:30px;flex-shrink:0;color:var(--f-light)}
+#ferry .fy-tools {display:flex;align-items:center;gap:7px}
+#ferry .fy-tools button {
+  font-size: 14px;
+  font-weight: 650;
+  display: inline-flex;
+  gap: 9px;
+  padding: 0 10px;
+  background: #071126c7;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #ffffff43;
+}
+#ferry .fy-tools button:hover {border-color:var(--f-light);color:var(--f-light)}
+#ferry svg {width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+#ferry .fy-land {
+  position: absolute;
+  inset: 0 0 0 33%;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+#ferry .fy-land::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to right, var(--f-deep), #071126e6 8%, transparent 33%);
+}
+#ferry .fy-scene {position:absolute;inset:0;width:100%;height:100%;display:block}
+#ferry .fy-boat {
+  position: absolute;
+  left: 54%;
+  top: 81%;
+  transform: translate(-50%, -77%);
+  width: min(35%, 41vh);
+  transition: left 1.05s ease-in-out, top 1.05s ease-in-out, width .75s ease;
+}
+#ferry .fy-boat canvas {display:block;width:100%;height:auto;animation:ferry-rock 5s ease-in-out infinite;transform-origin:50% 78%}
+@keyframes ferry-rock {0%,100% {transform:rotate(-1deg) translateY(-1%)}50% {transform:rotate(1.3deg) translateY(.6%)}}
+#ferry .fy-quay {
+  position: relative;
+  z-index: 1;
+  grid-row: 2;
+  width: 47%;
+  padding: 8px 18px max(3.5vh, 24px) var(--f-margin);
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #7085a0 #071126;
+  scroll-padding: 12px;
+}
+#ferry .fy-chapter {margin:auto 0;max-width:548px;padding:14px 0}
+#ferry .fy-kicker {
+  font-family: var(--f-font);
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--f-light);
+  letter-spacing: .15em;
+  text-transform: uppercase;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-weight: 500;
+}
+#ferry .fy-kicker::before {content:'';width:24px;height:1px;background:currentColor;flex-shrink:0}
+#ferry h1 {
+  font-family: var(--f-font);
+  letter-spacing: -.045em;
+  color: var(--f-paper);
+  line-height: 1.1;
+  font-weight: 440;
+  font-size: clamp(32px, 3.65vw, 60px);
+  margin: 16px 0 18px;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+#ferry[data-step="pier"] h1 {font-size:clamp(42px, 5vw, 80px);max-width:9em}
+#ferry .fy-copy {color:#ecf1fc;font-size:clamp(17px, 1.49vw, 22px);max-width:36ch;line-height:1.43}
+#ferry .fy-extra {color:var(--f-light);margin:14px 0 0;max-width:44ch;line-height:1.43}
+#ferry .fy-actions {display:grid;margin:clamp(22px, 3.8vh, 38px) 4px 0 0;gap:9px;max-width:455px}
+#ferry .fy-choice {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  border: 1px solid #9ebee357;
+  padding: 13px 17px;
+  min-height: 55px;
+  line-height: 1.3;
+  background: #081a33cc;
+  transition: border-color .2s, background-color .2s;
+}
+#ferry .fy-choice:hover, #ferry .fy-choice:focus-visible {border-color:var(--tint, var(--f-light));background:#142c4c}
+#ferry .fy-choice span {flex:1}
+#ferry .fy-choice .fy-named {font-size:19px;font-weight:600}
+#ferry .fy-choice small {display:block;color:var(--f-muted);font-size:14px;line-height:1.4;font-weight:450;margin-top:2px}
+#ferry .fy-choice .fy-chevron {color:var(--tint, var(--f-light));margin-left:auto;width:18px}
+#ferry .fy-choice .fy-sigil {color:var(--tint);width:28px;height:28px}
+#ferry .fy-choice.fy-go {background:var(--f-light);border-color:var(--f-light);color:#071125;font-weight:660}
+@media (hover:hover) {
+#ferry .fy-choice.fy-go:hover {background:var(--f-paper)}
+}
+#ferry .fy-go .fy-chevron {color:#071125}
+#ferry .fy-note {margin-top:20px;font-size:14px;line-height:1.45;color:var(--f-muted)}
+#ferry .fy-note:empty {display:none}
+#ferry .fy-note button {text-decoration:underline;text-underline-offset:4px;color:var(--f-light);margin-left:8px}
+#ferry .fy-navlights button {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  border: 1px solid var(--f-light);
+  background: #0b1932;
+  box-shadow: 0 0 0 5px #fff5d328, 0 8px 24px #0007;
+  color: var(--f-light);
+  font: 550 16px var(--f-font);
+  transform: translate(-50%, -50%);
+  pointer-events: auto;
+  z-index: 1;
+}
+#ferry .fy-navlights button:hover {background:#1a365c;box-shadow:0 0 0 7px #ffdfae4d}
+#ferry .fy-navlights button[data-visited="true"] {background:var(--f-light);color:#071126;border-color:#071126}
+#ferry .fy-navlights button::after {content:'';position:absolute;width:19px;height:5px;bottom:-11px;background:var(--f-light);opacity:.7;border-radius:100%;animation:ferry-wake 2s ease-in-out infinite alternate}
+@keyframes ferry-wake {to {transform:scaleX(1.55);opacity:.34}}
+#ferry .fy-card {width:100%;max-width:360px;height:auto;display:block;user-select:auto;-webkit-touch-callout:default;border:1px solid #fbd3a94a;margin-top:16px}
+#ferry[data-step="card"] h1 {font-size:28px}
+#ferry[data-step="card"] .fy-actions {margin-top:14px}
+#ferry[data-step="sail"] .fy-boat {width:min(22%, 25vh)}
+#ferry[data-step="memory"] .fy-choice {font-size:16px}
+#ferry[data-step="memory"] h1 {font-size:clamp(30px,3vw,48px)}
+#ferry[data-step="memory"] .fy-copy {font-size:18px}
+#ferry.fy-still *, #ferry.fy-still *::after {animation:none !important;transition:none !important}
+@media (prefers-reduced-motion: reduce) {
+  #ferry *, #ferry *::after {animation:none !important;transition:none !important}
+}
+@media (max-height:660px) and (min-width:761px) {
+  #ferry .fy-top {padding-top:8px;padding-bottom:0}
+  #ferry .fy-actions {margin-top:14px;gap:6px}
+  #ferry .fy-note {margin-top:12px}
+  #ferry .fy-choice {padding:8px 12px;min-height:48px}
+  #ferry h1 {margin:8px 0 10px}
+  #ferry[data-step="pier"] h1 {font-size:42px}
+  #ferry .fy-copy {font-size:17px}
+}
+@media (max-width:760px), (max-aspect-ratio: 4/5) {
+  #ferry {--f-margin:clamp(16px,5.7vw,42px);display:block;overflow-y:auto;scroll-padding-top:68px}
+  #ferry .fy-top {padding: max(8px,env(safe-area-inset-top)) var(--f-margin) 0;position:absolute;left:0;right:0;top:0}
+  #ferry .fy-brand {font-size:12px;gap:7px;letter-spacing:.11em}
+  #ferry .fy-brand svg {width:25px;height:25px}
+  #ferry .fy-land {position:relative;inset:auto;height:clamp(244px,40svh,475px)}
+  #ferry .fy-land::after {background:linear-gradient(to bottom,#071126a9,transparent 21%,transparent 79%,var(--f-deep) 100%)}
+  #ferry .fy-boat {width:min(38%, 19svh);top:83%}
+  #ferry .fy-quay {width:100%;padding:0 var(--f-margin) max(24px,env(safe-area-inset-bottom));overflow:visible}
+  #ferry .fy-chapter {width:100%;max-width:530px;margin:0 auto;padding:0}
+  #ferry .fy-actions {max-width:100%;margin:18px 0 0;gap:8px}
+  #ferry h1, #ferry[data-step="pier"] h1, #ferry[data-step="memory"] h1 {font-size:clamp(26px, 7.6vw, 44px);margin:10px 0 12px;max-width:100%}
+  #ferry .fy-copy, #ferry[data-step="memory"] .fy-copy {font-size:17px;max-width:43ch}
+  #ferry .fy-extra {font-size:16px;margin-top:10px}
+  #ferry .fy-kicker {font-size:12px;gap:8px;letter-spacing:.12em}
+  #ferry .fy-choice {min-height:50px;font-size:16px;padding:10px 12px;gap:12px}
+  #ferry .fy-choice .fy-named {font-size:17px}
+  #ferry .fy-choice small {font-size:13px}
+  #ferry .fy-note {margin-top:14px}
+  #ferry .fy-tools {gap:6px}
+  #ferry .fy-tools button {min-width:48px;min-height:48px;font-size:13px;padding:0 6px}
+  #ferry .fy-navlights button {width:48px;height:48px}
+  #ferry[data-step="sail"] .fy-boat {width:min(22%, 12svh)}
+  #ferry[data-step="card"] .fy-land {display:none}
+  #ferry[data-step="card"] .fy-quay {padding-top:76px}
+  #ferry[data-step="card"] .fy-card {max-width:290px;margin-inline:auto}
+}
+@media (orientation:landscape) and (max-height:520px) {
+  #ferry {display:grid;grid-template-rows:auto minmax(0,1fr);overflow:hidden;--f-margin:20px}
+  #ferry .fy-top {position:relative;padding-top:4px}
+  #ferry .fy-brand {font-size:12px}
+  #ferry .fy-land {display:block;position:absolute;inset:0 0 0 39%;height:auto}
+  #ferry .fy-land::after {background:linear-gradient(to right,#071126,transparent 36%)}
+  #ferry .fy-quay {padding:8px 10px 18px var(--f-margin);width:51%;overflow-y:auto}
+  #ferry .fy-actions {margin-top:10px}
+  #ferry .fy-choice {padding:8px;min-height:48px}
+  #ferry h1, #ferry[data-step="pier"] h1, #ferry[data-step="memory"] h1 {font-size:26px}
+  #ferry .fy-copy, #ferry[data-step="memory"] .fy-copy {font-size:16px}
+  #ferry[data-step="card"] .fy-land {display:block}
+  #ferry[data-step="card"] .fy-quay {padding-top:0}
+}
+@media (max-width:389px) {
+  #ferry .fy-top {padding-inline:12px}
+  #ferry .fy-tools {gap:4px}
+  #ferry:not([data-step="pier"]) .fy-brand svg {display:none}
+  #ferry .fy-brand {letter-spacing:.065em}
+}

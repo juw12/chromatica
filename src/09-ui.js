@@ -9,6 +9,7 @@
 
   UI.applyText = () => {
     document.documentElement.lang = CH.lang();
+    CH.Save.notify(CH.Save.notice);
     document.querySelectorAll('[data-t]').forEach((el) => {
       el.textContent = CH.t(el.getAttribute('data-t'));
     });
@@ -27,6 +28,7 @@
       const keep = !!(opts.keep && opts.keep.includes(s.id));
       s.classList.toggle('on', s.id === id || keep);
     });
+    if (UI.current === 's-title' && id !== 's-title') CH.Nightjar.closeTitle();
     UI.current = id;
     if (!opts.noFocus) {
       const scr = $(id);
@@ -41,6 +43,10 @@
 
   let toastTimer = 0;
   UI.toast = (text, ms) => {
+    if ($('s-intro').classList.contains('on')) {
+      CH.Quest.say(text, ms);
+      return;
+    }
     const el = $('h-toast');
     el.textContent = text;
     el.classList.toggle('long', text.length > 34);
@@ -64,6 +70,8 @@
     $('b-continue').hidden = !d.started;
     $('continue-meta').textContent = d.started ? CH.t('awakeCount', { n: CH.Save.restoredCount() }) : '';
     $('b-aura').hidden = !d.aura;
+    $('atlas-count').textContent = CH.Atlas.earned() + ' / 12';
+    CH.Wake.title();
   };
 
   /* ---------- exploring HUD ---------- */
@@ -92,9 +100,11 @@
       const el = $('h-prompt');
       el.hidden = !v;
       if (v) {
-        const k = CH.Player.device === 'pad' ? CH.t('padInteract') : CH.Player.device === 'touch' ? '' : CH.t('keyInteract');
-        el.innerHTML = (s.prompt.action && k ? '<kbd>' + k + '</kbd>' : '') + '<span></span>';
+        const k = CH.t({ pad: 'padInteract', touch: 'tapInteract' }[CH.Player.device] || 'keyInteract');
+        el.innerHTML = (s.prompt.action ? '<kbd>' + k + '</kbd>' : '') + '<span></span>';
         el.querySelector('span').textContent = v;
+        // On a phone this is the button itself, so it looks like one.
+        el.classList.toggle('tap', CH.Player.device === 'touch' && !!s.prompt.action);
       }
     });
     set('touch', CH.Player.device === 'touch', (v) => ($('h-touch').hidden = !v));
@@ -151,11 +161,11 @@
       el.setAttribute('aria-label', el.title + ': ' + g.text);
       $('h-dest').textContent = g.text;
       $('h-orient').textContent = shortcut;
-      $('h-orient').hidden = !shortcut;
     }
     const dx = g.x - player.pos.x;
     const dz = g.z - player.pos.z;
-    const dist = g.wheel ? '' : Math.round(Math.hypot(dx, dz)) + ' m';
+    const rest = g.then ? Math.hypot(g.then.x - g.x, g.then.z - g.z) : 0;
+    const dist = g.wheel ? '' : Math.round(Math.hypot(dx, dz) + rest) + ' m';
     if (lastHud.dist !== dist) {
       lastHud.dist = dist;
       $('h-distance').textContent = dist;
@@ -164,6 +174,14 @@
     if (lastHud.bearing !== angle) {
       lastHud.bearing = angle;
       el.querySelector('svg').style.transform = 'rotate(' + angle + 'deg)';
+    }
+    // The key only turns you towards the goal, so it is offered while there is something to turn to.
+    const off = Math.abs(((angle % 360) + 540) % 360 - 180);
+    const turn = !shortcut ? '' : g.wheel ? 'map' : off > (lastHud.turn ? 15 : 35) ? 'turn' : '';
+    if (lastHud.turn !== turn) {
+      lastHud.turn = turn;
+      $('h-orient').hidden = !turn;
+      $('h-turn').hidden = turn !== 'turn';
     }
   };
 
@@ -292,6 +310,8 @@
     card.style.animation = 'none';
     void card.offsetWidth;
     card.style.animation = '';
+    // Do not print an outgoing hint across the new region's name.
+    $('h-toast').classList.remove('on');
     $('s-intro').classList.add('on');
     clearTimeout(UI.introTimer);
     UI.introTimer = setTimeout(() => $('s-intro').classList.remove('on'), 3300);
@@ -487,6 +507,7 @@
       Promise.all([document.fonts.load('300 112px Unbounded'), document.fonts.load('400 38px Figtree')]).then(draw, draw);
     } else draw();
     $('au-note').textContent = '';
+    $('b-ferry').hidden = !CH.Save.data.finale;
     if (CH.Side) CH.Side.fitButtons();
     UI.show('s-aura');
     $('s-aura').scrollTop = 0;
@@ -527,22 +548,26 @@
 
   /* ---------- keyboard and gamepad menu navigation ---------- */
   const focusables = () => {
-    const scr = $(UI.current) || document.querySelector('#ui .screen.on:not(.hud):not(.card-screen)');
-    if (!scr) return [];
-    return Array.from(scr.querySelectorAll('button, input, summary')).filter((el) => !el.hidden && !el.disabled && el.offsetParent !== null);
+    // The previous panel stays visible below a confirmation. Only the top panel owns focus.
+    const scr = $(UI.current);
+    if (!scr || !scr.classList.contains('on')) return [];
+    return Array.from(scr.querySelectorAll('button, input, summary')).filter((el) => !el.hidden && !el.disabled && el.tabIndex >= 0 && el.offsetParent !== null);
   };
-  UI.nav = (dir) => {
-    const els = focusables();
+  UI.nav = (dir, sideways = false) => {
+    // The Atlas tabs are one stop for up and down. Left and right along them turn the page at once.
+    const turning = sideways && document.activeElement?.dataset.atlas;
+    const els = focusables().filter((el) => turning ? el.dataset.atlas : !el.dataset.atlas || el.getAttribute('aria-pressed') === 'true');
     if (!els.length) return;
     let i = els.indexOf(document.activeElement);
     if (i < 0) i = 0;
     else i = (i + dir + els.length) % els.length;
+    if (turning) els[i].click();
     els[i].focus({ preventScroll: false });
     CH.Audio.ui('move');
   };
   UI.activate = () => {
     const el = document.activeElement;
-    if (el && (el.tagName === 'BUTTON' || el.tagName === 'SUMMARY')) el.click();
+    if (el && ['BUTTON', 'SUMMARY'].includes(el.tagName) && $(UI.current)?.contains(el) && !el.disabled && el.offsetParent !== null) el.click();
   };
   UI.padMenu = (p) => {
     if (UI.current === 's-hud' || CH.Game.state === 'explore') return;
@@ -554,7 +579,7 @@
         if (el && el.type === 'range') {
           el.value = U.clamp(+el.value + (p.left ? -10 : 10), 0, 100);
           el.dispatchEvent(new Event('input'));
-        } else UI.nav(p.left ? -1 : 1);
+        } else UI.nav(p.left ? -1 : 1, true);
       }
     }
     if (p.a && UI.current === 's-reflect' && !$('rf-answers').childElementCount) $('s-reflect').click();
@@ -562,7 +587,9 @@
     if (p.b) CH.Game.back();
   };
   document.addEventListener('keydown', (e) => {
-    if (CH.Game.state === 'explore') return;
+    if (CH.Game.state === 'explore' || e.defaultPrevented) return;
+    if (e.repeat && (e.code === 'Escape' || e.code === 'Backspace')) return;
+    if (e.target.closest?.('input.duet-entry') && e.code !== 'Escape') return;
     if (e.code === 'ArrowDown') {
       if (document.activeElement && document.activeElement.type === 'range') return;
       UI.nav(1);
@@ -570,6 +597,9 @@
     } else if (e.code === 'ArrowUp') {
       if (document.activeElement && document.activeElement.type === 'range') return;
       UI.nav(-1);
+      e.preventDefault();
+    } else if ((e.code === 'ArrowLeft' || e.code === 'ArrowRight') && document.activeElement?.dataset.atlas) {
+      UI.nav(e.code === 'ArrowLeft' ? -1 : 1, true);
       e.preventDefault();
     } else if (e.code === 'Escape' || e.code === 'Backspace') {
       if (e.target && e.target.tagName === 'INPUT' && e.code === 'Backspace') return;

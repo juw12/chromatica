@@ -1,6 +1,102 @@
 {
   "releases": [
     {
+      "version": "4.0.0",
+      "date": "2026-12-23",
+      "title": "Lanternwake",
+      "changes": [
+        "Sail Nightjar across four crossings, from the title or during a journey. Hold the diamond in the band to light an arch, ring as it glows for an echo, and hang each harbour's bell on her forestay. Nothing in the story depends on your score.",
+        "Four harbours with letters, neighbours and a promise only you can make, twelve Waystars beyond the bridges, My Atlas (T) for everything you have found, and a private Pocket Garden for real life.",
+        "The first walk leads you. Three notes along the Ray bridge end at the boat, you can board from anywhere beside her, and the marker at the top always names the next step, how far it is and which way.",
+        "You slide along deep water instead of stopping dead, and it says why you can't go further. The arrow stays on dry ground. Every page has a visible way out, and pressing next to a page closes it.",
+        "Everything in 3.9 is here too: the twelve keepsakes, the nine voices beyond the shrines, and towers you climb one lit step at a time. Your saved journey continues."
+      ]
+    },
+    {
+      "version": "4.0.0-preview.8",
+      "date": "2026-12-22",
+      "title": "Lanternwake · one journey",
+      "changes": [
+        "Everything in 3.9 is here too: the twelve keepsakes, the nine voices beyond the shrines, the new names and towers you climb one lit step at a time.",
+        "One guide now: the pill at the top names the next step, how far it is and which way. Press R or RB, or tap it, to face it.",
+        "The walk begins on the Ray boardwalk, beside Starwell and Nightjar. The trail then points to the road you chose."
+      ]
+    },
+    {
+      "version": "4.0.0-preview.7",
+      "date": "2026-12-21",
+      "title": "Lanternwake · harbours and currents",
+      "changes": [
+        "Each crossing has its own skyline and a moment at the halfway arch: sky lanterns over Starwell, kiln fire at Kilnwick, Windmere's great kite and Thornwake's floating orchard.",
+        "Currents push the skiff on three routes; a warning comes first and chevrons on the water show which way. A miss says which side and how far, and the gate lights the water while you are lined up.",
+        "A missed bell names the arches that cost it and the habit behind them, and Practise from arch N replays just that stretch without touching records. Every route chip shows your best, gold bells carry a halo and a star, and all four crossings load before you sail.",
+        "Steering traces the same line at 30 and 144 frames a second. Clicking fast through a conversation no longer brings back the previous line and its choices. Sailing records and bells from preview.6 carry over."
+      ]
+    },
+    {
+      "version": "4.0.0-preview.6",
+      "date": "2026-12-21",
+      "title": "Lanternwake · take the helm",
+      "changes": [
+        "Sail Nightjar from the title, the Atlas viewer or a story crossing. Steer through four passages and ring for echoes; no score is needed to travel.",
+        "Earn a bell for each harbour. Light every gate and echo at half or more for gold rims. Local sailing records are separate from story choices.",
+        "Find the three notes on the Ray boardwalk. In the Journal, follow a story road to the next stone, Lens puzzle or spirit."
+      ]
+    },
+    {
+      "version": "4.0.0-preview.5",
+      "date": "2026-12-21",
+      "title": "Nightjar · the lantern skiff",
+      "changes": [
+        "Board the Nightjar on the four harbour routes. Skip the five-second crossing or keep instant travel with reduced motion.",
+        "Inspect the Blender-built skiff from My Atlas → Harbours. Its star and pennant show your two colours. Each answered letter lights a cabin lantern.",
+        "The keeper’s bell uses the sculpted casting on its original swing."
+      ]
+    },
+    {
+      "version": "4.0.0-preview.4",
+      "date": "2026-12-21",
+      "title": "PC playtest · Keep your place",
+      "changes": [
+        "A local checkpoint now offers recovery if the latest journey cannot be read. Full reset clears the checkpoint.",
+        "Losing an active controller pauses exploration. A blocked Gamepad API no longer interrupts keyboard play.",
+        "The right bumper opens the Journal, and Escape no longer immediately reopens the pause menu.",
+        "The Windows playtest adds an offline player, fullscreen and a quick save. Its local profile is separate from the browser."
+      ]
+    },
+    {
+      "version": "4.0.0-preview.3",
+      "date": "2026-12-21",
+      "title": "The Pocket Garden",
+      "changes": [
+        "Carry a real-life practice home from a Waystar or choose any colour from My Atlas → Growth.",
+        "Save a pocket card. Check in privately, including no change, hard days and rest. Grow a flower at Starwell.",
+        "Reflect on the last seven days, export or erase your garden. It never scores your Aura or affects your story."
+      ]
+    },
+    {
+      "version": "4.0.0-preview.2",
+      "date": "2026-12-21",
+      "title": "Hidden Harbours",
+      "changes": [
+        "Take the turn off the Ray bridge to Starwell. Sail to Kilnwick, Windmere and Thornwake.",
+        "Hear two neighbours in each town. Your promise changes its skyline, your bond and The Last Ferry.",
+        "Your two colours shape the monument at Starwell. Friends can compare their colours, save a duet card and light the harbour together.",
+        "No account, no uploads and no compatibility score."
+      ]
+    },
+    {
+      "version": "4.0.0-preview.1",
+      "date": "2026-12-21",
+      "title": "The Living Atlas · exploration preview",
+      "changes": [
+        "Twelve Waystars on the shores, with a choice and a consequence at each.",
+        "My Atlas: follow a star, read your choices and test a different answer without changing your story.",
+        "Twelve achievements and a wearable orbit of lights. Earned achievements carry over to the next journey.",
+        "The Last Ferry follows the Aura. Take Cinder, Kestrel or Briar home to one of six endings."
+      ]
+    },
+    {
       "version": "3.9.0",
       "date": "2026-12-22",
       "title": "What Remains",

@@ -74,6 +74,11 @@
   }
   /* one panel for every voice: speaker, words typed in, then choices */
   CH.UI.panel = (o) => {
+    // Each panel owns its reveal. A reveal still pending from the panel before (typing ends
+    // 350 ms before its choices appear) must not stop this one typing or bring back old choices.
+    const token = (CH.UI.panelToken || 0) + 1;
+    CH.UI.panelToken = token;
+    clearTimeout(CH.UI.choiceTimer);
     CH.UI.show('s-reflect', { noFocus: true });
     $('rf-glyph').innerHTML = o.glyph ? CH.glyph(o.glyph) : '';
     $('rf-name').textContent = o.speaker;
@@ -109,7 +114,7 @@
     const words = o.text.split(' ');
     let i = 0;
     const showChoices = () => {
-      if (!active || ready) return;
+      if (CH.UI.panelToken !== token || !active || ready) return;
       ready = true;
       clearTimeout(hold);
       clearInterval(CH.UI.typeTimer);
@@ -147,7 +152,7 @@
     CH.UI.typeTimer = setInterval(() => {
       if (i >= words.length) {
         clearInterval(CH.UI.typeTimer);
-        hold = setTimeout(showChoices, 350);
+        hold = CH.UI.choiceTimer = setTimeout(showChoices, 350);
         return;
       }
       el.textContent += (i ? ' ' : '') + words[i++];
@@ -222,6 +227,7 @@
       });
     const step = (n) => {
       const list = K.CHAPTERS.prism;
+      // A power loss can leave the final answer saved before the completion flag.
       if (n < 0 || n >= list.length) {
         CH.Save.data.prologue = true;
         CH.Save.save();

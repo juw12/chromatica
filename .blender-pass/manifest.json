@@ -8,6 +8,24 @@
       "source": ".blender-pass/source/Suzu.blend"
     },
     {
+      "animation": {
+        "end": 120,
+        "fps": 24,
+        "start": 1
+      },
+      "products": [
+        "src/09k-nightjar-data.js"
+      ],
+      "source": "art/nightjar/Chromatica-Nightjar.blend"
+    },
+    {
+      "products": [
+        "src/09l-wake.js",
+        "src/09m-channel.js"
+      ],
+      "source": "art/lanternwake/Lanternwake-Props.blend"
+    },
+    {
       "products": [
         "src/09e-keepsakes.js"
       ],
@@ -18,6 +36,10 @@
   "watch": [
     "art/keepsakes/build_props.py",
     "art/keepsakes/export_props.py",
+    "art/lanternwake/build_props.py",
+    "art/lanternwake/export_props.py",
+    "art/nightjar/export.py",
+    "art/nightjar/nightjar.py",
     "src/04-render.js",
     "src/05-world.js",
     "src/06-fx.js",
@@ -25,6 +47,11 @@
     "src/08-player.js",
     "src/09b-story.js",
     "src/09c-quest.js",
-    "src/09d-side.js"
+    "src/09d-side.js",
+    "src/09e-waystars.js",
+    "src/09f-atlas.js",
+    "src/09g-harbours.js",
+    "src/09h-lanterns.js",
+    "src/09k-nightjar.js"
   ]
 }

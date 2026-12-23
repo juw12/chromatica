@@ -47,7 +47,44 @@
   }
 
   let last = 0;
+  let lastPortrait = -Infinity;
+  let previousFrame = '';
+  CH.on('resize', () => { previousFrame = ''; });
   let lastRender = 0;
+
+  // A crowded device can take the graphics away from a running page. The world
+  // holds still until they are back; if they stay away, the player is told and
+  // can load the page again. three.js rebuilds its own buffers on return.
+  let lost = null;
+  function watchPicture(canvas) {
+    canvas.addEventListener('webglcontextlost', () => {
+      lost = { since: 0 };
+      if (CH.Game.state === 'explore') CH.Game.saveNow();
+      if (CH.Game.state === 'helm' && $('s-helm').dataset.state === 'playing') CH.Wake.back();
+    });
+    canvas.addEventListener('webglcontextrestored', () => {
+      lost = null;
+      last = 0;
+      previousFrame = '';
+      if ($('lost').hidden) return;
+      $('lost').hidden = true;
+      $('ui').inert = false;
+    });
+    $('b-lost').onclick = () => location.reload();
+  }
+  function waitForPicture(ts) {
+    last = 0;
+    lost.since = lost.since || ts;
+    const pad = CH.Player.pollPad();
+    if (!$('lost').hidden) {
+      if (pad.a) location.reload();
+    } else if (ts - lost.since > 1200) {
+      $('ui').inert = true;
+      $('lost').hidden = false;
+      $('b-lost').focus({ preventScroll: true });
+    }
+  }
+
   function frame(ts) {
     requestAnimationFrame(frame);
     if (document.hidden) {
@@ -56,8 +93,36 @@
     }
     const dt = last ? Math.min(0.12, Math.max(0.001, (ts - last) / 1000)) : 1 / 60;
     last = ts;
+    if (CH.Game.state === 'ferry') {
+      CH.Game.ferry?.pad(CH.Player.pollPad());
+      return;
+    }
+    if (lost) return waitForPicture(ts);
     CH.Audio.tick(dt);
-    const pad = CH.Player.pollPad();
+    const pad = CH.Player.pollPad(dt);
+    const previous = previousFrame;
+    previousFrame = CH.Game.state;
+    if (CH.Game.state === 'helm') {
+      // Poll input on every frame even when the water is at rest. Keep the
+      // last displayed image under Pause; repaint only for a viewport change.
+      const phase = $('s-helm').dataset.state;
+      const began = performance.now();
+      CH.Wake.tick(dt,pad);
+      if (CH.Game.state !== 'helm') return;
+      const next = $('s-helm').dataset.state;
+      if (next === 'playing' || phase !== next || previous !== 'helm' ||
+          (next !== 'paused' && ts-lastPortrait>=32)) {
+        lastPortrait=ts;
+        CH.R.render(CH.Nightjar.view);
+      }
+      // Main-thread cost of each sailing frame (input, HUD, scene and draw calls).
+      if (next === 'playing' && phase === 'playing') {
+        const cost = perf.helm || (perf.helm = []);
+        cost.push(performance.now()-began);
+        if (cost.length > 900) cost.shift();
+      }
+      return;
+    }
     if (pad.any && CH.Game.state === 'boot') CH.Game.begin();
     else {
       if (pad.start) {
@@ -65,6 +130,16 @@
         else if (CH.Game.state === 'paused') CH.Game.resume();
       }
       CH.UI.padMenu(pad);
+    }
+    // Keep controller navigation and music active, but do not redraw the hidden world under a static Atlas.
+    if (['atlas','boot','helm'].includes(CH.Game.state)) return;
+    if (CH.Game.state === 'title') {
+      if (previous !== 'title' || ts-lastPortrait>=32) {
+        const elapsed = previous === 'title' ? Math.min(.08,(ts-lastPortrait)/1000) : 0;
+        lastPortrait=ts;
+        CH.R.render(CH.Nightjar.title(elapsed));
+      }
+      return;
     }
     CH.G.uTime.value += dt;
     const beat = CH.Audio.song ? CH.Audio.beat() : CH.G.uTime.value * 1.4;
@@ -77,11 +152,10 @@
     const steps = CH.Game.state === 'explore' ? Math.ceil(dt / 0.0334) : 1;
     for (let i = 0; i < steps; i++) CH.Game.update(dt / steps);
     const t1 = performance.now();
-    const state = CH.Game.state;
-    const menus = ['paused', 'map', 'journal', 'mirror', 'settings', 'about', 'aura'];
-    const interval = menus.includes(state) ? 80 : state === 'boot' || state === 'title' ? 32 : 0;
-    if (ts - lastRender >= interval) {
-      CH.R.render();
+    // Menus cover a world at rest: a dozen frames a second is enough behind them.
+    const resting = ['paused', 'map', 'journal', 'mirror', 'settings', 'about', 'aura'].includes(CH.Game.state);
+    if (!resting || ts - lastRender >= 80) {
+      CH.R.render(CH.Nightjar.view);
       lastRender = ts;
     }
     const t2 = performance.now();
@@ -95,10 +169,25 @@
   }
 
   function boot() {
+    // Validate saved choices against the loaded colour catalogue before creating the world.
+    CH.Save.load();
     const status = $('boot-status');
     if (!window.THREE || !CH.R.init($('gl'))) {
+      // This chapter runs on a 2D canvas with its own save, even without the 3D renderer.
+      CH.UI.applyText();
+      const start = $('b-begin');
       status.textContent = CH.t('noWebgl');
-      $('b-begin').disabled = true;
+      start.textContent = CH.t('ferryOnly');
+      start.onclick = () => {
+        $('ui').inert = true;
+        CH.Ferry.open($('ferry'), {
+          muted: CH.flags.mute,
+          onClose() {
+            $('ui').inert = false;
+            start.focus({ preventScroll: true });
+          },
+        });
+      };
       return;
     }
     CH.FX.init();
@@ -107,12 +196,19 @@
     CH.Story.build(CH.World.group);
     CH.Quest.build(CH.World.group);
     CH.Side.build(CH.World.group);
+    CH.Waystars.build(CH.World.group);
+    CH.Harbours.restore();
+    CH.Lanterns.build(CH.World.group);
     CH.Keepsakes.build(CH.World.group);
     CH.Player.init();
+    CH.Atlas.buildCrown();
+    CH.Atlas.bind();
+    CH.Atlas.check(false);
     CH.Player.initInput();
     CH.R.resize();
     CH.UI.applyText();
     CH.Game.bind();
+    watchPicture($('gl'));
     requestAnimationFrame(frame);
     window.addEventListener('keydown', (e) => {
       if (CH.Game.state === 'boot' && (e.code === 'Enter' || e.code === 'Space')) {
@@ -120,7 +216,7 @@
         CH.Game.begin();
       }
     });
-    if ('serviceWorker' in navigator && location.protocol.startsWith('http') && !CH.flags.test) {
+    if (!window.CH_VERSIONS && 'serviceWorker' in navigator && location.protocol.startsWith('http') && !CH.flags.test) {
       navigator.serviceWorker.register('sw.js').catch(() => {});
     }
     /* test hooks: only with ?test in the address */
