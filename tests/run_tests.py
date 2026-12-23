@@ -897,9 +897,19 @@ def browser_checks(quick, shots):
         ok = wait_for(page, "CH.Save.data.lenses.length === 1", 3000)
         q = page.evaluate("CH.debug.quest()")
         check("L1 the bridge you choose in the prologue gives your first Lens", ok and q["lenses"] == [bridge] and page.is_visible("#b-lens"), {"bridge": bridge, "lenses": q["lenses"]})
-        page.evaluate("CH.Game.tut = { step: 2, t: 0, chimed: true }; CH.Game.tutorialTick(0.016); CH.Game.tutorialTick(0.016)")
-        tut = page.inner_text("#h-tut")
-        page.evaluate("CH.Game.tut = null; CH.UI.tutorial(null)")
+        # On the Ray bridge the three notes have the floor. Away from it the chime is followed by the Lens.
+        lesson = """([x, z]) => {
+          const P = CH.Player.pos, was = P.clone();
+          P.set(x, P.y, z);
+          CH.Game.tut = { step: 2, t: 0, chimed: true };
+          CH.Game.tutorialTick(0.016); CH.Game.tutorialTick(0.016);
+          const said = document.getElementById('h-tut').textContent;
+          P.copy(was); CH.Game.tut = null; CH.UI.tutorial(null);
+          return said;
+        }"""
+        led = page.evaluate(lesson, [0, 34])
+        tut = page.evaluate(lesson, [100, 100])
+        check("U3 while the three notes lead to the boat, no other lesson talks over them", "three notes" in led and "Lens" not in led, led)
         check("U3 right after the chime, the tutorial teaches the Lens once", "Lens" in tut and "Q" in tut, tut)
 
         page.keyboard.press("KeyQ")
