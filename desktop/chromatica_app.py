@@ -4,7 +4,8 @@
     macOS    the system WebKit (WKWebView), through pywebview
 
 The window opens https://juw12.github.io/chromatica/ and keeps its browser data (what you saved in it) in a per-user
-folder, so everything is still there the next time Chromatica opens. Because the window loads the live site, every
+folder, so everything is still there the next time Chromatica opens. The page goes through the proxy Windows is set
+up with, so it also opens on office and school networks. Because the window loads the live site, every
 push to main reaches the desktop app on its next launch; the app shell itself only changes when
 desktop/shell.json gets a new version. Links to other sites open in the default browser. Without WebView2
 Chromatica opens in the default browser instead.
@@ -24,7 +25,6 @@ import subprocess
 import sys
 import threading
 import time
-import urllib.request
 import webbrowser
 
 TITLE = "Chromatica"
@@ -36,6 +36,9 @@ DARK_BACKGROUND = "#07070c"
 CONTROL_FILE = "window.json"
 SIZE_FILE = "window-size.json"
 TEST_TIMEOUT = 60
+LOAD_GRACE = 20
+# A loaded page answers with its address and title: Chromatica's own title, or the offline page (file:), is fine.
+PAGE_CHECK = "location.protocol + ' ' + document.title"
 PAGE_SCRIPT = (
     "JSON.stringify({title: document.title, url: location.href, userAgent: navigator.userAgent,"
     " app: !!(document.body && document.body.children.length && document.scripts.length && document.body.innerText.trim().length + document.querySelectorAll('canvas').length > 0),"
@@ -48,6 +51,16 @@ PAGE_SCRIPT = (
 def log(message):
     if sys.stdout is not None:
         print("[chromatica] " + message, flush=True)
+
+
+def close_splash():
+    """Take down the start picture the Windows build shows while it loads (a no-op elsewhere)."""
+    try:
+        import pyi_splash  # present only in a PyInstaller build made with a splash
+
+        pyi_splash.close()
+    except Exception:
+        pass
 
 
 def here():
@@ -144,16 +157,6 @@ def fit_size(size, work_area):
         width = min(width, work_area[0] - 40)
         height = min(height, work_area[1] - 40)
     return max(width, MIN_SIZE[0]), max(height, MIN_SIZE[1])
-
-
-def online(url, timeout=6):
-    """True when the Chromatica site answers (the window then loads it; otherwise the offline page)."""
-    try:
-        request = urllib.request.Request(url, method="HEAD", headers={"User-Agent": "ChromaticaDesktop/" + VERSION})
-        with urllib.request.urlopen(request, timeout=timeout) as response:
-            return response.status < 500
-    except Exception:
-        return False
 
 
 def offline_page():
@@ -366,7 +369,11 @@ def run_window(url, folder, report_path):
     webview.settings["ALLOW_DOWNLOADS"] = True
     webview.settings["OPEN_EXTERNAL_LINKS_IN_BROWSER"] = True
 
-    start_url = url if (report_path or online(url)) else (offline_page() or url)
+    # The window loads the site itself. Windows' web view goes through the proxy Windows is set up with (also a PAC
+    # file at an office or school) and through the game's own offline copy; a separate check from Python does
+    # neither and called a working network "offline". The offline page now only replaces a page that is not
+    # Chromatica: no connection and nothing saved from an earlier visit.
+    start_url = url
     width, height = fit_size(saved_size(folder), screen_work_area())
     window = webview.create_window(
         TITLE,
@@ -408,12 +415,39 @@ def run_window(url, folder, report_path):
         write_report(report_path, method="window", toolkit=renderer, runtime=runtime, **page)
         window.destroy()
 
+    def check_page():
+        """Give a page that did not turn out to be Chromatica the friendly offline page instead."""
+        try:
+            deadline = time.time() + LOAD_GRACE
+            while time.time() < deadline:
+                try:
+                    answer = read_page(window, PAGE_CHECK) or ""
+                except Exception:
+                    answer = ""
+                if answer.startswith("file:") or "chromatica" in answer.lower():
+                    return
+                if answer.startswith("chrome-error:"):
+                    break  # the web view's own "can't reach" page: no need to wait out the grace time
+                time.sleep(1)
+            page = offline_page()
+            if page:
+                log("no Chromatica page: showing the offline page")
+                window.load_url(page)
+        finally:
+            state["checking"] = False
+
     def on_loaded():
-        if report_path and not state["tested"]:
-            state["tested"] = True
-            threading.Thread(target=self_test, name="chromatica-window-test", daemon=True).start()
+        if report_path:
+            if not state["tested"]:
+                state["tested"] = True
+                threading.Thread(target=self_test, name="chromatica-window-test", daemon=True).start()
+            return
+        if not state.get("checking"):
+            state["checking"] = True
+            threading.Thread(target=check_page, name="chromatica-page-check", daemon=True).start()
 
     window.events.closing += remember_size
+    window.events.shown += close_splash
     window.events.loaded += on_loaded
     storage = None
     if sys.platform == "win32":
@@ -427,6 +461,7 @@ def run_window(url, folder, report_path):
         log("the window failed: %s" % error)
         return False
     finally:
+        close_splash()
         control.close()
     return True
 
