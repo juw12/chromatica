@@ -426,10 +426,12 @@ def run_window(url, folder, report_path):
                     answer = ""
                 if answer.startswith("file:") or "chromatica" in answer.lower():
                     return
+                if answer.startswith("chrome-error:"):
+                    break  # the web view's own "can't reach" page: no need to wait out the grace time
                 time.sleep(1)
             page = offline_page()
             if page:
-                log("no Chromatica page after %d s: showing the offline page" % LOAD_GRACE)
+                log("no Chromatica page: showing the offline page")
                 window.load_url(page)
         finally:
             state["checking"] = False

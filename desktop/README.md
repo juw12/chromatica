@@ -31,5 +31,6 @@ the Windows setup, and publishes the files that passed to the
   offline and showed the offline page although the game would have loaded.
 - Windows shows a start picture 0.3 s after Chromatica is opened and takes it down when the window is there (2.2 s on
   this laptop when warm; the first start of a new download waited 25 s on Windows' own check, now with the picture up).
-- The offline page appears only when no Chromatica page loads within 20 s (no connection and nothing saved from an
-  earlier visit). Tried on this office network (game opens) and with no connection (offline page after 20 s).
+- The offline page appears only when no Chromatica page loads: at once when the web view reports that it can't reach
+  the site, otherwise after 20 s. Tried on this office network (game opens) and with no connection (offline page 2 s
+  after the window opened).
