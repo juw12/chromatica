@@ -168,11 +168,35 @@
     autoQuality(dt);
   }
 
+  // The graphics can also be taken away while three.js is still setting up (a busy phone). That is
+  // not a browser without WebGL, so the 2D ferry is not offered: the player is told, and when the
+  // graphics come back the world is built on a fresh canvas.
+  function waitForFirstPicture() {
+    CH.UI.applyText();
+    $('b-lost').onclick = () => location.reload();
+    const tell = setTimeout(() => {
+      $('ui').inert = true;
+      $('lost').hidden = false;
+      $('b-lost').focus({ preventScroll: true });
+    }, 1200);
+    CH.R.lostAtStart.back = () => {
+      clearTimeout(tell);
+      CH.R.lostAtStart = null;
+      $('lost').hidden = true;
+      $('ui').inert = false;
+      const old = $('gl');
+      old.replaceWith(old.cloneNode(false));
+      boot();
+    };
+  }
+
   function boot() {
     // Validate saved choices against the loaded colour catalogue before creating the world.
     CH.Save.load();
     const status = $('boot-status');
-    if (!window.THREE || !CH.R.init($('gl'))) {
+    const made = !!window.THREE && CH.R.init($('gl'));
+    if (!made && CH.R.lostAtStart) return waitForFirstPicture();
+    if (!made) {
       // This chapter runs on a 2D canvas with its own save, even without the 3D renderer.
       CH.UI.applyText();
       const start = $('b-begin');

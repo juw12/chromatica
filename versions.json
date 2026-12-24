@@ -1,6 +1,16 @@
 {
   "releases": [
     {
+      "version": "4.0.3",
+      "date": "2026-12-24",
+      "title": "Lanternwake · a steady start",
+      "changes": [
+        "If a busy phone takes the graphics away while the world is still loading, Chromatica says so and starts by itself when they come back. Before, it said the browser could not run it and offered only the 2D ferry.",
+        "On a harbour pier the top of the screen and the pause page name the town: Starwell, Kilnwick, Windmere or Thornwake.",
+        "On touch screens the buttons you use while walking are a little bigger, 48 px as Android asks, so they are easier to hit."
+      ]
+    },
+    {
       "version": "4.0.2",
       "date": "2026-12-23",
       "title": "Lanternwake · the rule in sight",

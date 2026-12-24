@@ -443,7 +443,8 @@
     CH.Spirits.goal = goal.mote || null;
     if (goal.lead) marks.push({ angle: ang(goal.x, goal.z), cls: 'mark', label: '\u2726', color: goal.color });
     UI().hud({
-      region: id, motes: id ? CH.Save.moteCount(id) : 0, awake: CH.Save.restoredCount(), prompt: Game.prompt, yaw: P.yaw, marks,
+      region: id, harbour: id ? null : CH.Harbours.active(P.pos)?.id || null,
+      motes: id ? CH.Save.moteCount(id) : 0, awake: CH.Save.restoredCount(), prompt: Game.prompt, yaw: P.yaw, marks,
     });
     UI().trail(goal, P);
     Game.tutorialTick(dt);
@@ -640,7 +641,8 @@
     A.pause(true);
     document.body.classList.remove('playing');
     const r = Game.region ? CH.realmById(Game.region) : null;
-    $('pz-region').textContent = r ? r.numeral + ' · ' + r.name : CH.t('prismName');
+    const town = r ? null : CH.Harbours.active(CH.Player.pos);
+    $('pz-region').textContent = r ? r.numeral + ' · ' + r.name : town ? town.name : CH.t('prismName');
     UI().show('s-pause', { keep: ['s-hud'] });
   };
   Game.resume = (force) => {

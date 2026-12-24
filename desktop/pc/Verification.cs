@@ -104,7 +104,7 @@ namespace Chromatica {
         async Task Probe() {
             Record("START "+test+"  runtime "+core.Environment.BrowserVersionString);
             await Until("window.CH?.Game?.state==='boot' && window.ChromaticaPC && document.querySelector('#pc-full')", "Start the embedded game");
-            await Require("location.href==='https://chromatica.invalid/' && !CH.flags.test && !CH.debug && CH.VERSION==='4.0.2'", "embedded Lanternwake, no debug build");
+            await Require("location.href==='https://chromatica.invalid/' && !CH.flags.test && !CH.debug && CH.VERSION==='4.0.3'", "embedded Lanternwake, no debug build");
             await Require("CH.R.renderer && !CH.R.renderer.getContext().isContextLost() && CH.REALMS.length===12 && CH.Harbours.towns.length===4", "real 3D scene, twelve zones, four harbours");
             await core.ExecuteScriptAsync("window.__pcErrors=[];window.addEventListener('error',e=>__pcErrors.push(e.message));window.addEventListener('unhandledrejection',()=>__pcErrors.push('promise'))");
             if (test=="first") {

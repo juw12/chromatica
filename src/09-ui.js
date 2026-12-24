@@ -84,10 +84,12 @@
         fn(v);
       }
     };
-    set('region', s.region, (v) => {
-      const r = CH.realmById(v);
-      $('h-glyph').innerHTML = r ? CH.glyph(r.id) : '';
-      $('h-region').textContent = r ? r.numeral + ' · ' + r.name : CH.t('prismName');
+    set('region', s.region + ':' + (s.harbour || ''), () => {
+      const r = CH.realmById(s.region);
+      // The four harbour piers stand in the Prism's lake, but people know where they are by the town's name.
+      const town = r ? null : s.harbour && CH.Harbours.port(s.harbour);
+      $('h-glyph').innerHTML = r ? CH.glyph(r.id) : town ? CH.glyph(town.id) : '';
+      $('h-region').textContent = r ? r.numeral + ' · ' + r.name : town ? town.name : CH.t('prismName');
       UI.setAccent(r ? r.ui : '#e9e6ff');
     });
     set('motes', s.region + ':' + s.motes, () => {
