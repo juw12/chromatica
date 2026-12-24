@@ -1,6 +1,15 @@
 {
   "releases": [
     {
+      "version": "4.0.4",
+      "date": "2026-12-24",
+      "title": "Lanternwake · clear at anchor",
+      "changes": [
+        "When Chromatica goes to the background during a crossing, Nightjar waits at anchor and the card now says why, so a pause you did not make no longer looks like the game stopped.",
+        "In the Windows app F11 switches full screen on and off."
+      ]
+    },
+    {
       "version": "4.0.3",
       "date": "2026-12-24",
       "title": "Lanternwake · a steady start",

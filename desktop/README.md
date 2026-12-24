@@ -34,3 +34,7 @@ the Windows setup, and publishes the files that passed to the
 - The offline page appears only when no Chromatica page loads: at once when the web view reports that it can't reach
   the site, otherwise after 20 s. Tried on this office network (game opens) and with no connection (offline page 2 s
   after the window opened).
+
+## 1.0.2 (24 Dec 2026)
+
+- F11 switches the window to full screen and back.

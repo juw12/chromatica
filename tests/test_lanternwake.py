@@ -218,6 +218,8 @@ def run(browser, path, shots):
     page.keyboard.up('ArrowLeft')
     page.evaluate("window.dispatchEvent(new Event('blur'))")
     phase('paused')
+    # A pause the player did not make says why on the anchor card.
+    assert 'in the background' in page.inner_text('#wake-task'), page.inner_text('#wake-task')
     snapshot=page.evaluate("document.querySelector('#wake-needle').style.left")
     page.wait_for_timeout(560)
     assert snapshot==page.evaluate("document.querySelector('#wake-needle').style.left")
@@ -226,6 +228,7 @@ def run(browser, path, shots):
     assert page.evaluate("parseFloat(document.querySelector('#wake-needle').style.left)")==50
     page.keyboard.press('Escape')
     phase('paused')
+    assert 'in the background' not in page.inner_text('#wake-task'), page.inner_text('#wake-task')
     page.keyboard.press('Escape')
     phase('playing')
     page.keyboard.press('Escape')
