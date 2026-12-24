@@ -228,7 +228,7 @@ def run(browser, path, shots):
     assert page.evaluate("parseFloat(document.querySelector('#wake-needle').style.left)")==50
     page.keyboard.press('Escape')
     phase('paused')
-    assert 'in the background' not in page.inner_text('#wake-task'), page.inner_text('#wake-task')
+    assert 'in the background' not in page.inner_text('#wake-task') and 'dropped anchor' in page.inner_text('#wake-task'), page.inner_text('#wake-task')
     page.keyboard.press('Escape')
     phase('playing')
     page.keyboard.press('Escape')

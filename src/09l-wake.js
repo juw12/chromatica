@@ -311,7 +311,8 @@
     let record=previous.hits ? tr('Best  ','Rekor  ')+notation(previous,total) : '';
     if (pause) {
       message=tr(`${hits} lit · ${target} needed`,`${hits} menyala · perlu ${target}`);
-      task=(run.away ? tr('Nightjar waited while Chromatica was in the background. ','Nightjar menunggu selama Chromatica di latar belakang. ') : '')+how();
+      task=(run.away ? tr('Nightjar waited while Chromatica was in the background. ','Nightjar menunggu selama Chromatica di latar belakang. ')
+        : tr('You dropped anchor. ','Kamu melepas jangkar. '))+how();
     } else if (end) {
       message=won ? course(port).thanks() : lesson(target-hits);
       const prize = hits===total && echo>=Math.ceil(total/2) ? tr('Golden bell','Lonceng emas') : tr('Ship bell','Lonceng kapal');
