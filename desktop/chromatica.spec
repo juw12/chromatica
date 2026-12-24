@@ -31,9 +31,14 @@ a = Analysis(  # noqa: F821
     excludes=EXCLUDES,
 )
 pyz = PYZ(a.pure)  # noqa: F821
+# Windows shows this picture the moment Chromatica is started, before Python and the web view load (that can take
+# half a minute on a busy PC); the app closes it once its window is there. macOS has no splash: its Dock icon bounces.
+SPLASH_IMAGE = os.path.join(DESKTOP, "splash.png")
+splash = Splash(SPLASH_IMAGE, binaries=a.binaries, datas=a.datas, text_pos=None, always_on_top=False) if IS_WIN and os.path.isfile(SPLASH_IMAGE) else None  # noqa: F821
 exe = EXE(  # noqa: F821
     pyz,
     a.scripts,
+    *([splash] if splash else []),
     [],
     exclude_binaries=True,
     name="Chromatica",
@@ -42,7 +47,7 @@ exe = EXE(  # noqa: F821
     version=VERSION_FILE if IS_WIN else None,
     upx=False,
 )
-coll = COLLECT(exe, a.binaries, a.datas, name="Chromatica", upx=False)  # noqa: F821
+coll = COLLECT(exe, a.binaries, a.datas, *([splash.binaries] if splash else []), name="Chromatica", upx=False)  # noqa: F821
 
 if sys.platform == "darwin":
     app = BUNDLE(  # noqa: F821

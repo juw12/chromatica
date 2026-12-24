@@ -29,5 +29,7 @@ the Windows setup, and publishes the files that passed to the
 - Opens on office and school networks. The window now loads the site through Windows' own web view, which uses the
   proxy Windows is set up with (also a PAC file). Before, a separate check from Python decided the network was
   offline and showed the offline page although the game would have loaded.
+- Windows shows a start picture 0.3 s after Chromatica is opened and takes it down when the window is there (2.2 s on
+  this laptop when warm; the first start of a new download waited 25 s on Windows' own check, now with the picture up).
 - The offline page appears only when no Chromatica page loads within 20 s (no connection and nothing saved from an
   earlier visit). Tried on this office network (game opens) and with no connection (offline page after 20 s).

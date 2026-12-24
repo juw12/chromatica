@@ -53,6 +53,16 @@ def log(message):
         print("[chromatica] " + message, flush=True)
 
 
+def close_splash():
+    """Take down the start picture the Windows build shows while it loads (a no-op elsewhere)."""
+    try:
+        import pyi_splash  # present only in a PyInstaller build made with a splash
+
+        pyi_splash.close()
+    except Exception:
+        pass
+
+
 def here():
     """Folder with this program's own files (the PyInstaller bundle, or this checkout)."""
     return getattr(sys, "_MEIPASS", os.path.dirname(os.path.abspath(__file__)))
@@ -435,6 +445,7 @@ def run_window(url, folder, report_path):
             threading.Thread(target=check_page, name="chromatica-page-check", daemon=True).start()
 
     window.events.closing += remember_size
+    window.events.shown += close_splash
     window.events.loaded += on_loaded
     storage = None
     if sys.platform == "win32":
@@ -448,6 +459,7 @@ def run_window(url, folder, report_path):
         log("the window failed: %s" % error)
         return False
     finally:
+        close_splash()
         control.close()
     return True
 
