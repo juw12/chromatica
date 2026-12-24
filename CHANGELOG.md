@@ -2,6 +2,11 @@
 
 Generated from versions.json by scripts/make_changelog.py. Do not edit by hand.
 
+## 4.0.4 (2026-12-24): Lanternwake · clear at anchor
+
+- When Chromatica goes to the background during a crossing, Nightjar waits at anchor and the card now says why, so a pause you did not make no longer looks like the game stopped.
+- In the Windows app F11 switches full screen on and off.
+
 ## 4.0.3 (2026-12-24): Lanternwake · a steady start
 
 - If a busy phone takes the graphics away while the world is still loading, Chromatica says so and starts by itself when they come back. Before, it said the browser could not run it and offered only the 2D ferry.

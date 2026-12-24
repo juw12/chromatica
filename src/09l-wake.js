@@ -311,7 +311,8 @@
     let record=previous.hits ? tr('Best  ','Rekor  ')+notation(previous,total) : '';
     if (pause) {
       message=tr(`${hits} lit · ${target} needed`,`${hits} menyala · perlu ${target}`);
-      task=how();
+      task=(run.away ? tr('Nightjar waited while Chromatica was in the background. ','Nightjar menunggu selama Chromatica di latar belakang. ')
+        : tr('You dropped anchor. ','Kamu melepas jangkar. '))+how();
     } else if (end) {
       message=won ? course(port).thanks() : lesson(target-hits);
       const prize = hits===total && echo>=Math.ceil(total/2) ? tr('Golden bell','Lonceng emas') : tr('Ship bell','Lonceng kapal');
@@ -394,6 +395,12 @@
       CH.Game.title();
     }
   }
+  // When the window loses focus the crossing waits, and the anchor card says why: the player did not stop it.
+  function away() {
+    if (!mode('playing')) return;
+    run.away=true;
+    pause();
+  }
   function pause() {
     if (!mode('playing')) return;
     chart('paused');
@@ -436,6 +443,7 @@
   }
   function start() {
     if (!run || mode('playing')) return;
+    run.away=false;
     A.pause(false);
     if (!mode('paused')) {
       const spec=course(run.port);
@@ -741,8 +749,8 @@
       }
     },true);
     window.addEventListener('keyup',e=>keyset.delete(e.code));
-    window.addEventListener('blur',pause);
-    document.addEventListener('visibilitychange',()=>{ if (document.hidden) pause(); });
+    window.addEventListener('blur',away);
+    document.addEventListener('visibilitychange',()=>{ if (document.hidden) away(); });
     const deck=$('wake-cockpit');
     const aim=e=>{
       const span=Math.min(innerWidth,innerHeight*1.85);

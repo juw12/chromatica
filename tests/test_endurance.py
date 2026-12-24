@@ -53,7 +53,7 @@ def verify(browser, file, out, duration, stop):
     page.on('crash',lambda _:errors.append('crash'))
     page.goto(file.as_uri()+'?mute')
     page.wait_for_function('!!window.CH?.R?.renderer')
-    assert page.evaluate('CH.VERSION')=='4.0.3'
+    assert page.evaluate('CH.VERSION')=='4.0.4'
     print('START',datetime.now().astimezone().isoformat(),hashlib.sha256(file.read_bytes()).hexdigest(),flush=True)
     page.click('#b-begin')
     page.evaluate('CH.Save.settings.textSpeed=0;CH.Save.data.tutorialSeen=true;')

@@ -39,6 +39,23 @@ TEST_TIMEOUT = 60
 LOAD_GRACE = 20
 # A loaded page answers with its address and title: Chromatica's own title, or the offline page (file:), is fine.
 PAGE_CHECK = "location.protocol + ' ' + document.title"
+# F11 switches the window to full screen and back, as in a browser or any Windows game.
+KEYS_SCRIPT = (
+    "if (!window.__chromaticaKeys) { window.__chromaticaKeys = true;"
+    " addEventListener('keydown', function (e) { if (e.key === 'F11' && window.pywebview && window.pywebview.api) {"
+    " e.preventDefault(); window.pywebview.api.toggle_fullscreen(); } }, true); }"
+)
+
+
+class DesktopApi:
+    """What the page may ask of the window (pywebview exposes it as window.pywebview.api)."""
+
+    def __init__(self):
+        self._window = None
+
+    def toggle_fullscreen(self):
+        if self._window is not None:
+            self._window.toggle_fullscreen()
 PAGE_SCRIPT = (
     "JSON.stringify({title: document.title, url: location.href, userAgent: navigator.userAgent,"
     " app: !!(document.body && document.body.children.length && document.scripts.length && document.body.innerText.trim().length + document.querySelectorAll('canvas').length > 0),"
@@ -375,9 +392,11 @@ def run_window(url, folder, report_path):
     # Chromatica: no connection and nothing saved from an earlier visit.
     start_url = url
     width, height = fit_size(saved_size(folder), screen_work_area())
+    api = DesktopApi()
     window = webview.create_window(
         TITLE,
         start_url,
+        js_api=api,
         width=width,
         height=height,
         min_size=MIN_SIZE,
@@ -386,6 +405,7 @@ def run_window(url, folder, report_path):
         zoomable=True,
         focus=not report_path,
     )
+    api._window = window
     control = WindowControl(folder, on_show=lambda: bring_to_front(window), on_quit=window.destroy)
     state = {"tested": False}
 
@@ -425,6 +445,11 @@ def run_window(url, folder, report_path):
                 except Exception:
                     answer = ""
                 if answer.startswith("file:") or "chromatica" in answer.lower():
+                    if not answer.startswith("file:"):
+                        try:
+                            window.evaluate_js(KEYS_SCRIPT)
+                        except Exception:
+                            pass
                     return
                 if answer.startswith("chrome-error:"):
                     break  # the web view's own "can't reach" page: no need to wait out the grace time
