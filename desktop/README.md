@@ -23,3 +23,11 @@ python desktop/smoke_test.py --built --local-site
 `.github/workflows/desktop.yml` does the same on Windows, an Apple-chip Mac and an Intel Mac, installs and uninstalls
 the Windows setup, and publishes the files that passed to the
 [desktop release](https://github.com/juw12/chromatica/releases/tag/desktop). The download links never change.
+
+## 1.0.1 (24 Dec 2026)
+
+- Opens on office and school networks. The window now loads the site through Windows' own web view, which uses the
+  proxy Windows is set up with (also a PAC file). Before, a separate check from Python decided the network was
+  offline and showed the offline page although the game would have loaded.
+- The offline page appears only when no Chromatica page loads within 20 s (no connection and nothing saved from an
+  earlier visit). Tried on this office network (game opens) and with no connection (offline page after 20 s).
